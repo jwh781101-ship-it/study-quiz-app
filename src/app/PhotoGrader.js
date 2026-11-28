@@ -7,7 +7,17 @@ import { processImages, aiRequest } from './lib/client';
 function validBox(box) {
   return box && [box.x, box.y, box.width, box.height].every(Number.isFinite) &&
     box.x >= 0 && box.y >= 0 && box.width > 0 && box.height > 0 &&
-    box.x + box.width <= 1 && box.y + box.height <= 1;
+    box.x + box.width <= 1 && box.y + box.height <= 1 && box.width <= 0.25 && box.height <= 0.16;
+}
+// Rotate pixels to the browser-displayed orientation and strip EXIF before upload.
+async function normalizePhoto(photo) {
+  const img = new Image();
+  await new Promise((resolve, reject) => { img.onload=resolve; img.onerror=()=>reject(new Error('사진을 읽지 못했어요.')); img.src=photo.preview; });
+  const canvas=document.createElement('canvas'); const scale=Math.min(1,3000/Math.max(img.naturalWidth,img.naturalHeight)); canvas.width=Math.max(1,Math.round(img.naturalWidth*scale)); canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  const ctx=canvas.getContext('2d'); if(!ctx) throw new Error('사진을 처리하지 못했어요.');
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('사진을 처리하지 못했어요.')),'image/jpeg',0.92));
+  return (await processImages([new File([blob],'answer.jpg',{type:'image/jpeg'})],0))[0];
 }
 function label(status) {
   return { correct: '정답', incorrect: '오답', unanswered: '미작성 · 확인 필요', unclear: '불명확 · 확인 필요' }[status] || '확인 필요';
@@ -47,10 +57,12 @@ export default function PhotoGrader({ onBack }) {
     selecting.current=true; setProcessing(true); setError(''); setNotice('');
     const id=++sequence.current;
     try {
+      if (files.length!==1 || files[0].type==='image/gif') throw new Error('JPEG, PNG, WebP 사진 한 장을 선택해 주세요.');
       const photos=await processImages(files,0);
       if (id!==sequence.current) return;
-      if (photos.length!==1) throw new Error('답안 사진을 한 장 선택해 주세요.');
-      setImage(photos[0]); setSize(null); setResult(null);
+      const normalized=await normalizePhoto(photos[0]);
+      if (id!==sequence.current) return;
+      setImage(normalized); setSize(null); setResult(null);
     } catch(e) { if(id===sequence.current) setError(e.message || '사진을 준비하지 못했어요.'); }
     finally { selecting.current=false; if(id===sequence.current) setProcessing(false); }
   };
@@ -85,9 +97,9 @@ export default function PhotoGrader({ onBack }) {
     {error && <div className="error" role="alert">{error}</div>}
     {notice && <p role="status">{notice}</p>}
     <section className="card" aria-busy={processing || busy}>
-      <h2>답안 사진</h2><p className="muted">사진 1장, 20MB 이하. JPEG, PNG, WebP, GIF를 지원해요.</p>
-      <input ref={camera} type="file" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" hidden onChange={e => {const files=e.target.files;select(files);e.target.value='';}}/>
-      <input ref={gallery} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onChange={e => {const files=e.target.files;select(files);e.target.value='';}}/>
+      <h2>답안 사진</h2><p className="muted">사진 1장, 20MB 이하. JPEG, PNG, WebP를 지원해요.</p>
+      <input ref={camera} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden onChange={e => {const files=e.target.files;select(files);e.target.value='';}}/>
+      <input ref={gallery} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e => {const files=e.target.files;select(files);e.target.value='';}}/>
       <div className="row"><button type="button" className="secondary" disabled={processing || busy} onClick={() => camera.current?.click()}>사진 촬영</button><button type="button" className="secondary" disabled={processing || busy} onClick={() => gallery.current?.click()}>갤러리 선택</button></div>
       {processing && <p role="status">사진을 준비하고 있어요.</p>}
       {image && <><div style={{position:'relative',width:'100%',lineHeight:0,margin:'16px 0'}}>
@@ -99,7 +111,7 @@ export default function PhotoGrader({ onBack }) {
     {busy ? <div className="card" role="status"><p>사진 속 답안을 채점하고 있어요.</p><button type="button" className="secondary" onClick={cancel}>요청 취소</button></div> : <button type="button" className="primary full" disabled={processing} onClick={grade}>채점하기</button>}
     {result && <section className="card" aria-label="채점 결과"><h2>채점 결과</h2>
       {!marks.length && <p className="muted">확실한 위치 정보가 없어 사진 위 표시는 생략했어요. 아래 결과를 확인해 주세요.</p>}
-      <ol>{result.results.map((item,i)=><li key={i} style={{margin:'0 0 18px',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}><strong>{text(item.number) ? text(item.number)+'번 · ' : ''}{label(item.status)}</strong>{item.confident!==true && ['correct','incorrect'].includes(item.status) && <span> (확인 필요)</span>}{text(item.studentAnswer) && <div>학생 답: {text(item.studentAnswer)}</div>}{text(item.correctAnswer) && <div>정답: {text(item.correctAnswer)}</div>}<div>{text(item.explanation) || (['unclear','unanswered'].includes(item.status) ? '사진의 답안을 직접 확인해 주세요.' : '상세 설명이 제공되지 않았어요.')}</div>{item.confident!==true && <div>확신할 수 없어 사진 위에 표시하지 않았어요.</div>}</li>)}</ol>
+      <ol>{result.results.map((item,i)=><li key={i} style={{margin:'0 0 18px',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}><strong>{text(item.number) ? text(item.number)+'번 · ' : ''}{label(item.status)}</strong>{item.confident!==true && ['correct','incorrect'].includes(item.status) && <span> (확인 필요)</span>}{text(item.studentAnswer) && <div>학생 답: {text(item.studentAnswer)}</div>}{text(item.correctAnswer) && <div>정답: {text(item.correctAnswer)}</div>}<div>{text(item.explanation) || (['unclear','unanswered'].includes(item.status) ? '사진의 답안을 직접 확인해 주세요.' : '상세 설명이 제공되지 않았어요.')}</div>{item.confident!==true && <div>확신할 수 없어 사진 위에 표시하지 않았어요.</div>}{item.confident===true && ['correct','incorrect'].includes(item.status) && !validBox(item.answerBox) && <div>표시 위치를 확인하지 못해 사진에 표시하지 않았어요.</div>}{item.confident===true && item.status==='incorrect' && !validBox(item.correctChoiceBox) && <div>정답 선택지의 위치는 확인하지 못했어요.</div>}</li>)}</ol>
     </section>}
   </main>;
 }
