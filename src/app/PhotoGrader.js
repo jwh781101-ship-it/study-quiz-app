@@ -32,9 +32,9 @@ function makeMarks(result, size) {
     if (validBox(item.answerBox)) {
       const { x, y, w, h } = pixels(item.answerBox);
       if (item.status === 'correct') {
-        marks.push({ key:index+'-answer', d:`M ${x+w*.53} ${y+h*.07} C ${x+w*.33} ${y+h*.035}, ${x+w*.12} ${y+h*.08}, ${x+w*.075} ${y+h*.25} C ${x+w*.025} ${y+h*.41}, ${x+w*.04} ${y+h*.67}, ${x+w*.12} ${y+h*.79} C ${x+w*.2} ${y+h*.94}, ${x+w*.37} ${y+h*.96}, ${x+w*.56} ${y+h*.93} C ${x+w*.77} ${y+h*.95}, ${x+w*.93} ${y+h*.84}, ${x+w*.95} ${y+h*.63} C ${x+w*.99} ${y+h*.43}, ${x+w*.94} ${y+h*.2}, ${x+w*.83} ${y+h*.13} C ${x+w*.73} ${y+h*.065}, ${x+w*.61} ${y+h*.045}, ${x+w*.48} ${y+h*.075}`, width:Math.max(1,Math.min(w,h)*.018), accent:`M ${x+w*.075} ${y+h*.25} C ${x+w*.025} ${y+h*.41}, ${x+w*.04} ${y+h*.67}, ${x+w*.12} ${y+h*.79} M ${x+w*.56} ${y+h*.93} C ${x+w*.77} ${y+h*.95}, ${x+w*.93} ${y+h*.84}, ${x+w*.95} ${y+h*.63}` });
+        marks.push({ key:index+'-answer', d:`M ${x+w*.53} ${y+h*.07} C ${x+w*.33} ${y+h*.035}, ${x+w*.12} ${y+h*.08}, ${x+w*.075} ${y+h*.25} C ${x+w*.025} ${y+h*.41}, ${x+w*.04} ${y+h*.67}, ${x+w*.12} ${y+h*.79} C ${x+w*.2} ${y+h*.94}, ${x+w*.37} ${y+h*.96}, ${x+w*.56} ${y+h*.93} C ${x+w*.77} ${y+h*.95}, ${x+w*.93} ${y+h*.84}, ${x+w*.95} ${y+h*.63} C ${x+w*.99} ${y+h*.43}, ${x+w*.94} ${y+h*.2}, ${x+w*.83} ${y+h*.13} C ${x+w*.73} ${y+h*.065}, ${x+w*.61} ${y+h*.045}, ${x+w*.48} ${y+h*.075}`, width:Math.max(2.4,Math.min(w,h)*.05), accent:`M ${x+w*.075} ${y+h*.25} C ${x+w*.025} ${y+h*.41}, ${x+w*.04} ${y+h*.67}, ${x+w*.12} ${y+h*.79} M ${x+w*.56} ${y+h*.93} C ${x+w*.77} ${y+h*.95}, ${x+w*.93} ${y+h*.84}, ${x+w*.95} ${y+h*.63}` });
       } else {
-        marks.push({ key:index+'-answer', d:`M ${x+w*.13} ${y+h*.83} Q ${x+w*.44} ${y+h*.51} ${x+w*.87} ${y+h*.16}`, width:Math.max(1,Math.min(w,h)*.022) });
+        marks.push({ key:index+'-answer', d:`M ${x+w*.13} ${y+h*.83} Q ${x+w*.44} ${y+h*.51} ${x+w*.87} ${y+h*.16}`, width:Math.max(2.4,Math.min(w,h)*.055) });
       }
     }
     if (item.status === 'incorrect' && validBox(item.correctChoiceBox, 0.25, 0.16)) {
