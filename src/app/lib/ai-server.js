@@ -93,7 +93,7 @@ export async function askTextStream({system,content,maxTokens=12000,signal,onTex
  signal?.addEventListener('abort',abortReader,{once:true});
  const invalid=()=>new AppError('AI 응답이 완료되지 않았습니다. 다시 시도해 주세요.',502);
  try {
-  response=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':process.env.ANTHROPIC_API_KEY,'anthropic-version':'2026-10-21',...(process.env.ANTHROPIC_WORKSPACE_ID?{'anthropic-workspace-id':process.env.ANTHROPIC_WORKSPACE_ID}:{})},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:maxTokens,system,messages:[{role:'user',content}],stream:true}),signal});
+  response=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':process.env.ANTHROPIC_API_KEY,'anthropic-version':'2026-10-21',...(process.env.ANTHROPIC_WORKSPACE_ID?{'anthropic-workspace-id':process.env.ANTHROPIC_WORKSPACE_ID}:{})},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:maxTokens,system,messages:[{role:'user',content}],thinking:{type:'between_tools'},stream:true}),signal});
   if(!response.ok)throw new AppError(response.status===429?'AI 요청이 몰렸습니다. 잠시 후 다시 시도해 주세요.':'AI 서비스 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.',response.status===429?429:502);
   if(!response.body?.getReader||!/^text\/event-stream(?:\s*;|\s*$)/i.test(response.headers.get('content-type')||''))throw invalid();
   reader=response.body.getReader(); const decoder=new TextDecoder('utf-8',{fatal:true});let buffer='', data=[], eventName='', total=0, count=0, hasText=false, reason=null, stopped=false, started=false; const blocks=new Map();
