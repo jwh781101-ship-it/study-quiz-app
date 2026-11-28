@@ -163,7 +163,7 @@ async function readTextStream(response,onTextChunk,signal){
 export async function aiRequest(body, signal, options = {}) {
   const controller = new AbortController();
   let timedOut = false;
-  const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, ['solve_photos', 'quiz_photos', 'photo_chat_solve', 'photo_chat_quiz'].includes(body.operation) ? 125000 : 100000);
+  const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, ['solve_photos', 'quiz_photos', 'photo_chat_solve', 'photo_chat_quiz', 'grade_photo_beta'].includes(body.operation) ? 125000 : 100000);
   const abort = () => controller.abort();
   if (signal?.aborted) abort(); else signal?.addEventListener('abort', abort, { once: true });
   try {
@@ -177,7 +177,7 @@ export async function aiRequest(body, signal, options = {}) {
     if (data?.session?.access_token) headers.Authorization = 'Bearer ' + data.session.access_token;
     let payload = JSON.stringify(body);
     // 여러 원본 사진의 합계가 요청 제한을 넘으면 그때만 기존 축소 방식으로 대체한다.
-    if (new TextEncoder().encode(payload).length > MAX_REQUEST && ['solve_photos', 'quiz_photos', 'photo_chat_solve', 'photo_chat_quiz'].includes(body.operation) && Array.isArray(body.images)) {
+    if (new TextEncoder().encode(payload).length > MAX_REQUEST && ['solve_photos', 'quiz_photos', 'photo_chat_solve', 'photo_chat_quiz', 'grade_photo_beta'].includes(body.operation) && Array.isArray(body.images)) {
       const images = body.images.slice();
       // 큰 사진부터 필요한 만큼만 축소하여 나머지 원본을 보존한다.
       const order = images.map((image, index) => ({ index, size: typeof image?.base64 === 'string' ? image.base64.length : 0 })).sort((a, b) => b.size - a.size);
