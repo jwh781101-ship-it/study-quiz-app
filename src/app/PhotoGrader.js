@@ -4,10 +4,10 @@ import { processImages, aiRequest } from './lib/client';
 
 // 임시 계약: 전송 이미지의 표시 방향 기준 0..1 정규화 사각형.
 // 불확실한 좌표는 null이며, 확신 여부가 명시된 결과만 사진 위에 표시한다.
-function validBox(box) {
+function validBox(box, maxWidth = 0.6, maxHeight = 0.35) {
   return box && [box.x, box.y, box.width, box.height].every(Number.isFinite) &&
     box.x >= 0 && box.y >= 0 && box.width > 0 && box.height > 0 &&
-    box.x + box.width <= 1 && box.y + box.height <= 1 && box.width <= 0.25 && box.height <= 0.16;
+    box.x + box.width <= 1 && box.y + box.height <= 1 && box.width < maxWidth && box.height < maxHeight;
 }
 // Rotate pixels to the browser-displayed orientation and strip EXIF before upload.
 async function normalizePhoto(photo) {
@@ -32,12 +32,12 @@ function makeMarks(result, size) {
     if (validBox(item.answerBox)) {
       const { x, y, w, h } = pixels(item.answerBox);
       if (item.status === 'correct') {
-        marks.push({ key:index+'-answer', d:`M ${x+w*.5} ${y+h*.06} C ${x+w*.18} ${y+h*.04}, ${x+w*.03} ${y+h*.27}, ${x+w*.05} ${y+h*.53} C ${x+w*.07} ${y+h*.83}, ${x+w*.24} ${y+h*.96}, ${x+w*.52} ${y+h*.94} C ${x+w*.81} ${y+h*.93}, ${x+w*.96} ${y+h*.76}, ${x+w*.95} ${y+h*.48} C ${x+w*.94} ${y+h*.22}, ${x+w*.78} ${y+h*.07}, ${x+w*.5} ${y+h*.06}`, width:Math.max(1,Math.min(w,h)*.055) });
+        marks.push({ key:index+'-answer', d:`M ${x+w*.53} ${y+h*.07} C ${x+w*.33} ${y+h*.035}, ${x+w*.12} ${y+h*.08}, ${x+w*.075} ${y+h*.25} C ${x+w*.025} ${y+h*.41}, ${x+w*.04} ${y+h*.67}, ${x+w*.12} ${y+h*.79} C ${x+w*.2} ${y+h*.94}, ${x+w*.37} ${y+h*.96}, ${x+w*.56} ${y+h*.93} C ${x+w*.77} ${y+h*.95}, ${x+w*.93} ${y+h*.84}, ${x+w*.95} ${y+h*.63} C ${x+w*.99} ${y+h*.43}, ${x+w*.94} ${y+h*.2}, ${x+w*.83} ${y+h*.13} C ${x+w*.73} ${y+h*.065}, ${x+w*.61} ${y+h*.045}, ${x+w*.48} ${y+h*.075}`, width:Math.max(1,Math.min(w,h)*.018), accent:`M ${x+w*.075} ${y+h*.25} C ${x+w*.025} ${y+h*.41}, ${x+w*.04} ${y+h*.67}, ${x+w*.12} ${y+h*.79} M ${x+w*.56} ${y+h*.93} C ${x+w*.77} ${y+h*.95}, ${x+w*.93} ${y+h*.84}, ${x+w*.95} ${y+h*.63}` });
       } else {
-        marks.push({ key:index+'-answer', d:`M ${x+w*.12} ${y+h*.87} L ${x+w*.88} ${y+h*.13}`, width:Math.max(1,Math.min(w,h)*.065) });
+        marks.push({ key:index+'-answer', d:`M ${x+w*.13} ${y+h*.83} Q ${x+w*.44} ${y+h*.51} ${x+w*.87} ${y+h*.16}`, width:Math.max(1,Math.min(w,h)*.022) });
       }
     }
-    if (item.status === 'incorrect' && validBox(item.correctChoiceBox)) {
+    if (item.status === 'incorrect' && validBox(item.correctChoiceBox, 0.25, 0.16)) {
       const { x, y, w, h } = pixels(item.correctChoiceBox);
       marks.push({ key:index+'-choice', d:`M ${x+w*.12} ${y+h*.52} L ${x+w*.38} ${y+h*.8} L ${x+w*.88} ${y+h*.16}`, width:Math.max(1,Math.min(w,h)*.075) });
     }
@@ -104,14 +104,14 @@ export default function PhotoGrader({ onBack }) {
       {processing && <p role="status">사진을 준비하고 있어요.</p>}
       {image && <><div style={{position:'relative',width:'100%',lineHeight:0,margin:'16px 0'}}>
         <img src={image.preview} alt="선택한 학생 답안 사진" onLoad={e => setSize({width:e.currentTarget.naturalWidth,height:e.currentTarget.naturalHeight})} onError={() => {setSize(null);setError('사진을 표시하지 못했어요. 다시 선택해 주세요.');}} style={{display:'block',width:'100%',height:'auto'}}/>
-        {size && marks.length>0 && <svg aria-hidden="true" viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none'}}>{marks.map((m,i)=><path key={m.key} d={m.d} pathLength="100" className="photo-grader-mark" style={{animationDelay:`${i*.72}s`}} fill="none" stroke="#d62222" strokeWidth={m.width} strokeLinecap="round" strokeLinejoin="round" opacity=".88"/>)}</svg>}
+        {size && marks.length>0 && <svg aria-hidden="true" viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none'}}>{marks.map((m,i)=><g key={m.key} fill="none" stroke="#c72c2c" strokeLinecap="round" strokeLinejoin="round"><path d={m.d} pathLength="100" className="photo-grader-mark" style={{animationDelay:`${i*.72}s`}} strokeWidth={m.width} opacity=".78"/>{m.accent && <path d={m.accent} pathLength="100" className="photo-grader-mark" style={{animationDelay:`${i*.72}s`}} strokeWidth={m.width*1.65} opacity=".26"/>}</g>)}</svg>}
       </div><button type="button" className="secondary" disabled={processing || busy} onClick={() => {setImage(null);setSize(null);setResult(null);setError('');}}>사진 삭제</button></>}
       <label className="label" htmlFor="photo-grader-supplement">추가 설명 (선택)</label><textarea id="photo-grader-supplement" value={supplement} disabled={busy} onChange={e => {setSupplement(e.target.value);setResult(null);}} placeholder="채점에 필요한 설명을 입력하세요"/>
     </section>
     {busy ? <div className="card" role="status"><p>사진 속 답안을 채점하고 있어요.</p><button type="button" className="secondary" onClick={cancel}>요청 취소</button></div> : <button type="button" className="primary full" disabled={processing} onClick={grade}>채점하기</button>}
     {result && <section className="card" aria-label="채점 결과"><h2>채점 결과</h2>
       {!marks.length && <p className="muted">확실한 위치 정보가 없어 사진 위 표시는 생략했어요. 아래 결과를 확인해 주세요.</p>}
-      <ol>{result.results.map((item,i)=><li key={i} style={{margin:'0 0 18px',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}><strong>{text(item.number) ? text(item.number)+'번 · ' : ''}{label(item.status)}</strong>{item.confident!==true && ['correct','incorrect'].includes(item.status) && <span> (확인 필요)</span>}{text(item.studentAnswer) && <div>학생 답: {text(item.studentAnswer)}</div>}{text(item.correctAnswer) && <div>정답: {text(item.correctAnswer)}</div>}<div>{text(item.explanation) || (['unclear','unanswered'].includes(item.status) ? '사진의 답안을 직접 확인해 주세요.' : '상세 설명이 제공되지 않았어요.')}</div>{item.confident!==true && <div>확신할 수 없어 사진 위에 표시하지 않았어요.</div>}{item.confident===true && ['correct','incorrect'].includes(item.status) && !validBox(item.answerBox) && <div>표시 위치를 확인하지 못해 사진에 표시하지 않았어요.</div>}{item.confident===true && item.status==='incorrect' && !validBox(item.correctChoiceBox) && <div>정답 선택지의 위치는 확인하지 못했어요.</div>}</li>)}</ol>
+      <ol>{result.results.map((item,i)=><li key={i} style={{margin:'0 0 18px',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}><strong>{text(item.number) ? text(item.number)+'번 · ' : ''}{label(item.status)}</strong>{item.confident!==true && ['correct','incorrect'].includes(item.status) && <span> (확인 필요)</span>}{text(item.studentAnswer) && <div>학생 답: {text(item.studentAnswer)}</div>}{text(item.correctAnswer) && <div>정답: {text(item.correctAnswer)}</div>}<div>{text(item.explanation) || (['unclear','unanswered'].includes(item.status) ? '사진의 답안을 직접 확인해 주세요.' : '상세 설명이 제공되지 않았어요.')}</div>{item.confident!==true && <div>확신할 수 없어 사진 위에 표시하지 않았어요.</div>}{item.confident===true && ['correct','incorrect'].includes(item.status) && !validBox(item.answerBox) && <div>표시 위치를 확인하지 못해 사진에 표시하지 않았어요.</div>}{item.confident===true && item.status==='incorrect' && !validBox(item.correctChoiceBox, 0.25, 0.16) && <div>정답 선택지의 위치는 확인하지 못했어요.</div>}</li>)}</ol>
     </section>}
   </main>;
 }
