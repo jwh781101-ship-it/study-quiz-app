@@ -84,7 +84,12 @@ export async function askGemini({apiKey,system,content,maxTokens=8000,model='gem
  let response;
  try{response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},body:JSON.stringify({systemInstruction:{parts:[{text:system||SYSTEM}]},contents:[{role:'user',parts}],generationConfig}),signal});}
  catch(e){if(signal?.aborted||e?.name==='AbortError'||e?.name==='TimeoutError')throw new AppError('처리 시간이 초과되었습니다. 사진 범위나 문제 수를 줄여 다시 시도해 주세요.',504);throw new AppError('Gemini 서비스에 연결하지 못했습니다. 다시 시도해 주세요.',502);}
- if(!response.ok){console.error('Gemini upstream status',response.status);throw new AppError(response.status===429?'Gemini 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.':'Gemini 서비스 요청에 실패했습니다. 다시 시도해 주세요.',response.status===429?429:502);}
+ if(!response.ok){
+  let detail='';
+  try{const body=await response.text();detail=String(JSON.parse(body)?.error?.message||body).replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,200);}catch{}
+  console.error('Gemini upstream status',response.status,detail);
+  throw new AppError(response.status===429?'Gemini 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.':'Gemini 서비스 요청에 실패했습니다. 다시 시도해 주세요.',response.status===429?429:502);
+ }
  let data;try{data=await response.json();}catch{throw new AppError('Gemini 응답을 읽지 못했습니다. 다시 시도해 주세요.',502);}
  if(signal?.aborted)throw new AppError('처리 시간이 초과되었습니다. 사진 범위나 문제 수를 줄여 다시 시도해 주세요.',504);
  if(data?.promptFeedback?.blockReason)throw new AppError('Gemini가 이 사진의 분석을 거부했습니다. 다른 사진으로 시도해 주세요.',422);
