@@ -69,11 +69,22 @@ export async function ask({schema,system,content,maxTokens=4000,model=MODEL,sign
  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||(schema&&!acceptPartialSchema&&!validateSchema(parsed,schema)))throw new AppError('AI 응답 형식이 올바르지 않습니다. 다시 시도해 주세요.',502);return parsed;
 }
 // Gemini is the primary engine for every AI path; Claude stays as the automatic fallback.
+// Gemini itself is a priority chain: the fast default model first, then the fallback model.
 export const GEMINI_CODE_MODEL='gemini-4-hydrogen';
+export const GEMINI_FALLBACK_MODEL='gemini-3.5-flash';
+export const DEFAULT_GEMINI_MODELS=[GEMINI_CODE_MODEL,GEMINI_FALLBACK_MODEL];
+// GEMINI_MODEL(단일)과 GEMINI_MODELS(쉼표 구분)는 체인의 앞자리를 바꾼다.
+// 지정값 뒤에 기본 체인을 붙이고 중복을 제거하므로, 환경변수가 하나만 있어도 3단 체인이 유지된다.
+export function geminiModels(env=process.env){
+ const primary=(env.GEMINI_MODEL||'').trim();
+ const listed=(env.GEMINI_MODELS||'').split(',').map(m=>m.trim()).filter(Boolean);
+ const chain=[...(primary?[primary]:[]),...listed,...DEFAULT_GEMINI_MODELS];
+ return [...new Set(chain)];
+}
 export function geminiConfig(){
  const apiKey=(process.env.GEMINI_API_KEY||'').trim();
  if(!apiKey)return null;
- return {apiKey,model:(process.env.GEMINI_MODEL||'').trim()||GEMINI_CODE_MODEL};
+ return {apiKey,models:geminiModels()};
 }
 const geminiEndpoint=(model,stream)=>'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':'+(stream?'streamGenerateContent?alt=sse':'generateContent');
 // Content blocks use the same shape as ask(): {type:'image',source:{type:'base64',media_type,data}} and {type:'text',text}.
@@ -97,6 +108,8 @@ async function geminiFetch(url,{apiKey,body,signal}){
  try{response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},body:JSON.stringify(body),signal});}
  catch(e){if(signal?.aborted||e?.name==='AbortError'||e?.name==='TimeoutError')throw geminiTimeout();throw new AppError('Gemini 서비스에 연결하지 못했습니다. 다시 시도해 주세요.',502);}
  if(!response.ok){
+  // 게이트웨이 타임아웃은 요청 자체가 끝난 것이므로 다른 모델로 다시 보내지 않는다.
+  if(response.status===504)throw geminiTimeout();
   let detail='';
   try{const raw=await response.text();detail=String(JSON.parse(raw)?.error?.message||raw).replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,200);}catch{}
   console.error('Gemini upstream status',response.status,detail);
@@ -201,17 +214,20 @@ export async function askGeminiTextStream({apiKey,system,content,maxTokens=12000
  }finally{signal?.removeEventListener('abort',abortReader);if(reader){if(!ended)try{await reader.cancel();}catch{}try{reader.releaseLock();}catch{}}}
 }
 const geminiTimeoutError=e=>e?.status===504||e?.name==='AbortError'||e?.name==='TimeoutError';
-const reportFallback=(path,e)=>console.error('Gemini '+path+' failed; falling back to Claude.',e?.status||'',e?.message||'');
-// Every structured call goes here: Gemini first when GEMINI_API_KEY is present, Claude as the fallback.
+const reportFallback=(path,model,e)=>console.error('Gemini '+model+' failed on '+path+'; trying the next engine.',e?.status||'',e?.message||'');
+// 모델 하나가 5xx·429·연결 실패·형식 오류·안전 차단으로 실패하면 다음 모델로 즉시 넘어간다.
+// 요청 중단/시간 초과는 어느 모델에서든 같은 요청이므로 폴백 없이 504로 끝낸다(중복 과금 방지).
 export async function askAI(args){
  const g=geminiConfig();
  if(g){
-  try{
-   const result=await askGemini({apiKey:g.apiKey,model:g.model,system:args.system||SYSTEM,content:args.content,maxTokens:args.maxTokens,schema:args.geminiSchema||args.schema,signal:args.signal,validate:!args.acceptPartialSchema});
-   return {data:result.data,truncated:result.truncated,engine:{provider:'gemini',model:g.model}};
-  }catch(e){
-   if(args.signal?.aborted||geminiTimeoutError(e))throw e instanceof AppError?e:geminiTimeout();
-   reportFallback('call',e);
+  for(const model of g.models){
+   try{
+    const result=await askGemini({apiKey:g.apiKey,model,system:args.system||SYSTEM,content:args.content,maxTokens:args.maxTokens,schema:args.geminiSchema||args.schema,signal:args.signal,validate:!args.acceptPartialSchema});
+    return {data:result.data,truncated:result.truncated,engine:{provider:'gemini',model}};
+   }catch(e){
+    if(args.signal?.aborted||geminiTimeoutError(e))throw e instanceof AppError?e:geminiTimeout();
+    reportFallback('call',model,e);
+   }
   }
  }
  const data=await ask(args);
@@ -220,12 +236,14 @@ export async function askAI(args){
 export async function askTextAI(args){
  const g=geminiConfig();
  if(g){
-  try{
-   const result=await askGeminiText({apiKey:g.apiKey,model:g.model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal});
-   return {...result,engine:{provider:'gemini',model:g.model}};
-  }catch(e){
-   if(args.signal?.aborted||geminiTimeoutError(e))throw e instanceof AppError?e:geminiTimeout();
-   reportFallback('text',e);
+  for(const model of g.models){
+   try{
+    const result=await askGeminiText({apiKey:g.apiKey,model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal});
+    return {...result,engine:{provider:'gemini',model}};
+   }catch(e){
+    if(args.signal?.aborted||geminiTimeoutError(e))throw e instanceof AppError?e:geminiTimeout();
+    reportFallback('text',model,e);
+   }
   }
  }
  const result=await askText(args);
@@ -234,13 +252,17 @@ export async function askTextAI(args){
 export async function askTextStreamAI(args){
  const g=geminiConfig();
  if(g){
+  // 첫 텍스트 청크가 나간 뒤에는 이미 사용자에게 흘러간 답을 되돌릴 수 없으므로 다른 엔진으로 넘기지 않는다.
   let sent=false;
-  try{
-   const result=await askGeminiTextStream({apiKey:g.apiKey,model:g.model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal,onTextChunk:delta=>{sent=true;args.onTextChunk(delta);}});
-   return {...result,engine:{provider:'gemini',model:g.model}};
-  }catch(e){
-   if(sent||args.signal?.aborted||geminiTimeoutError(e))throw e instanceof AppError?e:(geminiTimeoutError(e)?geminiTimeout():e);
-   reportFallback('stream',e);
+  for(const model of g.models){
+   try{
+    const result=await askGeminiTextStream({apiKey:g.apiKey,model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal,onTextChunk:delta=>{sent=true;args.onTextChunk(delta);}});
+    return {...result,engine:{provider:'gemini',model}};
+   }catch(e){
+    if(sent||args.signal?.aborted)throw e instanceof AppError?e:geminiTimeout();
+    if(geminiTimeoutError(e))throw e instanceof AppError?e:geminiTimeout();
+    reportFallback('stream',model,e);
+   }
   }
  }
  const result=await askTextStream(args);

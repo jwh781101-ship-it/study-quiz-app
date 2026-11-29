@@ -114,36 +114,39 @@ for(const missing of [undefined,'','   '])test('a missing Gemini key falls back 
  assert.equal(row.daily_count,1);
 });
 
-test('Gemini quota and server errors fall back to Claude so grading keeps working',async()=>{
+test('Gemini quota and server errors move to the next model, and Claude only when both fail',async()=>{
  geminiQueue.push(new Response(JSON.stringify({error:{code:429,message:'quota'}}),{status:429,headers:{'Content-Type':'application/json'}}));
- claudeQueue.push(claudeResult({results:[item()]}));
+ geminiQueue.push(geminiOk({results:[item()]}));
  const first=await POST(req(body()));
  assert.equal(first.status,200);
- assert.equal((await first.json()).engine.provider,'claude');
+ const firstOut=await first.json();
+ assert.deepEqual(firstOut.engine,{provider:'gemini',model:'gemini-3.5-flash'});
  assert.equal(calls.length,2);
- assert.match(calls[1].url,/api\.anthropic\.com/);
+ assert.match(calls[1].url,/\/models\/gemini-3\.5-flash:generateContent$/);
  assert.equal(row.daily_count,1);
 
  calls.length=0;
  geminiQueue.push(Object.assign(new Error('socket closed'),{name:'TypeError'}));
+ geminiQueue.push(new Response(JSON.stringify({error:{code:503}}),{status:503,headers:{'Content-Type':'application/json'}}));
  claudeQueue.push(claudeResult({results:[item({status:'incorrect'})]}));
  const second=await (await POST(req(body()))).json();
  assert.equal(second.results[0].status,'incorrect');
- assert.equal(second.engine.provider,'claude');
+ assert.deepEqual(second.engine,{provider:'claude',model:'claude-sonnet-5-5'});
+ assert.equal(calls.length,3);
 });
 
 test('a malformed or refused Gemini answer falls back instead of showing a broken result',async()=>{
- geminiQueue.push(geminiOk('{"results":[{"number":"1",'));
+ geminiQueue.push(geminiOk('{"results":[{"number":"1",'),geminiOk('{"results":['));
  claudeQueue.push(claudeResult({results:[item()]}));
  assert.equal((await (await POST(req(body()))).json()).engine.provider,'claude');
 
  calls.length=0;
- geminiQueue.push({promptFeedback:{blockReason:'SAFETY'}});
+ geminiQueue.push({promptFeedback:{blockReason:'SAFETY'}},{promptFeedback:{blockReason:'SAFETY'}});
  claudeQueue.push(claudeResult({results:[item()]}));
  assert.equal((await (await POST(req(body()))).json()).engine.provider,'claude');
 
  calls.length=0;
- geminiQueue.push({candidates:[{content:{parts:[]},finishReason:'SAFETY'}]});
+ geminiQueue.push({candidates:[{content:{parts:[]},finishReason:'SAFETY'}]},{candidates:[{content:{parts:[]},finishReason:'SAFETY'}]});
  claudeQueue.push(claudeResult({results:[item()]}));
  assert.equal((await (await POST(req(body()))).json()).engine.provider,'claude');
 });

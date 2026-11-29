@@ -89,40 +89,48 @@ test('GEMINI_MODEL overrides the model for every call',async()=>{
  assert.equal(out.meta.model,'gemini-3.5-flash');
 });
 
-test('a Gemini 503, 429 or broken JSON falls back to Claude and the answer still arrives',async()=>{
- gemini.push(new Response(JSON.stringify({error:{code:503}}),{status:503,headers:{'Content-Type':'application/json'}}),gem(passedReview()));
- claude.push(claudeResult(quiz()));
+test('a Gemini 503, 429 or broken JSON moves to the next model and the answer still arrives',async()=>{
+ gemini.push(new Response(JSON.stringify({error:{code:503}}),{status:503,headers:{'Content-Type':'application/json'}}),gem(quiz()),gem(passedReview()));
  const first=await POST(req(quizBody()));
  assert.equal(first.status,200);
- assert.equal(claudeCalls().length,1);
- assert.equal(claudeCalls()[0].body.model,'claude-sonnet-5-5');
- assert.equal((await first.json()).meta.engine.provider,'claude');
+ assert.equal(claudeCalls().length,0,'the second Gemini model answers instead of Claude');
+ assert.deepEqual(geminiCalls().map(c=>c.url.match(/\/models\/([^:]+):/)[1]),['gemini-4-hydrogen','gemini-3.5-flash','gemini-4-hydrogen']);
+ assert.deepEqual((await first.json()).meta.engine,{provider:'gemini',model:'gemini-3.5-flash'});
 
  calls.length=0;gemini.length=0;claude.length=0;row={daily_count:0,last_used_date:today()};
- gemini.push(new Response(JSON.stringify({error:{code:429,message:'quota'}}),{status:429,headers:{'Content-Type':'application/json'}}),gem(passedReview()));
- claude.push(claudeResult(quiz()));
+ gemini.push(new Response(JSON.stringify({error:{code:429,message:'quota'}}),{status:429,headers:{'Content-Type':'application/json'}}),gem(quiz()),gem(passedReview()));
  assert.equal((await POST(req(quizBody()))).status,200);
- assert.equal(claudeCalls().length,1);
+ assert.equal(claudeCalls().length,0);
 
  calls.length=0;gemini.length=0;claude.length=0;row={daily_count:0,last_used_date:today()};
- gemini.push(gem('{"topic":'),gem(passedReview()));
- claude.push(claudeResult(quiz()));
+ gemini.push(gem('{"topic":'),gem(quiz()),gem(passedReview()));
  assert.equal((await POST(req(quizBody()))).status,200);
- assert.equal(claudeCalls().length,1);
+ assert.equal(claudeCalls().length,0);
 });
 
-test('a Gemini schema violation or safety refusal falls back instead of showing a broken result',async()=>{
- gemini.push(gem({error:'',topic:'광합성'}),gem(passedReview()));
- claude.push(claudeResult(quiz()));
+test('when both Gemini models fail the request still lands on Claude',async()=>{
+ gemini.push(new Response(JSON.stringify({error:{code:503}}),{status:503,headers:{'Content-Type':'application/json'}}),new Response(JSON.stringify({error:{code:503}}),{status:503,headers:{'Content-Type':'application/json'}}));
+ claude.push(claudeResult(quiz()),claudeResult(passedReview()));
  const r=await POST(req(quizBody()));
  assert.equal(r.status,200);
- assert.equal(claudeCalls().length,1);
+ assert.equal(claudeCalls().length,2);
+ assert.equal(claudeCalls()[0].body.model,'claude-sonnet-5-5');
+ assert.deepEqual((await r.json()).meta.engine,{provider:'claude',model:'claude-sonnet-5-5'});
+});
+
+test('a Gemini schema violation or safety refusal reaches Claude only after both models fail',async()=>{
+ gemini.push(gem({error:'',topic:'광합성'}),gem({error:'',topic:'광합성'}));
+ claude.push(claudeResult(quiz()),claudeResult(passedReview()));
+ const r=await POST(req(quizBody()));
+ assert.equal(r.status,200);
+ assert.equal(claudeCalls().length,2);
+ assert.deepEqual((await r.json()).meta.engine,{provider:'claude',model:'claude-sonnet-5-5'});
 
  calls.length=0;gemini.length=0;claude.length=0;row={daily_count:0,last_used_date:today()};
- gemini.push({promptFeedback:{blockReason:'SAFETY'}},gem(passedReview()));
- claude.push(claudeResult(quiz()));
+ gemini.push({promptFeedback:{blockReason:'SAFETY'}},{promptFeedback:{blockReason:'SAFETY'}});
+ claude.push(claudeResult(quiz()),claudeResult(passedReview()));
  assert.equal((await POST(req(quizBody()))).status,200);
- assert.equal(claudeCalls().length,1);
+ assert.equal(claudeCalls().length,2);
 });
 
 test('a Gemini timeout ends the request without charging a second engine',async()=>{
