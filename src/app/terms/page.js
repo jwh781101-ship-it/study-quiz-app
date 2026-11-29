@@ -53,7 +53,7 @@ export default function TermsPage() {
         <li style={styles.li}>회원가입은 Google 로그인으로 이루어지며, 운영자는 Google이 제공하는 이메일 주소와 계정 식별자만 이용합니다.</li>
         <li style={styles.li}>비회원도 일부 기능을 이용할 수 있으나, 학습 기록은 기기에만 저장되고 기기 변경 시 이어지지 않습니다.</li>
         <li style={styles.li}>이용자는 자신의 계정과 기기를 안전하게 관리해야 하며, 계정을 타인에게 양도하거나 대여할 수 없습니다.</li>
-        <li style={styles.li}>만 14세 미만 아동은 법정대리인의 동의 없이 가입할 수 없습니다.</li>
+        <li style={styles.li}>만 14세 미만 아동이 회원으로 가입하려면 법정대리인의 동의가 필요합니다.</li>
       </ul>
 
       <h2 style={styles.h2}>7. 금지 행위</h2>

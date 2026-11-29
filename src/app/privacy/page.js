@@ -139,7 +139,7 @@ export default function PrivacyPage() {
       </table>
       <p style={styles.note}>
         각 사업자의 개인정보 처리방침은 Anthropic(https://www.anthropic.com/legal/privacy), Google(https://policies.google.com/privacy), Supabase(https://supabase.com/privacy), Vercel(https://vercel.com/legal/privacy-policy)에서 확인할 수 있습니다.
-        서비스는 AI 사업자에게 전달된 자료가 모델 학습에 사용되지 않도록 각 사업자가 제공하는 API 설정을 사용하지만, 사업자 정책 변경 등으로 보관이 이루어질 수 있으므로 민감한 정보는 올리지 마세요.
+        AI 사업자의 자료 보관과 학습 이용 여부는 각 사업자의 약관과 개인정보 처리방침을 따르므로, 이름·연락처 등 민감한 정보는 가리거나 올리지 마세요.
       </p>
 
       <h2 style={styles.h2}>6. 이용자와 법정대리인의 권리 및 행사 방법</h2>
@@ -152,7 +152,7 @@ export default function PrivacyPage() {
         <li style={styles.li}><b>기기 내 기록 삭제:</b> 오답보관함 전체삭제, 학습 통계 초기화, 브라우저 저장 데이터 삭제로 기기에 저장된 기록을 지울 수 있습니다.</li>
       </ul>
       <p style={styles.p}>
-        만 14세 미만 아동은 법정대리인의 동의 없이 서비스에 가입할 수 없습니다. 법정대리인은 아동의 개인정보 열람·정정·삭제를 요청할 수 있으며, 아동의 개인정보가 수집된 사실을 알게 되면 즉시 파기합니다.
+        만 14세 미만 아동이 서비스를 이용하려면 법정대리인의 동의가 필요합니다. 동의 없이 가입한 사실이 확인되면 해당 계정과 개인정보를 지체 없이 파기하며, 법정대리인은 아동의 개인정보 열람·정정·삭제를 요청할 수 있습니다.
       </p>
 
       <h2 style={styles.h2}>7. 개인정보의 안전성 확보 조치</h2>
