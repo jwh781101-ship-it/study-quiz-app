@@ -63,3 +63,34 @@ test('prompt and schema request correct choice independently of whether the stud
  assert.match(description,/including for unanswered questions/);
  assert.match(description,/does not mean the student answered correctly/);
 });
+
+test('question-number location is independent of correctness and answer presence',async()=>{
+ const numberBox={x:.05,y:.1,width:.04,height:.03};
+ queue.push(model({results:[
+  item({number:'1',questionNumberBox:numberBox,numberBoxCertain:true}),
+  item({number:'2',status:'incorrect',studentAnswer:'①',questionNumberBox:numberBox,numberBoxCertain:true}),
+  item({number:'3',status:'incorrect',studentAnswerState:'blank',studentAnswer:'',questionNumberBox:numberBox,numberBoxCertain:true}),
+  item({number:'4',status:'incorrect',studentAnswerState:'unclear',questionNumberBox:numberBox,numberBoxCertain:true})
+ ]}));
+ const {results}=await (await POST(req(body()))).json();
+ assert.deepEqual(results.map(x=>x.status),['correct','incorrect','unanswered','unclear']);
+ for(const result of results){assert.deepEqual(result.questionNumberBox,numberBox);assert.equal('numberBoxCertain' in result,false);}
+ assert.equal(results[2].answerBox,null);assert.equal(results[3].answerBox,null);
+});
+test('question-number box fails closed without a number, certainty, valid page or valid geometry',async()=>{
+ const n={x:.05,y:.1,width:.04,height:.03};
+ const cases=[{number:'',questionNumberBox:n,numberBoxCertain:true},{questionNumberBox:n,numberBoxCertain:false},{questionNumberBox:n},{questionNumberBox:null,numberBoxCertain:true},{questionNumberBox:{x:.99,y:0,width:.02,height:.1},numberBoxCertain:true},{questionNumberBox:{x:0,y:.99,width:.1,height:.02},numberBoxCertain:true},{questionNumberBox:{x:0,y:0,width:0,height:.1},numberBoxCertain:true},{questionNumberBox:{x:'0',y:0,width:.1,height:.1},numberBoxCertain:true},{questionNumberBox:n,numberBoxCertain:true,pageIndex:1}];
+ queue.push(model({results:cases.map(x=>item(x))}));
+ const {results}=await (await POST(req(body()))).json();
+ assert.equal(results.length,cases.length);for(const result of results)assert.equal(result.questionNumberBox,null);
+});
+test('prompt and strict schema request isolated question-number boxes and reasoning steps',async()=>{
+ queue.push(model({results:[item()]}));await POST(req(body()));
+ const call=calls[0],prompt=JSON.parse(call.messages[0].content.at(-1).text),props=call.output_config.format.schema.properties.results.items.properties;
+ assert.equal(props.numberBoxCertain.type,'boolean');assert.ok(props.questionNumberBox.anyOf);
+ assert.match(props.questionNumberBox.description,/only the visible printed question number symbol/);
+ assert.match(prompt.rules,/학생 답의 유무나 정오, unclear 판정과 무관하게/);
+ assert.match(prompt.rules,/본문이나 선택지 또는 옆 문제를 절대 포함하지 마세요/);
+ assert.match(prompt.rules,/unclear는 오답이 아니며 사선 표시 대상으로 단정하지 마세요/);
+ assert.match(prompt.rules,/핵심 풀이 단계를 간결하고 구체적으로/);
+});
