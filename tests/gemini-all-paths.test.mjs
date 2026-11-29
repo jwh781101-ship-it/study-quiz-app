@@ -183,6 +183,7 @@ test('short-answer grading goes to Gemini',async()=>{
  assert.equal(out.result,'정답');
  assert.equal(geminiCalls().length,1);
  assert.equal(geminiCalls()[0].body.generationConfig.responseJsonSchema.properties.result.enum.includes('부분정답'),true);
+ assert.deepEqual(out.engine,{provider:'gemini',model:'gemini-4-hydrogen'});
 });
 
 test('photo text extraction goes to Gemini and keeps its usable flag',async()=>{
