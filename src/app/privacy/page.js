@@ -1,2 +1,194 @@
-export const metadata={title:'학습 데이터 안내 | AI테스트YOU'};
-export default function Privacy(){return <main style={{maxWidth:760,margin:'auto',padding:'48px 24px',fontFamily:'system-ui,sans-serif',color:'#172438',lineHeight:1.9}}><a href="/">홈으로 돌아가기</a><h1>학습 데이터 이용 안내</h1><p>최종 갱신: 2026년 11월 26일</p><p>이 페이지는 현재 앱의 데이터 처리 동작을 설명합니다. 유료 서비스·Play 스토어 출시를 위한 정식 개인정보처리방침과 사업자 고지는 운영자가 확정해야 합니다.</p><h2>사진과 학습 내용</h2><p>사진과 입력한 내용은 AI 판독·문제 생성·풀이·채점을 위해 앱 서버를 거쳐 Anthropic의 Claude API로 전송됩니다. 사진 풀이와 사진 출제에는 전체 사진 원본을 한 차례의 AI 요청으로 전송하며, 사진별 또는 전체 전송 용량 제한을 넘으면 크기를 줄이거나 JPEG로 다시 저장한 전체 사진을 전송합니다. 사진을 잘라 추가로 전송하지 않습니다. 원본 파일에는 촬영 위치 등 메타데이터가 포함될 수 있으니 필요한 경우 업로드 전에 삭제해 주세요. 여러 장의 사진은 처리량과 비용을 늘릴 수 있습니다. 주민등록번호, 연락처, 학생 이름 등 개인정보가 담긴 부분은 가리고 업로드해 주세요. 앱 코드는 사진과 원문을 별도 데이터베이스에 저장하지 않습니다. AI 제공자와 호스팅 제공자의 보관·처리 조건은 별도로 적용될 수 있으며 무보관을 보장하지 않습니다.</p><h2>기기 내 학습 기록</h2><p>오답보관함, 학습 통계, 영어 단어장, 캐릭터·메이트 경험치·꾸미기와 목표일은 브라우저의 로컬 저장소에 보관됩니다. 기기·브라우저 간 자동 동기화되지 않으며 앱 데이터 삭제 시 사라질 수 있습니다. 메이트의 경험치·꾸미기는 유료 재화가 아닌 기기 내 학습 보상이며, 응원 문구는 미리 준비된 문구를 사용해 별도의 AI 호출이나 비용이 발생하지 않습니다.</p><h2>로그인과 사용량</h2><p>로그인 기능은 Supabase를 이용합니다. 로그인 시 계정 식별자, 사용량과 이용 요금제 정보가 처리될 수 있습니다. 비회원도 API 비용 보호를 위해 IP 주소와 일별 요청 횟수를 Supabase에 기록합니다. AI 사용량은 서버에서 요청 시 기록하며 실패한 AI 요청도 포함될 수 있습니다. 아직 유료 결제 기능은 제공하지 않습니다.</p><h2>AI 결과의 한계</h2><p>텍스트로 문제를 만들거나 단계별 풀이를 요청할 때는 별도 AI 검토를 적용하지만, 텍스트 힌트 등 모든 기능에 적용되는 것은 아닙니다. 사진 풀이와 사진 출제는 AI가 사진을 직접 보고 결과를 생성하며 별도 AI 재검토를 하지 않습니다. 어느 경우에도 사실·계산·인식 오류가 있을 수 있으니 중요한 학습 결과는 교재 원문이나 선생님과 확인해 주세요. 흐린 사진이나 정보가 부족한 문제는 처리를 중단할 수 있습니다.</p><h2>출시 전 운영자 확인이 필요한 항목</h2><p>개인정보처리자 정보, 문의·삭제 요청 연락처, 항목별 보유기간과 파기절차, 국외 이전 고지와 법적 근거, 미성년자 이용 정책, 계정 삭제 경로는 정식 출시 전에 확정되어야 합니다. 현재 페이지는 정식 출시용 법적 고지를 대신하지 않습니다.</p><h2>제공자 정책</h2><ul><li><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noreferrer">Anthropic 개인정보 정책</a></li><li><a href="https://supabase.com/privacy" target="_blank" rel="noreferrer">Supabase 개인정보 정책</a></li><li><a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noreferrer">Vercel 개인정보 정책</a></li></ul></main>}
+import LegalLayout, { styles } from '../legal-layout';
+
+export const metadata = {
+  title: '개인정보처리방침 | AI시험도우미',
+  description: 'AI시험도우미가 수집하는 개인정보 항목, 이용 목적, 보유 기간, AI 처리와 국외 이전, 이용자 권리와 회원탈퇴 방법을 안내합니다.',
+};
+
+export default function PrivacyPage() {
+  return (
+    <LegalLayout title="개인정보처리방침" updated="2026년 11월 29일">
+      <p style={styles.p}>
+        AI시험도우미(이하 “서비스”)는 이용자의 개인정보를 소중히 여기며, 「개인정보 보호법」 등 관련 법령을 지키기 위해 다음과 같이 개인정보처리방침을 공개합니다.
+        이 방침은 서비스 웹사이트(https://aitestu.com)와 모바일 앱에 함께 적용됩니다.
+      </p>
+
+      <div style={styles.box}>
+        <b>개인정보처리자</b><br />
+        서비스명: AI시험도우미<br />
+        운영자: 정원희<br />
+        문의: <a href="mailto:jwh781101@gmail.com" style={{ color: '#334e7d' }}>jwh781101@gmail.com</a><br />
+        사업자등록번호: <span style={styles.placeholder}>유료 결제 기능 도입 전에 기입합니다.</span><br />
+        통신판매업 신고번호: <span style={styles.placeholder}>유료 결제 기능 도입 전에 기입합니다.</span><br />
+        주소: <span style={styles.placeholder}>유료 결제 기능 도입 전에 기입합니다.</span>
+      </div>
+      <p style={styles.note}>
+        현재 서비스는 무료로 제공되며 유료 결제를 받지 않습니다. 유료 서비스를 시작하기 전에 위 사업자 정보와 통신판매업 신고 정보를 확정해 이 페이지에 표시합니다.
+      </p>
+
+      <h2 style={styles.h2}>1. 수집하는 개인정보 항목과 수집 방법</h2>
+      <table style={styles.table}>
+        <tbody>
+          <tr>
+            <th style={styles.th}>구분</th>
+            <th style={styles.th}>항목</th>
+            <th style={styles.th}>수집 방법</th>
+          </tr>
+          <tr>
+            <td style={styles.td}>회원 계정</td>
+            <td style={styles.td}>Google 로그인 이메일 주소, 계정 식별자(사용자 ID)</td>
+            <td style={styles.td}>이용자가 Google 로그인을 선택할 때</td>
+          </tr>
+          <tr>
+            <td style={styles.td}>학습 기록</td>
+            <td style={styles.td}>오답노트(문제·정답·내 답·해설), 학습 통계(시험 횟수·문제 수·정답 수·과목별 기록·학습 날짜), 학습 메이트 상태(경험치·완료 세트·꾸미기), 목표일과 목표 이름</td>
+            <td style={styles.td}>문제를 채점하거나 기록을 저장할 때. 회원은 계정에 동기화되고, 비회원은 기기에만 저장됩니다.</td>
+          </tr>
+          <tr>
+            <td style={styles.td}>업로드 자료</td>
+            <td style={styles.td}>이용자가 올린 학습 사진, 직접 입력한 학습 텍스트와 보충 설명</td>
+            <td style={styles.td}>문제 생성·풀이·채점을 요청할 때</td>
+          </tr>
+          <tr>
+            <td style={styles.td}>비회원 사용량</td>
+            <td style={styles.td}>IP 주소, 날짜별 AI 요청 횟수</td>
+            <td style={styles.td}>비회원이 AI 기능을 이용할 때 자동으로 기록</td>
+          </tr>
+          <tr>
+            <td style={styles.td}>서비스 이용 과정에서 자동 생성되는 정보</td>
+            <td style={styles.td}>접속 기록, 브라우저·기기 정보, 오류 로그, 쿠키 및 브라우저 로컬 저장소 값</td>
+            <td style={styles.td}>서비스 접속과 이용 과정에서 자동 수집</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style={styles.p}>
+        서비스는 주민등록번호, 여권번호, 운전면허번호, 계좌번호, 신용카드 정보, 건강정보 등 민감한 정보를 요구하지 않습니다.
+        학습 사진에 이름·연락처·주민등록번호 등 개인정보가 담겨 있다면 가린 뒤 올려 주세요.
+      </p>
+
+      <h2 style={styles.h2}>2. 개인정보의 이용 목적</h2>
+      <ul style={styles.ul}>
+        <li style={styles.li}>회원 식별과 로그인, 계정 관리 및 기기 간 학습 기록 동기화</li>
+        <li style={styles.li}>학습 사진과 텍스트를 읽어 문제 생성, 풀이, 채점, 해설 제공</li>
+        <li style={styles.li}>오답노트·학습 통계·학습 메이트·목표일 기능 제공</li>
+        <li style={styles.li}>비회원 포함 AI 사용량 한도 확인과 서비스 오남용 방지</li>
+        <li style={styles.li}>오류 확인, 서비스 품질 개선, 보안 유지</li>
+        <li style={styles.li}>법령상 의무 이행과 분쟁 대응</li>
+      </ul>
+
+      <h2 style={styles.h2}>3. 개인정보의 보유 및 이용 기간, 파기</h2>
+      <p style={styles.p}>
+        서비스는 개인정보를 수집한 목적을 달성할 때까지 보관하며, 목적이 달성되거나 이용자가 삭제를 요청하면 지체 없이 파기합니다.
+      </p>
+      <ul style={styles.ul}>
+        <li style={styles.li}><b>회원 계정과 학습 기록:</b> 회원탈퇴 시 즉시 삭제합니다. 앱의 <b>나의 학습 설정 → 회원탈퇴(계정 및 기록 삭제)</b>에서 탈퇴하면 계정, 서버에 저장된 학습 기록, 프로필 정보가 바로 삭제되며 되돌릴 수 없습니다.</li>
+        <li style={styles.li}><b>업로드한 사진과 텍스트:</b> AI 처리 요청에만 사용하며 서비스 데이터베이스에 저장하지 않습니다. 처리가 끝나면 요청과 함께 사라지지만, AI 사업자와 호스팅 사업자의 로그·보관 정책은 아래 5항과 각 사업자 정책을 따릅니다.</li>
+        <li style={styles.li}><b>비회원 사용량 기록:</b> 일별 한도 확인에만 사용하며, 한도 확인에 필요하지 않게 된 뒤 삭제합니다.</li>
+        <li style={styles.li}><b>기기 내 기록:</b> 브라우저 로컬 저장소에 있는 오답노트·통계·메이트·목표일은 이용자가 앱에서 삭제하거나 브라우저 데이터를 지우면 함께 삭제됩니다.</li>
+      </ul>
+      <p style={styles.p}>
+        전자적 파일은 복구할 수 없는 방법으로 삭제하고, 종이 문서는 분쇄하거나 소각합니다.
+      </p>
+
+      <h2 style={styles.h2}>4. 개인정보의 제3자 제공</h2>
+      <p style={styles.p}>
+        서비스는 이용자의 개인정보를 원칙적으로 제3자에게 제공하지 않습니다. 다음의 경우에는 예외로 합니다.
+      </p>
+      <ul style={styles.ul}>
+        <li style={styles.li}>이용자가 사전에 동의한 경우</li>
+        <li style={styles.li}>법령에 따라 제공이 요구되는 경우</li>
+      </ul>
+
+      <h2 style={styles.h2}>5. 개인정보 처리의 위탁과 국외 이전</h2>
+      <p style={styles.p}>
+        서비스는 원활한 기능 제공을 위해 아래 사업자에게 개인정보 처리를 위탁하거나 국외로 이전합니다. 이전은 서비스 이용 시 정보통신망을 통해 이루어지며, 이전받는 사업자는 위탁 목적 범위에서만 정보를 처리합니다.
+      </p>
+      <table style={styles.table}>
+        <tbody>
+          <tr>
+            <th style={styles.th}>이전받는 자(국가)</th>
+            <th style={styles.th}>이전 항목</th>
+            <th style={styles.th}>이전 목적</th>
+            <th style={styles.th}>보유 기간</th>
+          </tr>
+          <tr>
+            <td style={styles.td}>Supabase, Inc. (미국)</td>
+            <td style={styles.td}>계정 이메일·식별자, 학습 기록, 비회원 IP와 사용량</td>
+            <td style={styles.td}>로그인 인증, 학습 기록 저장·동기화, 사용량 관리</td>
+            <td style={styles.td}>회원탈퇴 또는 삭제 요청 시까지</td>
+          </tr>
+          <tr>
+            <td style={styles.td}>Vercel Inc. (미국)</td>
+            <td style={styles.td}>접속 기록, 요청 정보, 기기·브라우저 정보</td>
+            <td style={styles.td}>웹사이트·앱 서버 운영과 보안</td>
+            <td style={styles.td}>사업자 정책에 따른 보관 기간</td>
+          </tr>
+          <tr>
+            <td style={styles.td}>Anthropic, PBC (미국)</td>
+            <td style={styles.td}>학습 사진, 입력 텍스트, 문제·답안</td>
+            <td style={styles.td}>AI 문제 생성·풀이·채점 (Claude)</td>
+            <td style={styles.td}>사업자 정책에 따른 보관 기간</td>
+          </tr>
+          <tr>
+            <td style={styles.td}>Google LLC (미국)</td>
+            <td style={styles.td}>학습 사진, 입력 텍스트, 문제·답안</td>
+            <td style={styles.td}>사진 채점 등 일부 AI 처리 (Gemini), Google 로그인 인증</td>
+            <td style={styles.td}>사업자 정책에 따른 보관 기간</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style={styles.note}>
+        각 사업자의 개인정보 처리방침은 Anthropic(https://www.anthropic.com/legal/privacy), Google(https://policies.google.com/privacy), Supabase(https://supabase.com/privacy), Vercel(https://vercel.com/legal/privacy-policy)에서 확인할 수 있습니다.
+        서비스는 AI 사업자에게 전달된 자료가 모델 학습에 사용되지 않도록 각 사업자가 제공하는 API 설정을 사용하지만, 사업자 정책 변경 등으로 보관이 이루어질 수 있으므로 민감한 정보는 올리지 마세요.
+      </p>
+
+      <h2 style={styles.h2}>6. 이용자와 법정대리인의 권리 및 행사 방법</h2>
+      <p style={styles.p}>
+        이용자는 언제든지 자신의 개인정보를 조회·정정·삭제하거나 처리 정지를 요청할 수 있습니다.
+      </p>
+      <ul style={styles.ul}>
+        <li style={styles.li}><b>앱 내 탈퇴:</b> 로그인 후 <b>나의 학습 설정 → 회원탈퇴(계정 및 기록 삭제)</b>를 누르면 확인 절차를 거쳐 계정과 학습 기록이 즉시 삭제됩니다.</li>
+        <li style={styles.li}><b>이메일 요청:</b> <a href="mailto:jwh781101@gmail.com" style={{ color: '#334e7d' }}>jwh781101@gmail.com</a>으로 요청하면 본인 확인 후 지체 없이 처리합니다.</li>
+        <li style={styles.li}><b>기기 내 기록 삭제:</b> 오답보관함 전체삭제, 학습 통계 초기화, 브라우저 저장 데이터 삭제로 기기에 저장된 기록을 지울 수 있습니다.</li>
+      </ul>
+      <p style={styles.p}>
+        만 14세 미만 아동은 법정대리인의 동의 없이 서비스에 가입할 수 없습니다. 법정대리인은 아동의 개인정보 열람·정정·삭제를 요청할 수 있으며, 아동의 개인정보가 수집된 사실을 알게 되면 즉시 파기합니다.
+      </p>
+
+      <h2 style={styles.h2}>7. 개인정보의 안전성 확보 조치</h2>
+      <ul style={styles.ul}>
+        <li style={styles.li}>모든 통신 구간을 HTTPS로 암호화합니다.</li>
+        <li style={styles.li}>서버의 관리자 키는 외부에 노출하지 않고 서버에서만 사용합니다.</li>
+        <li style={styles.li}>학습 기록 테이블에는 본인만 접근할 수 있는 행 수준 보안(RLS) 정책을 적용합니다.</li>
+        <li style={styles.li}>개인정보 처리 인원을 최소화하고 접근 권한을 제한합니다.</li>
+      </ul>
+
+      <h2 style={styles.h2}>8. 쿠키와 브라우저 저장소</h2>
+      <p style={styles.p}>
+        서비스는 로그인 유지와 학습 기록 저장을 위해 쿠키와 브라우저 로컬 저장소를 사용합니다. 로컬 저장소에는 오답노트, 학습 통계, 학습 메이트 상태, 목표일, 선택한 캐릭터가 저장되며 서버로 자동 전송되지 않습니다(로그인 시 동기화하는 학습 기록 제외). 브라우저 설정에서 쿠키와 저장 데이터를 삭제할 수 있으나, 이 경우 로그인이 풀리고 기기에 저장된 학습 기록이 사라질 수 있습니다.
+      </p>
+
+      <h2 style={styles.h2}>9. AI 처리와 결과의 한계</h2>
+      <p style={styles.p}>
+        문제 생성, 풀이, 채점, 사진 판독은 AI가 수행하며, 사진과 텍스트는 결과 생성을 위해 국외 AI 사업자에게 전송됩니다. AI 결과에는 사실·계산·판독 오류가 있을 수 있으므로 중요한 학습 내용은 교재나 선생님과 다시 확인해 주세요. 서비스는 AI 결과를 참고 자료로 제공하며, 성적이나 평가 결과를 보장하지 않습니다.
+      </p>
+
+      <h2 style={styles.h2}>10. 개인정보처리방침의 변경</h2>
+      <p style={styles.p}>
+        이 방침이 변경되면 시행일 최소 7일 전에 서비스 화면에서 알립니다. 이용자 권리에 중대한 변경이 있으면 최소 30일 전에 알립니다. 변경된 방침은 시행일부터 적용됩니다.
+      </p>
+
+      <h2 style={styles.h2}>11. 문의처</h2>
+      <p style={styles.p}>
+        개인정보 관련 문의, 열람·정정·삭제 요청, 불만 처리는 아래로 연락해 주세요.
+      </p>
+      <ul style={styles.ul}>
+        <li style={styles.li}>개인정보처리자: 정원희</li>
+        <li style={styles.li}>이메일: <a href="mailto:jwh781101@gmail.com" style={{ color: '#334e7d' }}>jwh781101@gmail.com</a></li>
+      </ul>
+      <p style={styles.p}>
+        개인정보 침해에 대한 신고나 상담이 필요하면 개인정보침해신고센터(국번 없이 118, privacy.kisa.or.kr) 또는 대검찰청 사이버수사과(국번 없이 1301)에 문의할 수 있습니다.
+      </p>
+    </LegalLayout>
+  );
+}

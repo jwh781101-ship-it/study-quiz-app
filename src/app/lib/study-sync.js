@@ -1,0 +1,197 @@
+// 학습 기록(오답노트·통계·메이트·목표일) 정규화와 병합 규칙.
+// 브라우저와 서버가 같은 규칙을 쓰도록 의존성 없는 순수 함수로만 둔다.
+// 병합은 반복 실행해도 값이 불어나지 않아야 한다(로그인할 때마다 병합하므로).
+import { createMate, normalizeMate } from './mate';
+
+export const MAX_WRONG_NOTES = 100;
+export const MAX_RECENT_DATES = 30;
+export const MAX_SUBJECTS = 30;
+
+const MAX_COUNT = Number.MAX_SAFE_INTEGER - 1000;
+const count = value => (typeof value === 'number' && Number.isFinite(value) ? Math.min(MAX_COUNT, Math.max(0, Math.floor(value))) : 0);
+const text = (value, limit) => (typeof value === 'string' ? value.slice(0, limit) : '');
+const isPlainObject = value => !!value && typeof value === 'object' && !Array.isArray(value);
+
+export function emptyStudyStats() {
+  return { totalQuiz: 0, totalCorrect: 0, totalQuestions: 0, subjectStats: {}, recentDates: [] };
+}
+
+function noteId(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value.trim() && value.length <= 100) return value.trim();
+  return null;
+}
+
+function normalizeKey(value) {
+  return String(value == null ? '' : value).normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+export function normalizeWrongNote(raw) {
+  if (!isPlainObject(raw)) return null;
+  const question = text(raw.question, 4000);
+  if (!question.trim()) return null;
+  const options = Array.isArray(raw.options)
+    ? raw.options.slice(0, 10).map(option => text(option, 2000)).filter(option => option.trim())
+    : null;
+  return {
+    id: noteId(raw.id),
+    date: text(raw.date, 40),
+    subject: text(raw.subject, 30),
+    grade: text(raw.grade, 30),
+    question,
+    options: options && options.length ? options : null,
+    answer: text(raw.answer, 4000),
+    myAnswer: text(raw.myAnswer, 4000),
+    explanation: text(raw.explanation, 8000),
+  };
+}
+
+// 최신순 정렬 기준: 저장 시각이 담긴 숫자 id를 우선하고, 없으면 날짜 문자열을 해석한다.
+function noteTime(item) {
+  if (typeof item.id === 'number' && Number.isFinite(item.id)) return item.id;
+  const match = String(item.date || '').match(/(\d{4})\D{1,3}(\d{1,2})\D{1,3}(\d{1,2})/);
+  if (match) return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return 0;
+}
+
+const wrongNotePairKey = item => normalizeKey(item.question) + '\u0000' + normalizeKey(item.answer);
+
+export function mergeWrongNotes(local, remote) {
+  const list = [
+    ...(Array.isArray(local) ? local : []).map(normalizeWrongNote),
+    ...(Array.isArray(remote) ? remote : []).map(normalizeWrongNote),
+  ];
+  const seenIds = new Set();
+  const seenPairs = new Set();
+  const merged = [];
+  for (const item of list) {
+    if (!item) continue;
+    const pairKey = wrongNotePairKey(item);
+    if (item.id != null && seenIds.has(String(item.id))) continue;
+    // id가 달라도 문제와 정답이 같으면 같은 오답으로 본다.
+    if (seenPairs.has(pairKey)) continue;
+    if (item.id != null) seenIds.add(String(item.id));
+    seenPairs.add(pairKey);
+    merged.push(item);
+  }
+  merged.sort((a, b) => noteTime(b) - noteTime(a));
+  return merged.slice(0, MAX_WRONG_NOTES);
+}
+
+export function normalizeStudyStats(raw) {
+  const source = isPlainObject(raw) ? raw : {};
+  const totalQuestions = count(source.totalQuestions);
+  const subjectStats = {};
+  const rawSubjects = isPlainObject(source.subjectStats) ? source.subjectStats : {};
+  for (const [subject, value] of Object.entries(rawSubjects).slice(0, MAX_SUBJECTS)) {
+    if (!subject || subject.length > 30 || !isPlainObject(value)) continue;
+    const total = count(value.total);
+    subjectStats[subject] = { total, correct: Math.min(count(value.correct), total) };
+  }
+  const recentDates = Array.isArray(source.recentDates)
+    ? [...new Set(source.recentDates.filter(date => typeof date === 'string' && date.length > 0 && date.length <= 40))].slice(0, MAX_RECENT_DATES)
+    : [];
+  return {
+    totalQuiz: count(source.totalQuiz),
+    // 정답 수가 문제 수보다 클 수 없도록 보정한다.
+    totalCorrect: Math.min(count(source.totalCorrect), totalQuestions),
+    totalQuestions,
+    subjectStats,
+    recentDates,
+  };
+}
+
+// 두 기기의 통계는 각 항목의 최대값을 쓴다. 합산하면 같은 기록을 두 번 더하게 되어
+// 로그인할 때마다 수치가 늘어나므로, 반복 병합에 안전한 최대값 기준으로 정합성을 유지한다.
+export function mergeStudyStats(local, remote) {
+  const a = normalizeStudyStats(local);
+  const b = normalizeStudyStats(remote);
+  const totalQuestions = Math.max(a.totalQuestions, b.totalQuestions);
+  const subjectStats = {};
+  for (const source of [a.subjectStats, b.subjectStats]) {
+    for (const [subject, value] of Object.entries(source)) {
+      const previous = subjectStats[subject] || { total: 0, correct: 0 };
+      subjectStats[subject] = {
+        total: Math.max(previous.total, value.total),
+        correct: Math.min(Math.max(previous.correct, value.correct), Math.max(previous.total, value.total)),
+      };
+    }
+  }
+  const recentDates = [...new Set([...a.recentDates, ...b.recentDates])].slice(0, MAX_RECENT_DATES);
+  return {
+    totalQuiz: Math.max(a.totalQuiz, b.totalQuiz),
+    totalCorrect: Math.min(Math.max(a.totalCorrect, b.totalCorrect), totalQuestions),
+    totalQuestions,
+    subjectStats,
+    recentDates,
+  };
+}
+
+// 메이트 XP·완료 세트·푼 문제는 최대값을 쓰고, 학습일과 보상 세션은 합집합으로 모은다.
+// XP를 더하면 병합을 반복할 때마다 늘어나므로 최대값이 안전하다.
+export function mergeMateState(local, remote) {
+  const a = normalizeMate(local);
+  const b = normalizeMate(remote);
+  const xp = Math.max(a.xp, b.xp);
+  const later = (left, right) => (!left ? right : !right ? left : left >= right ? left : right);
+  const studyDays = [...new Set([...a.studyDays, ...b.studyDays])].sort().slice(-60);
+  const rewardedSessions = [...new Set([...a.rewardedSessions, ...b.rewardedSessions])].slice(-200);
+  const preferred = a.xp >= b.xp ? a : b;
+  const fallback = a.xp >= b.xp ? b : a;
+  // 장착 아이템은 더 높은 XP를 가진 기기의 선택을 따르고, 비어 있으면 다른 기기 값을 쓴다.
+  const equipped = {
+    background: preferred.equipped.background || fallback.equipped.background || 'sky',
+    accessory: preferred.equipped.accessory || fallback.equipped.accessory || 'none',
+  };
+  return normalizeMate({
+    ...createMate(),
+    version: 1,
+    xp,
+    totalSessions: Math.max(a.totalSessions, b.totalSessions),
+    totalQuestions: Math.max(a.totalQuestions, b.totalQuestions),
+    lastStudyDate: later(a.lastStudyDate, b.lastStudyDate),
+    studyDays,
+    rewardedSessions,
+    equipped,
+  });
+}
+
+const isRealDate = value => {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000-')) return false;
+  const date = new Date(value + 'T00:00:00.000Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
+
+export function normalizeDday(raw) {
+  const source = isPlainObject(raw) ? raw : {};
+  const date = isRealDate(source.date) ? source.date : '';
+  return { date, label: date ? text(source.label, 60) : '' };
+}
+
+// 목표일은 기기마다 하나뿐이므로, 이 기기에 설정된 값이 있으면 그 값을 유지한다.
+export function mergeDday(local, remote) {
+  const mine = normalizeDday(local);
+  if (mine.date) return mine;
+  return normalizeDday(remote);
+}
+
+export function normalizeStudyRecord(raw) {
+  const source = isPlainObject(raw) ? raw : {};
+  return {
+    wrong_notes: mergeWrongNotes(source.wrong_notes, []),
+    study_stats: normalizeStudyStats(source.study_stats),
+    mate_state: normalizeMate(source.mate_state),
+    dday: normalizeDday(source.dday),
+  };
+}
+
+export function mergeStudyData(local, remote) {
+  const mine = isPlainObject(local) ? local : {};
+  const theirs = isPlainObject(remote) ? remote : {};
+  return {
+    wrong_notes: mergeWrongNotes(mine.wrong_notes, theirs.wrong_notes),
+    study_stats: mergeStudyStats(mine.study_stats, theirs.study_stats),
+    mate_state: mergeMateState(mine.mate_state, theirs.mate_state),
+    dday: mergeDday(mine.dday, theirs.dday),
+  };
+}

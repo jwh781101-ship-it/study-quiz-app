@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { queueStudyPush } from './lib/study-sync-client';
 
 const CSS = `
   .study-aux-screen, .study-aux-screen * { box-sizing: border-box; }
@@ -148,7 +149,7 @@ export default function StudyStats({ onBack }) {
             {/* 초기화 */}
             <button onClick={()=>{
               if (confirm('학습 통계를 초기화할까요?')) {
-                try { localStorage.removeItem('studyStats'); setStats({ totalQuiz:0, totalCorrect:0, totalQuestions:0, subjectStats:{}, recentDates:[] }); setStorageWarning(''); }
+                try { localStorage.removeItem('studyStats'); setStats({ totalQuiz:0, totalCorrect:0, totalQuestions:0, subjectStats:{}, recentDates:[] }); setStorageWarning(''); queueStudyPush(); }
                 catch { setStorageWarning('학습 통계를 초기화하지 못했어요. 다시 시도해주세요.'); }
               }
             }} style={{ width:'100%', padding:14, borderRadius:16, border:'1px solid #dce3ec', background:'#fff', color:'#68758a', fontSize:13, cursor:'pointer', fontFamily:'inherit' }}>

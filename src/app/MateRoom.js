@@ -70,7 +70,7 @@ export default function MateRoom({ state, character = 'dog', onCharacterChange, 
         </div></section>
         {itemSection('background', '배경 선택', '학습으로 모은 XP에 따라 배경이 열립니다.')}
         {itemSection('accessory', '소품 선택', '사용 가능한 소품은 언제든 변경할 수 있습니다.')}
-        <section className="mate-section"><h2>XP 모으는 방법</h2><p>문제 세트의 채점까지 마치면 아래 XP를 받아요.</p><ul className="mate-rules"><li>문제 1개를 풀 때마다 10 XP</li><li>맞힌 문제 1개마다 추가 2 XP</li><li>그날 첫 학습을 마치면 추가 20 XP</li><li>틀린 문제도 푼 만큼 XP를 받아요.</li></ul><p className="mate-notice">메이트와 꾸미기 정보는 이 기기에 저장돼요. 응원 문구는 미리 준비된 문구이며 AI 사용이나 추가 비용이 없어요.</p></section>
+        <section className="mate-section"><h2>XP 모으는 방법</h2><p>문제 세트의 채점까지 마치면 아래 XP를 받아요.</p><ul className="mate-rules"><li>문제 1개를 풀 때마다 10 XP</li><li>맞힌 문제 1개마다 추가 2 XP</li><li>그날 첫 학습을 마치면 추가 20 XP</li><li>틀린 문제도 푼 만큼 XP를 받아요.</li></ul><p className="mate-notice">메이트와 꾸미기 정보는 이 기기에 저장되고, 로그인하면 계정과 동기화돼요. 응원 문구는 미리 준비된 문구이며 AI 사용이나 추가 비용이 없어요.</p></section>
       </div>
     </div>
   </main>;

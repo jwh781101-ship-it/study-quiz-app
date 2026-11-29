@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { queueStudyPush } from './lib/study-sync-client';
 
 const CSS = `
   .study-aux-screen, .study-aux-screen * { box-sizing: border-box; }
@@ -34,13 +35,13 @@ export default function WrongNote({ onBack }) {
 
   const deleteItem = (id) => {
     const updated = items.filter(i => i.id !== id);
-    try { localStorage.setItem('wrongNote', JSON.stringify(updated)); setItems(updated); setSelected(null); setStorageWarning(''); }
+    try { localStorage.setItem('wrongNote', JSON.stringify(updated)); setItems(updated); setSelected(null); setStorageWarning(''); queueStudyPush(); }
     catch { setStorageWarning('오답 삭제 내용을 저장하지 못했어요. 다시 시도해주세요.'); }
   };
 
   const clearAll = () => {
     if (confirm('오답보관함을 전체 삭제할까요?')) {
-      try { localStorage.removeItem('wrongNote'); setItems([]); setSelected(null); setStorageWarning(''); }
+      try { localStorage.removeItem('wrongNote'); setItems([]); setSelected(null); setStorageWarning(''); queueStudyPush(); }
       catch { setStorageWarning('오답을 삭제하지 못했어요. 다시 시도해주세요.'); }
     }
   };
