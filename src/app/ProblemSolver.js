@@ -1,6 +1,7 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
 import { processImages, aiRequest } from './lib/client';
+import { useProgressScroll } from './lib/use-progress-focus';
 // 문자열만 React 텍스트로 렌더링한다. HTML, URL, 이미지 문법은 실행하지 않는다.
 function inline(text) {
  return text;
@@ -56,6 +57,9 @@ export default function ProblemSolver({onBack,draft,setDraft}) {
  function stopDraft(partial=''){const current=stream.current;if(!current)return;const text=typeof partial==='string'&&partial.startsWith(current.text)&&partial.length>current.text.length?partial:current.text;setDraft(prev=>prev?.id===current.id?(text?{...prev,text,status:'interrupted'}:null):prev);stream.current=null;}
  useEffect(()=>()=>{seq.current++;req.current?.abort();stopDraft()},[]);
  useEffect(()=>{if(!busy)return;const start=Date.now();setElapsed(0);const timer=setInterval(()=>setElapsed(Math.floor((Date.now()-start)/1000)),1000);return()=>clearInterval(timer)},[busy]);
+ // 풀이를 시작하면 아래쪽 요청 버튼 위치와 상관없이 진행 카드가 바로 보이게 하고, 풀이가 나오면 결과 상단으로 이동한다.
+ useProgressScroll(!!busy);
+ useProgressScroll(step==='result');
  const cancel=()=>{seq.current++;req.current?.abort();req.current=null;stopDraft();setBusy('')};
  const add=async files=>{if(lock.current)return;lock.current=true;setProcessing(true);setError('');try{const arr=await processImages(files,images.length);setImages(prev=>[...prev,...arr])}catch(e){setError(e.message)}finally{lock.current=false;setProcessing(false)}};
  const run=async(label,body,success)=>{if(req.current)return;const ctrl=new AbortController(),id=++seq.current,isStream=body.operation==='photo_chat_solve',token={};req.current=ctrl;setResult(null);setResultHint(body.hintOnly);setDraft(isStream?{id:token,text:'',status:'streaming'}:null);stream.current=isStream?{id:token,text:''}:null;setBusy(label);setError('');try{const onTextChunk=delta=>{if(id!==seq.current||ctrl.signal.aborted||!stream.current||stream.current.id!==token||typeof delta!=='string'||!delta)return;stream.current.text+=delta;setDraft(prev=>prev?.id===token?{...prev,text:prev.text+delta}:prev)};const data=await aiRequest(body,ctrl.signal,isStream?{onTextChunk}:undefined);if(id!==seq.current||ctrl.signal.aborted)return;if(isStream&&(typeof data.response!=='string'||!data.response.trim()))throw new Error('사진 답변을 확인하지 못했어요. 다시 시도해 주세요.');stream.current=null;setDraft(null);success(data)}catch(e){if(id===seq.current){stopDraft(e.partialResponse);if(e.name!=='AbortError')setError(e.message||'요청하지 못했어요. 다시 시도해 주세요.')}}finally{if(id===seq.current){req.current=null;setBusy('')}}};

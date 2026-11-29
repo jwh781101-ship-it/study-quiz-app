@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "./supabase";
+import { scrollToProgress } from "./lib/progress-focus";
 
 const LEVELS = [
   { id:"low", label:"하", emoji:"🌱", desc:"초급", color:"#10b981", bg:"#ecfdf5" },
@@ -68,6 +69,8 @@ function SpeakButton({ text }) {
 export default function EnglishLearning({ onBack }) {
   const [level, setLevel] = useState("mid");
   const [activeTab, setActiveTab] = useState("words");
+  // 진행 상태나 새 학습 내용이 바뀔 때마다 화면을 위로 옮겨 바로 보이게 한다.
+  const [focusTick, setFocusTick] = useState(0);
   // 단어
   const [words, setWords] = useState([]);
   const [loadingWords, setLoadingWords] = useState(false);
@@ -101,6 +104,7 @@ export default function EnglishLearning({ onBack }) {
     req.timer = setTimeout(() => { req.timedOut = true; controller.abort(); }, 90000);
     requests.current[key] = req;
     setErrors(prev => ({...prev, [key]:""}));
+    setFocusTick(t => t + 1);
     return { signal:controller.signal, current:() => requests.current[key] === req, finish:() => clearTimeout(req.timer), timedOut:() => req.timedOut };
   };
   const cancelRequests = () => {
@@ -183,7 +187,7 @@ export default function EnglishLearning({ onBack }) {
       if (req.current()) setErrors(prev => ({...prev, words:req.timedOut() ? "요청 시간이 초과됐어요. 다시 시도해주세요." : (e.message || "불러오지 못했어요. 다시 시도해주세요.")}));
     } finally {
       req.finish();
-      if (req.current()) setLoadingWords(false);
+      if (req.current()) { setLoadingWords(false); setFocusTick(t => t + 1); }
     }
   };
 
@@ -212,7 +216,7 @@ export default function EnglishLearning({ onBack }) {
       if (req.current()) setErrors(prev => ({...prev, talk:req.timedOut() ? "요청 시간이 초과됐어요. 다시 시도해주세요." : (e.message || "불러오지 못했어요. 다시 시도해주세요.")}));
     } finally {
       req.finish();
-      if (req.current()) setLoadingTalk(false);
+      if (req.current()) { setLoadingTalk(false); setFocusTick(t => t + 1); }
     }
   };
 
@@ -238,7 +242,7 @@ ${topicNote}
       if (req.current()) setErrors(prev => ({...prev, grammar:req.timedOut() ? "요청 시간이 초과됐어요. 다시 시도해주세요." : (e.message || "불러오지 못했어요. 다시 시도해주세요.")}));
     } finally {
       req.finish();
-      if (req.current()) setLoadingGrammar(false);
+      if (req.current()) { setLoadingGrammar(false); setFocusTick(t => t + 1); }
     }
   };
 
@@ -263,7 +267,7 @@ ${wordList}
       if (req.current()) setErrors(prev => ({...prev, quiz:req.timedOut() ? "요청 시간이 초과됐어요. 다시 시도해주세요." : (e.message || "불러오지 못했어요. 다시 시도해주세요.")}));
     } finally {
       req.finish();
-      if (req.current()) setLoadingQuiz(false);
+      if (req.current()) { setLoadingQuiz(false); setFocusTick(t => t + 1); }
     }
   };
 
@@ -287,7 +291,7 @@ ${wordList}
       if (req.current()) setErrors(prev => ({...prev, story:req.timedOut() ? "요청 시간이 초과됐어요. 다시 시도해주세요." : (e.message || "불러오지 못했어요. 다시 시도해주세요.")}));
     } finally {
       req.finish();
-      if (req.current()) setLoadingStory(false);
+      if (req.current()) { setLoadingStory(false); setFocusTick(t => t + 1); }
     }
   };
 
@@ -300,6 +304,12 @@ ${wordList}
     if (activeTab === "story") loadStory();
     return cancelRequests;
   }, [activeTab, level]);
+
+  // 진행 중 화면이나 새로 나온 학습 내용이 지금 스크롤 위치와 상관없이 바로 보이도록 올린다.
+  useEffect(() => {
+    if (focusTick === 0) return;
+    scrollToProgress(null);
+  }, [focusTick]);
 
   const toggleBookmark = saveBookmark;
   const isBookmarked = (word) => bookmarks.some(w=>w.word===word.word);

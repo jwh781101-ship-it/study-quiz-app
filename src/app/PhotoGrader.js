@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { processImages, aiRequest } from './lib/client';
 import { buildMarks, gradeCounts, marksSummary, MARK_COLOR, numberMarkKind, hasChoiceMark, answerText } from './lib/photo-marks';
+import { useProgressScroll } from './lib/use-progress-focus';
 
 // Rotate pixels to the browser-displayed orientation and strip EXIF before upload.
 async function normalizePhoto(photo) {
@@ -39,11 +40,15 @@ export default function PhotoGrader({ onBack }) {
   const [image,setImage]=useState(null), [supplement,setSupplement]=useState('');
   const [size,setSize]=useState(null), [result,setResult]=useState(null);
   const [error,setError]=useState(''), [notice,setNotice]=useState('');
-  const [processing,setProcessing]=useState(false), [busy,setBusy]=useState(false);
+  const [processing,setProcessing]=useState(false), [busy,setBusy]=useState(false), [elapsed,setElapsed]=useState(0);
   const [selected,setSelected]=useState(null), [saving,setSaving]=useState(false);
   const camera=useRef(null), gallery=useRef(null), request=useRef(null), sequence=useRef(0), selecting=useRef(false);
   useEffect(() => () => { sequence.current++; request.current?.abort(); }, []);
   useEffect(() => { setSelected(null); setSaving(false); }, [result, image]);
+  useEffect(() => { if (!busy) return undefined; const start=Date.now(); setElapsed(0); const id=setInterval(()=>setElapsed(Math.floor((Date.now()-start)/1000)),1000); return ()=>clearInterval(id); }, [busy]);
+  // 채점을 시작하면 아래쪽 버튼 위치와 상관없이 진행 카드가 바로 보이게 하고, 채점이 끝나면 결과 상단으로 이동한다.
+  useProgressScroll(busy);
+  useProgressScroll(!!result);
   const select=async files => {
     if (!files?.length || selecting.current || request.current) return;
     selecting.current=true; setProcessing(true); setError(''); setNotice(''); setResult(null); setSelected(null);
@@ -78,6 +83,7 @@ export default function PhotoGrader({ onBack }) {
     } finally { if(id===sequence.current) { request.current=null; setBusy(false); } }
   };
   const toggle=index => setSelected(prev => prev===index ? null : index);
+  const resetPhoto=() => { setImage(null); setSize(null); setResult(null); setSelected(null); setError(''); setNotice(''); setSupplement(''); };
   const marks=result ? buildMarks(result,size,selected) : [];
   const counts=result ? gradeCounts(result.results) : null;
   const saveImage=async () => {
@@ -157,7 +163,8 @@ export default function PhotoGrader({ onBack }) {
     <div className="notice">AI 채점은 틀릴 수 있어요. 결과와 원본 답안을 꼭 확인해 주세요.</div>
     {error && <div className="error" role="alert">{error}</div>}
     {notice && <p role="status">{notice}</p>}
-    <section className="card" aria-busy={processing || busy}>
+    {busy && <div className="card loading" role="status" aria-live="polite"><div className="spinner"/><h2>사진 속 답안을 채점하고 있어요.</h2><p className="muted">경과 {elapsed}초 · 채점이 끝나면 결과를 이 화면에 바로 보여드려요.</p><button type="button" className="secondary" onClick={cancel}>요청 취소</button></div>}
+    <section className="card" aria-busy={processing || busy} hidden={busy || !!result}>
       <h2>답안 사진</h2><p className="muted">사진 1장, 20MB 이하. JPEG, PNG, WebP를 지원해요.</p>
       <input ref={camera} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden onChange={e => {const files=e.target.files;select(files);e.target.value='';}}/>
       <input ref={gallery} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e => {const files=e.target.files;select(files);e.target.value='';}}/>
@@ -168,9 +175,9 @@ export default function PhotoGrader({ onBack }) {
       </div><button type="button" className="secondary" disabled={processing || busy} onClick={() => {setImage(null);setSize(null);setResult(null);setSelected(null);setError('');}}>사진 삭제</button></>}
       <label className="label" htmlFor="photo-grader-supplement">추가 설명 (선택)</label><textarea id="photo-grader-supplement" value={supplement} disabled={busy} onChange={e => {setSupplement(e.target.value);setResult(null);setSelected(null);}} placeholder="채점에 필요한 설명을 입력하세요"/>
     </section>
-    {busy ? <div className="card" role="status"><p>사진 속 답안을 채점하고 있어요.</p><button type="button" className="secondary" onClick={cancel}>요청 취소</button></div> : <button type="button" className="primary full" disabled={processing} onClick={grade}>채점하기</button>}
+    {!busy && !result && <button type="button" className="primary full" disabled={processing} onClick={grade}>채점하기</button>}
     {result && <section className="card" aria-label="채점 결과 이미지">
-      <div className="grade-head"><div><h2>채점 결과 이미지</h2><p className="muted" style={{margin:0}}>정답은 큰 동그라미, 오답과 미작성은 굵은 사선으로 표시했어요.</p></div><button type="button" className="secondary grade-save" disabled={saving} onClick={saveImage}>{saving ? '저장 중…' : '이미지로 저장'}</button></div>
+      <div className="grade-head"><div><h2>채점 결과 이미지</h2><p className="muted" style={{margin:0}}>정답은 큰 동그라미, 오답과 미작성은 굵은 사선으로 표시했어요.</p></div><span style={{display:'flex',gap:8,flex:'none',flexWrap:'wrap'}}><button type="button" className="secondary grade-save" disabled={saving} onClick={saveImage}>{saving ? '저장 중…' : '이미지로 저장'}</button><button type="button" className="secondary grade-save" onClick={resetPhoto}>다른 답안 채점</button></span></div>
       <div className="grade-summary" role="status">{marksSummary(counts)}{counts.total > 0 && ' · 전체 ' + counts.total + '문항'}</div>
       <div className="grade-sheet">
         <img src={image.preview} alt="붉은 색연필 채점 표시가 그려진 답안 사진"/>
