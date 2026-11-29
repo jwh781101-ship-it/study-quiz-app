@@ -187,7 +187,7 @@ export default function PhotoGrader({ onBack }) {
     <div className="notice">AI 채점은 틀릴 수 있어요. 결과와 원본 답안을 꼭 확인해 주세요.</div>
     {error && <div className="error" role="alert">{error}</div>}
     {notice && <p role="status">{notice}</p>}
-    {busy && <div className="card loading" role="status" aria-live="polite"><div className="spinner"/><h2>사진 속 답안을 채점하고 있어요.</h2><p className="muted">경과 {elapsed}초 · 채점이 끝나면 결과를 이 화면에 바로 보여드려요.</p><button type="button" className="secondary" onClick={cancel}>요청 취소</button></div>}
+    {busy && <div className="card loading" role="status" aria-live="polite"><div className="spinner"/><h2>사진 속 답안을 채점하고 있어요.</h2><p className="muted">경과 {elapsed}초 · 화면을 떠나도 채점은 계속되고, 돌아오면 결과를 보여드려요.</p><button type="button" className="secondary" onClick={cancel}>요청 취소</button></div>}
     <section className="card" aria-busy={processing || busy} hidden={busy || !!result}>
       <h2>답안 사진</h2><p className="muted">사진 1장, 20MB 이하. JPEG, PNG, WebP를 지원해요.</p>
       <input ref={camera} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden onChange={e => {const files=e.target.files;select(files);e.target.value='';}}/>
