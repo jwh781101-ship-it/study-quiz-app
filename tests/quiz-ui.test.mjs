@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const page=fs.readFileSync(new URL('../src/app/page.js',import.meta.url),'utf8');
 const solver=fs.readFileSync(new URL('../src/app/ProblemSolver.js',import.meta.url),'utf8');
+const wrong=fs.readFileSync(new URL('../src/app/WrongNote.js',import.meta.url),'utf8');
 
 test('photo quiz input has a single in-app mode with no model-name choice',()=>{
  assert.doesNotMatch(page,/클로드/);
@@ -45,4 +46,10 @@ test('short answers use a single-line input and essays keep the textarea',()=>{
 
 test('English type selector is only shown for the mixed question type',()=>{
  assert.match(page,/subject==='영어'&&questionType==='mixed'/);
+});
+
+test('wrong note shows the correct answer for short and essay items',()=>{
+ assert.match(wrong,/!item\.options/);
+ assert.match(wrong,/item\.answer/);
+ assert.match(wrong,/item\.myAnswer/);
 });

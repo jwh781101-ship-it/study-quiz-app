@@ -118,6 +118,21 @@ export default function WrongNote({ onBack }) {
                         })}
                       </div>
                     )}
+                    {/* 단답식·서술형은 보기가 없으므로 정답과 내 답을 직접 보여준다 */}
+                    {!item.options && (
+                      <div style={{ display:'flex', flexDirection:'column', gap:6, marginBottom:12 }}>
+                        <div style={{ padding:'10px 14px', borderRadius:12, border:'1.5px solid #10b981', background:'#ecfdf5', fontSize:13, display:'flex', justifyContent:'space-between', alignItems:'center', gap:12 }}>
+                          <span style={{ color:'#059669', fontWeight:700, flexShrink:0 }}>정답</span>
+                          <span style={{ color:'#065f46', textAlign:'right' }}>{item.answer}</span>
+                        </div>
+                        {item.myAnswer != null && item.myAnswer !== '' && (
+                          <div style={{ padding:'10px 14px', borderRadius:12, border:'1.5px solid #ef4444', background:'#fef2f2', fontSize:13, display:'flex', justifyContent:'space-between', alignItems:'center', gap:12 }}>
+                            <span style={{ color:'#ef4444', fontWeight:700, flexShrink:0 }}>내 답</span>
+                            <span style={{ color:'#7f1d1d', textAlign:'right' }}>{item.myAnswer}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
                     {/* 해설 */}
                     <div style={{ background:'#f5f3ff', borderRadius:14, padding:'12px 14px', border:'1px solid #ddd6fe' }}>
                       <p style={{ margin:'0 0 4px', fontSize:11, fontWeight:700, color:'#6366f1' }}>💡 해설</p>
