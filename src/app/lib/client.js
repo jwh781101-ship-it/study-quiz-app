@@ -199,6 +199,14 @@ export async function aiRequest(body, signal, options = {}) {
     if (new TextEncoder().encode(payload).length > MAX_REQUEST) throw new Error('전송할 자료가 너무 커요. 사진 수를 줄이거나 텍스트 범위를 줄여 주세요.');
     const response = await fetch('/api/generate', { method:'POST', headers, body:payload, signal:controller.signal });
     const contentType = (response.headers?.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    // 백그라운드 Job 접수(202). 실제 처리는 서버에서 계속되므로 jobId·jobToken 만 돌려준다.
+    if (options.jobMode && response.status === 202) {
+      let job = null;
+      try { job = await response.json(); } catch { job = null; }
+      const validJob = job && job.status === 'pending' && typeof job.jobId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(job.jobId) && typeof job.jobToken === 'string' && job.jobToken.length >= 20;
+      if (!validJob) throw new Error('작업을 접수하지 못했어요. 다시 시도해 주세요.');
+      return { __job: { jobId: job.jobId, jobToken: job.jobToken, kind: typeof job.kind === 'string' ? job.kind : '' } };
+    }
     if (response.ok && textStream && contentType === 'application/x-ndjson') return await readTextStream(response, options.onTextChunk, controller.signal);
     if (response.ok && photoStream && contentType === 'application/x-ndjson') return await readPhotoStream(response, options.onCandidate, controller.signal);
     let result; try { result = await response.json(); } catch { throw new Error('서버 응답을 읽을 수 없어요. 다시 시도해 주세요.'); }

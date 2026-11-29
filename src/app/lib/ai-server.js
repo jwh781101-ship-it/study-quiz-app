@@ -22,7 +22,13 @@ export async function readBody(request,maxBytes=14*1024*1024){
 }
 
 const LIMITS={guest:60,free:120,premium:300};
-const db=()=>{if(!process.env.NEXT_PUBLIC_SUPABASE_URL||!process.env.SUPABASE_SERVICE_ROLE_KEY)throw new AppError('사용량 보호 설정이 필요합니다. 관리자에게 문의해 주세요.',503);return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});};
+// 서버 전용 Supabase 클라이언트. 설정이 없으면 예외 대신 null 을 돌려주어 호출한 쪽이 폴백할 수 있게 한다.
+export function serviceDb(){
+ const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
+ if(!url||!key)return null;
+ return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+}
+const db=()=>{const client=serviceDb();if(!client)throw new AppError('사용량 보호 설정이 필요합니다. 관리자에게 문의해 주세요.',503);return client;};
 // Persistent compare-and-swap reservation. No client increment and no read-then-upsert race.
 export async function usage(request,reserve=false){
  const s=db(); const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);let table='guest_usage',key='ip',identity,plan='guest';

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { processImages, aiRequest } from './lib/client';
+import { requestWithJob, resumeJob, clearActiveJob, saveJobPhoto, readJobPhoto, clearJobPhoto } from './lib/job-client';
 import { buildMarks, gradeCounts, marksSummary, MARK_COLOR, numberMarkKind, hasChoiceMark, answerText } from './lib/photo-marks';
 import { useProgressScroll } from './lib/use-progress-focus';
 
@@ -44,6 +45,25 @@ export default function PhotoGrader({ onBack }) {
   const [selected,setSelected]=useState(null), [saving,setSaving]=useState(false);
   const camera=useRef(null), gallery=useRef(null), request=useRef(null), sequence=useRef(0), selecting=useRef(false);
   useEffect(() => () => { sequence.current++; request.current?.abort(); }, []);
+  // 화면을 떠나 있어도 서버는 채점을 계속한다. 돌아오면 사진과 결과를 그대로 복원한다.
+  useEffect(() => {
+    let live=true; const ctrl=new AbortController(); request.current=ctrl;
+    (async()=>{
+      try{
+        const out=await resumeJob('photo_grade',{signal:ctrl.signal,onPending:()=>{if(live)setBusy(true)}});
+        if(!live||!out)return;
+        if(out.status==='error'){setError(out.error);clearJobPhoto('photo_grade');return}
+        const data=out.result;
+        if(!data||!Array.isArray(data.results)||!data.results.length){setError('채점 결과를 확인하지 못했어요. 다시 시도해 주세요.');clearJobPhoto('photo_grade');return}
+        const photo=readJobPhoto('photo_grade');
+        if(photo){setImage(photo);try{const img=await loadImage(photo.preview);if(live)setSize({width:img.naturalWidth,height:img.naturalHeight});}catch{}const saved=out.job?.meta?.supplement;if(typeof saved==='string')setSupplement(saved);}
+        setResult(data);
+        if(!photo)setNotice('채점 결과를 복원했어요. 결과 이미지를 보려면 같은 사진을 다시 선택해 주세요.');
+      }catch(e){if(live&&e.name!=='AbortError')setError(e.message||'채점을 이어받지 못했어요.')}
+      finally{if(live){request.current=null;setBusy(false)}}
+    })();
+    return ()=>{live=false;ctrl.abort();if(request.current===ctrl)request.current=null};
+  }, []);
   useEffect(() => { setSelected(null); setSaving(false); }, [result, image]);
   useEffect(() => { if (!busy) return undefined; const start=Date.now(); setElapsed(0); const id=setInterval(()=>setElapsed(Math.floor((Date.now()-start)/1000)),1000); return ()=>clearInterval(id); }, [busy]);
   // 채점을 시작하면 아래쪽 버튼 위치와 상관없이 진행 카드가 바로 보이게 하고, 채점이 끝나면 결과 상단으로 이동한다.
@@ -65,6 +85,7 @@ export default function PhotoGrader({ onBack }) {
   };
   const cancel=() => {
     sequence.current++; request.current?.abort(); request.current=null; setBusy(false);
+    clearActiveJob('photo_grade'); clearJobPhoto('photo_grade');
     setNotice('채점 요청을 취소했어요. 사진과 설명은 유지됩니다.');
   };
   const grade=async () => {
@@ -73,17 +94,20 @@ export default function PhotoGrader({ onBack }) {
     if (!size) { setError('사진을 아직 표시하지 못했어요. 다시 선택해 주세요.'); return; }
     const controller=new AbortController(), id=++sequence.current;
     request.current=controller; setBusy(true); setError(''); setNotice(''); setResult(null); setSelected(null);
+    saveJobPhoto('photo_grade', image);
     try {
-      const data=await aiRequest({ operation:'grade_photo_beta', images:[{base64:image.base64,type:image.type}], supplement:supplement.trim() },controller.signal);
+      const out=await requestWithJob('photo_grade',{ operation:'grade_photo_beta', images:[{base64:image.base64,type:image.type}], supplement:supplement.trim() },{signal:controller.signal,meta:{supplement:supplement.trim()}});
       if (id!==sequence.current || controller.signal.aborted) return;
+      const data=out.data;
       if (!data || !Array.isArray(data.results) || !data.results.length || data.results.some(item => !item || typeof item!=='object' || Array.isArray(item))) throw new Error('채점 결과 형식을 확인할 수 없어요. 다시 시도해 주세요.');
+      clearJobPhoto('photo_grade');
       setResult(data);
     } catch(e) {
-      if (id===sequence.current && e.name!=='AbortError') setError(e.message || '채점 요청에 실패했어요. 다시 시도해 주세요.');
+      if (id===sequence.current && e.name!=='AbortError') { clearJobPhoto('photo_grade'); setError(e.message || '채점 요청에 실패했어요. 다시 시도해 주세요.'); }
     } finally { if(id===sequence.current) { request.current=null; setBusy(false); } }
   };
   const toggle=index => setSelected(prev => prev===index ? null : index);
-  const resetPhoto=() => { setImage(null); setSize(null); setResult(null); setSelected(null); setError(''); setNotice(''); setSupplement(''); };
+  const resetPhoto=() => { clearActiveJob('photo_grade'); clearJobPhoto('photo_grade'); setImage(null); setSize(null); setResult(null); setSelected(null); setError(''); setNotice(''); setSupplement(''); };
   const marks=result ? buildMarks(result,size,selected) : [];
   const counts=result ? gradeCounts(result.results) : null;
   const saveImage=async () => {

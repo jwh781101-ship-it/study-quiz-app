@@ -5,7 +5,11 @@ const root=new URL('../',import.meta.url);
 let serverCode=fs.readFileSync(new URL('src/app/lib/ai-server.js',root),'utf8').replace(/^import[^\n]+\n/,'const createClient=(...a)=>globalThis.__client(...a);\n');
 const serverURL='data:text/javascript;base64,'+Buffer.from(serverCode).toString('base64');
 const server=await import(serverURL);
-const routeCode=fs.readFileSync(new URL('src/app/api/generate/route.js',root),'utf8').replace("'../../lib/ai-server'",JSON.stringify(serverURL));
+const jobsCode=fs.readFileSync(new URL('src/app/lib/ai-jobs.js',root),'utf8');
+const jobsURL='data:text/javascript;base64,'+Buffer.from(jobsCode).toString('base64');
+// next/server 의 after() 는 테스트에서 즉시 실행 대기열에 넣거나 무시한다.
+const afterURL='data:text/javascript;base64,'+Buffer.from('export const after=fn=>{if(typeof globalThis.__after==="function")globalThis.__after(fn);};').toString('base64');
+const routeCode=fs.readFileSync(new URL('src/app/api/generate/route.js',root),'utf8').replace("'../../lib/ai-server'",JSON.stringify(serverURL)).replace("'next/server'",JSON.stringify(afterURL)).replace("'../../lib/ai-jobs'",JSON.stringify(jobsURL));
 const {POST}=await import('data:text/javascript;base64,'+Buffer.from(routeCode).toString('base64'));
 let calls,queue,row;
 const today=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
