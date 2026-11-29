@@ -51,11 +51,11 @@ html{scroll-padding-bottom:100px;color-scheme:light}body,button,input,textarea,s
 .q-card .option{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .q-card .option:disabled{opacity:1;cursor:default;color:#273454;-webkit-text-fill-color:#273454}
 .option .opt-text{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
-.option .opt-badge{flex:none;align-self:center;font-size:11px;font-weight:800;letter-spacing:-.01em;line-height:1.5;border-radius:999px;padding:3px 9px;white-space:nowrap;background:#e6eaf1;color:#465267}
+.option .opt-badge{flex:none;align-self:center;font-size:11px;font-weight:800;letter-spacing:-.01em;line-height:1.5;border-radius:999px;padding:3px 9px;white-space:nowrap;background:#e6eaf1;color:#465267;-webkit-text-fill-color:#465267}
 .q-card .option.opt-correct,.q-card .option.selected.opt-correct{background:#eef2ff;border:1.5px solid #4c63df;color:#1b2b66;-webkit-text-fill-color:#1b2b66;box-shadow:0 2px 10px rgba(76,99,223,.14)}
-.option.opt-correct .opt-badge{background:#4c63df;color:#fff}
+.option.opt-correct .opt-badge{background:#4c63df;color:#fff;-webkit-text-fill-color:#fff}
 .q-card .option.opt-wrong,.q-card .option.selected.opt-wrong{background:#fff1ef;border:1.5px solid #d0382b;color:#7c2016;-webkit-text-fill-color:#7c2016;box-shadow:0 2px 10px rgba(208,56,43,.1)}
-.option.opt-wrong .opt-badge{background:#d0382b;color:#fff}
+.option.opt-wrong .opt-badge{background:#d0382b;color:#fff;-webkit-text-fill-color:#fff}
 .ans-field{transition:background .18s,border-color .18s,box-shadow .18s}
 .ans-field:disabled{opacity:1;cursor:default}
 .ans-field-correct:disabled{background:#f1fbf6;border:1.5px solid #2fa47a;color:#14503a;-webkit-text-fill-color:#14503a;box-shadow:0 0 0 3px rgba(47,164,122,.12)}
