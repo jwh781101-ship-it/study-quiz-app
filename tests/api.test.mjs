@@ -294,6 +294,7 @@ test('text quiz choice asks for only multiple choice and balances answers',async
  assert.equal(r.status,200);const d=await r.json();
  assert.ok(d.questions.every(q=>q.type==='객관식'&&q.options.length===5));
  assert.match(taskOf(0),/type 객관식으로 출제하고/);assert.match(taskOf(0),/단답형과 서술형 문항은 만들지 마세요/);
+ assert.match(JSON.parse(calls[1].messages[0].content).task,/객관식 5개 보기/);
  const positions=d.questions.map(q=>q.options.indexOf(q.answer)+1);
  assert.equal(new Set(positions).size,3);assert.ok(positions.every(n=>n>=1&&n<=5));
 });
@@ -310,6 +311,8 @@ test('text quiz short accepts all short answers and asks for null options',async
  assert.equal(r.status,200);const d=await r.json();
  assert.ok(d.questions.every(q=>q.type==='단답형'&&q.options===null));
  assert.match(taskOf(0),/type 단답형으로 출제하고 options는 null/);
+ assert.match(JSON.parse(calls[1].messages[0].content).task,/단답형 문제/);
+ assert.doesNotMatch(JSON.parse(calls[1].messages[0].content).task,/객관식 5개 보기/);
 });
 test('text quiz essay accepts all essay answers',async()=>{
  queue.push(model({error:'',...typedQuiz('서술형')}),model({ok:true,issues:[],verified_ids:[1,2,3]}));
@@ -317,6 +320,8 @@ test('text quiz essay accepts all essay answers',async()=>{
  assert.equal(r.status,200);const d=await r.json();
  assert.ok(d.questions.every(q=>q.type==='서술형'&&q.options===null));
  assert.match(taskOf(0),/type 서술형으로 출제하고 options는 null/);
+ const reviewTask=JSON.parse(calls[1].messages[0].content).task;
+ assert.match(reviewTask,/서술형 문제/);assert.doesNotMatch(reviewTask,/객관식 5개 보기/);
 });
 test('text quiz short rejects a multiple choice result',async()=>{
  queue.push(model({error:'',...quiz()}));
