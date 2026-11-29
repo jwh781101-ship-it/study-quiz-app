@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { processImages, aiRequest } from './lib/client';
 
 // 임시 계약: 전송 이미지의 표시 방향 기준 0..1 정규화 사각형.
-// 불확실한 좌표는 null이며, 확신 여부가 명시된 결과만 사진 위에 표시한다.
+// 불확실한 좌표는 null이다. 학생 답안 판정과 정답 선택지 위치는 별도로 확인한다.
 function validBox(box, maxWidth = 0.6, maxHeight = 0.35) {
   return box && [box.x, box.y, box.width, box.height].every(Number.isFinite) &&
     box.x >= 0 && box.y >= 0 && box.width > 0 && box.height > 0 &&
@@ -23,13 +23,29 @@ function label(status) {
   return { correct: '정답', incorrect: '오답', unanswered: '미작성 · 확인 필요', unclear: '불명확 · 확인 필요' }[status] || '확인 필요';
 }
 function text(value) { return typeof value === 'string' || typeof value === 'number' ? String(value) : ''; }
+function hasCorrectChoiceMark(item) {
+  return (item.status === 'incorrect' ? item.confident === true : ['unanswered', 'unclear'].includes(item.status)) &&
+    text(item.correctAnswer).trim().length > 0 && !!validBox(item.correctChoiceBox, 0.25, 0.16);
+}
+function itemNotices(item) {
+  const notices = [];
+  const graded = ['correct', 'incorrect'].includes(item.status);
+  const choiceShown = hasCorrectChoiceMark(item);
+  if (graded && item.confident !== true) notices.push('학생 답안 판정이 불확실해 채점 표시를 하지 않았어요.');
+  if (graded && item.confident === true && !validBox(item.answerBox)) notices.push('학생 답안의 표시 위치를 확인하지 못했어요.');
+  if (['unanswered', 'unclear'].includes(item.status)) {
+    notices.push(choiceShown ? '정답 선택지만 체크했어요. 학생 답안은 채점하지 않았으니 직접 확인해 주세요.' : '정답 또는 정답 선택지 위치가 확실하지 않아 체크하지 않았어요. 학생 답안도 직접 확인해 주세요.');
+  } else if (item.status === 'incorrect' && item.confident === true && !choiceShown) {
+    notices.push('정답 또는 정답 선택지 위치가 확실하지 않아 체크하지 않았어요.');
+  }
+  return notices;
+}
 function makeMarks(result, size) {
   if (!size) return [];
   const marks = [];
   const pixels = b => ({ x:b.x*size.width, y:b.y*size.height, w:b.width*size.width, h:b.height*size.height });
   result.results.forEach((item, index) => {
-    if (item.confident !== true || !['correct', 'incorrect'].includes(item.status)) return;
-    if (validBox(item.answerBox)) {
+    if (item.confident === true && ['correct', 'incorrect'].includes(item.status) && validBox(item.answerBox)) {
       const { x, y, w, h } = pixels(item.answerBox);
       if (item.status === 'correct') {
         marks.push({ key:index+'-answer', d:`M ${x+w*.53} ${y+h*.07} C ${x+w*.33} ${y+h*.035}, ${x+w*.12} ${y+h*.08}, ${x+w*.075} ${y+h*.25} C ${x+w*.025} ${y+h*.41}, ${x+w*.04} ${y+h*.67}, ${x+w*.12} ${y+h*.79} C ${x+w*.2} ${y+h*.94}, ${x+w*.37} ${y+h*.96}, ${x+w*.56} ${y+h*.93} C ${x+w*.77} ${y+h*.95}, ${x+w*.93} ${y+h*.84}, ${x+w*.95} ${y+h*.63} C ${x+w*.99} ${y+h*.43}, ${x+w*.94} ${y+h*.2}, ${x+w*.83} ${y+h*.13} C ${x+w*.73} ${y+h*.065}, ${x+w*.61} ${y+h*.045}, ${x+w*.48} ${y+h*.075}`, width:Math.max(2.4,Math.min(w,h)*.05), accent:`M ${x+w*.075} ${y+h*.25} C ${x+w*.025} ${y+h*.41}, ${x+w*.04} ${y+h*.67}, ${x+w*.12} ${y+h*.79} M ${x+w*.56} ${y+h*.93} C ${x+w*.77} ${y+h*.95}, ${x+w*.93} ${y+h*.84}, ${x+w*.95} ${y+h*.63}` });
@@ -37,7 +53,7 @@ function makeMarks(result, size) {
         marks.push({ key:index+'-answer', d:`M ${x+w*.13} ${y+h*.83} Q ${x+w*.44} ${y+h*.51} ${x+w*.87} ${y+h*.16}`, width:Math.max(2.4,Math.min(w,h)*.055) });
       }
     }
-    if (item.status === 'incorrect' && validBox(item.correctChoiceBox, 0.25, 0.16)) {
+    if (hasCorrectChoiceMark(item)) {
       const { x, y, w, h } = pixels(item.correctChoiceBox);
       marks.push({ key:index+'-choice', d:`M ${x+w*.12} ${y+h*.52} L ${x+w*.38} ${y+h*.8} L ${x+w*.88} ${y+h*.16}`, width:Math.max(1,Math.min(w,h)*.075) });
     }
@@ -110,8 +126,8 @@ export default function PhotoGrader({ onBack }) {
     </section>
     {busy ? <div className="card" role="status"><p>사진 속 답안을 채점하고 있어요.</p><button type="button" className="secondary" onClick={cancel}>요청 취소</button></div> : <button type="button" className="primary full" disabled={processing} onClick={grade}>채점하기</button>}
     {result && <section className="card" aria-label="채점 결과"><h2>채점 결과</h2>
-      {!marks.length && <p className="muted">확실한 위치 정보가 없어 사진 위 표시는 생략했어요. 아래 결과를 확인해 주세요.</p>}
-      <ol>{result.results.map((item,i)=><li key={i} style={{margin:'0 0 18px',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}><strong>{text(item.number) ? text(item.number)+'번 · ' : ''}{label(item.status)}</strong>{item.confident!==true && ['correct','incorrect'].includes(item.status) && <span> (확인 필요)</span>}{text(item.studentAnswer) && <div>학생 답: {text(item.studentAnswer)}</div>}{text(item.correctAnswer) && <div>정답: {text(item.correctAnswer)}</div>}<div>{text(item.explanation) || (['unclear','unanswered'].includes(item.status) ? '사진의 답안을 직접 확인해 주세요.' : '상세 설명이 제공되지 않았어요.')}</div>{item.confident!==true && <div>확신할 수 없어 사진 위에 표시하지 않았어요.</div>}{item.confident===true && ['correct','incorrect'].includes(item.status) && !validBox(item.answerBox) && <div>표시 위치를 확인하지 못해 사진에 표시하지 않았어요.</div>}{item.confident===true && item.status==='incorrect' && !validBox(item.correctChoiceBox, 0.25, 0.16) && <div>정답 선택지의 위치는 확인하지 못했어요.</div>}</li>)}</ol>
+      {!marks.length && <p className="muted">확실하게 표시할 수 있는 채점 결과나 정답 선택지 위치가 없어 사진 위 표시는 생략했어요. 아래 결과를 확인해 주세요.</p>}
+      <ol>{result.results.map((item,i)=><li key={i} style={{margin:'0 0 18px',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}><strong>{text(item.number) ? text(item.number)+'번 · ' : ''}{label(item.status)}</strong>{item.confident!==true && ['correct','incorrect'].includes(item.status) && <span> (확인 필요)</span>}{text(item.studentAnswer) && <div>학생 답: {text(item.studentAnswer)}</div>}{text(item.correctAnswer) && <div>정답: {text(item.correctAnswer)}</div>}<div>{text(item.explanation) || (['unclear','unanswered'].includes(item.status) ? '사진의 답안을 직접 확인해 주세요.' : '상세 설명이 제공되지 않았어요.')}</div>{itemNotices(item).map((notice,n)=><div key={n}>{notice}</div>)}</li>)}</ol>
     </section>}
   </main>;
 }
