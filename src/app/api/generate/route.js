@@ -386,9 +386,11 @@ export async function POST(request){
   },cancel(){cancelled=true;controller.abort();cleanup();}});
   streamOwned=true;return new Response(stream,{headers:{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-store, no-transform','X-Content-Type-Options':'nosniff','X-Accel-Buffering':'no'}});
  }
- // ai_jobs 테이블이 준비되어 있으면 백그라운드로 넘기고 즉시 202와 작업 토큰을 돌려준다.
- // 사용량은 이미 예약했으므로 화면을 떠나도 작업은 계속되고, 돌아오면 결과를 받아간다.
- if(!wantsStream){
+ // 클라이언트가 Job 처리를 요청했고 ai_jobs 테이블이 준비되어 있으면 백그라운드로 넘기고
+ // 즉시 202와 작업 토큰을 돌려준다. 사용량은 이미 예약했으므로 화면을 떠나도 작업은 계속된다.
+ // Job 처리를 모르는 예전 클라이언트는 헤더가 없어 기존처럼 동기 결과를 받는다.
+ const wantsJob=(request.headers.get('x-job-mode')||'')==='1';
+ if(wantsJob&&!wantsStream){
   const jobKind=jobKindFor(operation);
   const db=jobKind?serviceDb():null;
   const job=db?await startBackgroundJob(db,operation,payload,jobKind,start):null;

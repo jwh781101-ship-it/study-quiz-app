@@ -176,6 +176,8 @@ export async function aiRequest(body, signal, options = {}) {
     const photoStream = body.operation === 'solve_photos' && typeof options.onCandidate === 'function';
     const textStream = ['photo_chat_solve','photo_chat_quiz'].includes(body.operation) && typeof options.onTextChunk === 'function';
     if (photoStream || textStream) headers.Accept = 'application/x-ndjson';
+    // 백그라운드 Job 으로 접수할 수 있게 요청한다. 서버가 Job 을 쓸 수 없으면 동기로 답한다.
+    if (options.jobMode) headers['x-job-mode'] = '1';
     if (data?.session?.access_token) headers.Authorization = 'Bearer ' + data.session.access_token;
     let payload = JSON.stringify(body);
     // 여러 원본 사진의 합계가 요청 제한을 넘으면 그때만 기존 축소 방식으로 대체한다.

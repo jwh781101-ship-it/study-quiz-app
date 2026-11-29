@@ -114,6 +114,8 @@ const q = (id = 1) => ({ id, type: '객관식', question: '문제 ' + id, option
 const quiz = () => ({ topic: '광합성', questions: [q(1), q(2), q(3)] });
 const quizBody = () => ({ operation: 'quiz', sourceText: '광합성에서 산소를 생성한다.', settings: { grade: '중2', subject: '과학', difficulty: 'medium', scope: 'image_only', questionCount: 3, englishType: 'mixed' } });
 const req = body => new Request('https://app.test/api/generate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+// Job 처리를 요청하는 클라이언트(새 앱 버전)와 같은 헤더를 붙인다.
+const jobReq = body => new Request('https://app.test/api/generate', { method: 'POST', headers: { 'content-type': 'application/json', 'x-job-mode': '1' }, body: JSON.stringify(body) });
 
 // ---- ai-jobs 단위 ----
 test('요청 operation 을 작업 종류로 바꾸고 지원하지 않는 것은 비운다', () => {
@@ -195,7 +197,7 @@ test('작업 오류 문구는 주소와 긴 난수를 가린다', () => {
 // ---- 생성 라우트의 Job 접수 ----
 test('출제 요청은 202 와 jobToken 을 돌려주고 after() 에서 결과를 저장한다', async () => {
   queue.push(model({ error: '', ...quiz() }), model({ ok: true, issues: [], verified_ids: [1, 2, 3] }));
-  const response = await POST(req(quizBody()));
+  const response = await POST(jobReq(quizBody()));
   assert.equal(response.status, 202);
   assert.match(response.headers.get('cache-control'), /no-store/);
   const accepted = await response.json();
@@ -226,7 +228,7 @@ test('출제 요청은 202 와 jobToken 을 돌려주고 after() 에서 결과�
 
 test('잘못된 토큰으로는 작업 내용을 볼 수 없다', async () => {
   queue.push(model({ error: '', ...quiz() }), model({ ok: true, issues: [], verified_ids: [1, 2, 3] }));
-  const accepted = await (await POST(req(quizBody()))).json();
+  const accepted = await (await POST(jobReq(quizBody()))).json();
   await afterTasks[0]();
   const wrong = await jobRoute.GET(new Request('https://app.test/api/jobs/' + accepted.jobId, { headers: { 'x-job-token': 'b'.repeat(43) } }), { params: Promise.resolve({ id: accepted.jobId }) });
   assert.equal(wrong.status, 404);
@@ -237,7 +239,7 @@ test('잘못된 토큰으로는 작업 내용을 볼 수 없다', async () => {
 
 test('작업이 실패하면 안전한 오류 문구로 error 상태가 남는다', async () => {
   queue.push(new Error('upstream secret details'));
-  const accepted = await (await POST(req(quizBody()))).json();
+  const accepted = await (await POST(jobReq(quizBody()))).json();
   await afterTasks[0]();
   assert.equal(store.get(accepted.jobId).status, 'error');
   const failed = await jobRoute.GET(new Request('https://app.test/api/jobs/' + accepted.jobId, { headers: { 'x-job-token': accepted.jobToken } }), { params: Promise.resolve({ id: accepted.jobId }) });
@@ -249,7 +251,7 @@ test('작업이 실패하면 안전한 오류 문구로 error 상태가 남는�
 test('ai_jobs 테이블이 없으면 200 동기 응답으로 자동 폴백한다', async () => {
   options.insertError = { code: '42P01', message: 'relation "public.ai_jobs" does not exist' };
   queue.push(model({ error: '', ...quiz() }), model({ ok: true, issues: [], verified_ids: [1, 2, 3] }));
-  const response = await POST(req(quizBody()));
+  const response = await POST(jobReq(quizBody()));
   assert.equal(response.status, 200);
   const data = await response.json();
   assert.equal(data.questions.length, 3);
@@ -263,7 +265,7 @@ test('스키마 캐시 오류(PGRST205)와 일반 저장 오류도 동기 처리
     options = { insertError: error };
     afterTasks = []; globalThis.__after = afterTasks;
     queue.push(model({ error: '', ...quiz() }), model({ ok: true, issues: [], verified_ids: [1, 2, 3] }));
-    const response = await POST(req(quizBody()));
+    const response = await POST(jobReq(quizBody()));
     assert.equal(response.status, 200, String(error.code));
     assert.equal((await response.json()).questions.length, 3);
     assert.equal(afterTasks.length, 0);
@@ -273,11 +275,20 @@ test('스키마 캐시 오류(PGRST205)와 일반 저장 오류도 동기 처리
 test('after() 를 쓸 수 없으면 작업을 error 로 닫고 동기 응답으로 폴백한다', async () => {
   globalThis.__after = () => { throw new Error('after() outside request scope'); };
   queue.push(model({ error: '', ...quiz() }), model({ ok: true, issues: [], verified_ids: [1, 2, 3] }));
-  const response = await POST(req(quizBody()));
+  const response = await POST(jobReq(quizBody()));
   assert.equal(response.status, 200);
   assert.equal((await response.json()).questions.length, 3);
   assert.equal(store.size, 1);
   assert.equal([...store.values()][0].status, 'error');
+});
+
+test('Job 처리를 요청하지 않은 예전 클라이언트는 테이블이 있어도 동기 결과를 받는다', async () => {
+  queue.push(model({ error: '', ...quiz() }), model({ ok: true, issues: [], verified_ids: [1, 2, 3] }));
+  const response = await POST(req(quizBody()));
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).questions.length, 3);
+  assert.equal(store.size, 0, '작업을 만들지 않는다');
+  assert.equal(afterTasks.length, 0);
 });
 
 test('작업 대상이 아닌 요청은 예전처럼 동기로 답한다', async () => {
@@ -293,7 +304,7 @@ test('사진 채점 요청도 Job 으로 접수하고 결과를 저장한다', a
   const image = { type: 'image/png', base64: 'iVBORw0KGgo=' };
   const item = { number: '1', pageIndex: 0, status: 'correct', studentAnswer: '②', correctAnswer: '②', explanation: '계산', confident: true, studentAnswerState: 'present', correctAnswerKnown: true, questionType: 'multiple_choice', numberBoxCertain: false, answerBoxCertain: false, correctChoiceCertain: false };
   queue.push(model({ results: [item] }));
-  const accepted = await (await POST(req({ operation: 'grade_photo_beta', images: [image], supplement: '' }))).json();
+  const accepted = await (await POST(jobReq({ operation: 'grade_photo_beta', images: [image], supplement: '' }))).json();
   assert.equal(accepted.kind, 'photo_grade');
   await afterTasks[0]();
   const saved = store.get(accepted.jobId);
