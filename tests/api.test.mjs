@@ -217,7 +217,7 @@ test('quiz accepts 30 questions with a larger output budget and balanced answers
  const r=await POST(req({...quizBody(),settings:{...quizBody().settings,questionCount:30}}));
  assert.equal(r.status,200);const d=await r.json();
  assert.equal(d.questions.length,30);
- assert.ok(calls[0].max_tokens>=25000,calls[0].max_tokens);
+ assert.ok(calls[0].max_tokens>=19000,calls[0].max_tokens);
  assert.ok(calls[1].max_tokens>=3000,calls[1].max_tokens);
  assert.deepEqual([1,2,3,4,5].map(n=>d.questions.filter(q=>answerPosition(q)===n).length),[6,6,6,6,6]);
 });

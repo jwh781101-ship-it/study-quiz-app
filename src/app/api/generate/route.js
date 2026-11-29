@@ -1,8 +1,8 @@
 import { AppError, MODEL, text, obj, str, arr, ask, askGemini, askText, askTextStream, SYSTEM, readBody, errorResponse, usage, validQuiz, balanceChoiceAnswers, MAX_QUIZ_QUESTIONS } from '../../lib/ai-server';
 export const maxDuration=120;
 export const runtime='nodejs';
-// 문항 수가 늘어난 만큼 출력 토큰을 함께 늘린다. 작은 세트는 예전과 비슷하게 유지한다.
-const quizMaxTokens=count=>Math.min(30000,1200+count*900);
+// 문항 수가 늘어난 만큼 출력 토큰을 함께 늘린다. 모델 출력 한도 안에서(사진 풀이와 같은 20,000) 멈춘다.
+const quizMaxTokens=count=>Math.min(20000,1200+count*900);
 const questionSchema=obj({id:{type:'integer'},type:{type:'string',enum:['객관식','서술형','단답형']},question:str,options:{anyOf:[arr(str),{type:'null'}]},answer:str,explanation:str,source_quote:str});
 const quizSchema=obj({error:str,topic:str,questions:arr(questionSchema)});
 const extractSchema=obj({usable:{type:'boolean'},text:str,warnings:arr(str)});
