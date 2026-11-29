@@ -126,13 +126,13 @@ export default function PrivacyPage() {
           <tr>
             <td style={styles.td}>Anthropic, PBC (미국)</td>
             <td style={styles.td}>학습 사진, 입력 텍스트, 문제·답안</td>
-            <td style={styles.td}>AI 문제 생성·풀이·채점 (Claude)</td>
+            <td style={styles.td}>AI 문제 생성·검수·풀이·채점의 대체 처리 (Claude)</td>
             <td style={styles.td}>사업자 정책에 따른 보관 기간</td>
           </tr>
           <tr>
             <td style={styles.td}>Google LLC (미국)</td>
             <td style={styles.td}>학습 사진, 입력 텍스트, 문제·답안</td>
-            <td style={styles.td}>사진 채점 등 일부 AI 처리 (Gemini), Google 로그인 인증</td>
+            <td style={styles.td}>AI 문제 생성·검수·풀이·사진 채점 (Gemini), Google 로그인 인증</td>
             <td style={styles.td}>사업자 정책에 따른 보관 기간</td>
           </tr>
         </tbody>
