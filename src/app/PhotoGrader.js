@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { processImages, aiRequest } from './lib/client';
-import { buildMarks, hitBoxes, gradeCounts, marksSummary, MARK_COLOR, numberMarkKind, hasChoiceMark, answerText } from './lib/photo-marks';
+import { buildMarks, gradeCounts, marksSummary, MARK_COLOR, numberMarkKind, hasChoiceMark, answerText } from './lib/photo-marks';
 
 // Rotate pixels to the browser-displayed orientation and strip EXIF before upload.
 async function normalizePhoto(photo) {
@@ -79,7 +79,6 @@ export default function PhotoGrader({ onBack }) {
   };
   const toggle=index => setSelected(prev => prev===index ? null : index);
   const marks=result ? buildMarks(result,size,selected) : [];
-  const hits=result ? hitBoxes(result,size) : [];
   const counts=result ? gradeCounts(result.results) : null;
   const saveImage=async () => {
     if (!result || !size || !image || saving) return;
@@ -175,7 +174,7 @@ export default function PhotoGrader({ onBack }) {
       <div className="grade-summary" role="status">{marksSummary(counts)}{counts.total > 0 && ' · 전체 ' + counts.total + '문항'}</div>
       <div className="grade-sheet">
         <img src={image.preview} alt="붉은 색연필 채점 표시가 그려진 답안 사진"/>
-        {size && <svg viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none" role="group" aria-label="채점 표시된 답안. 아래 문항 목록에서 문제를 누르면 정답 번호가 표시됩니다.">
+        {size && <svg viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none" role="img" aria-label="붉은 색연필로 채점 표시된 답안 사진">
           <defs>
             <filter id="photo-pencil-texture" x="-15%" y="-15%" width="130%" height="130%">
               <feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="2" seed="4" result="noise"/>
@@ -190,11 +189,10 @@ export default function PhotoGrader({ onBack }) {
             : <g key={mark.key} fill="none" stroke={mark.color} strokeLinecap="round" strokeLinejoin="round" filter="url(#photo-pencil-texture)">
                 {mark.paths.map((p,k)=><path key={k} d={p.d} strokeWidth={p.width} opacity={p.opacity} pathLength="100" className="photo-grader-mark" style={{animationDelay:`${Math.min(i*0.12,1.6)}s`}}/>)}
               </g>)}
-          {hits.map(h=><rect key={'hit-'+h.itemIndex} data-hit x={h.x} y={h.y} width={h.w} height={h.h} fill="transparent" style={{cursor:'pointer'}} onClick={()=>toggle(h.itemIndex)} aria-hidden="true"/>)}
         </svg>}
       </div>
-      <p className="grade-legend"><span><b>◯</b>정답</span><span><b>／</b>오답·미작성</span><span><b>✓</b>누른 문제의 정답 번호</span></p>
-      <p className="muted" style={{margin:'8px 0 0'}}>사진 위 문제를 누르거나 아래 목록을 누르면 그 문제의 정답 번호에 붉은 체크가 나타나요. 다시 누르면 사라져요.</p>
+      <p className="grade-legend"><span><b>◯</b>정답</span><span><b>／</b>오답·미작성</span><span><b>✓</b>목록에서 누른 문제의 정답 번호</span></p>
+      <p className="muted" style={{margin:'8px 0 0'}}>아래 문항 목록을 누르면 그 문제의 정답 번호에 붉은 체크가 나타나요. 다시 누르면 사라져요.</p>
     </section>}
     {result && <section className="card" aria-label="문항별 채점 결과"><h2>문항별 결과</h2>
       <ol className="grade-list">{result.results.map((item,i)=>{

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const code=fs.readFileSync(new URL('../src/app/lib/photo-marks.js',import.meta.url),'utf8');
 const marks=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
-const {validBox,numberMarkKind,hasChoiceMark,gradeCounts,buildMarks,hitBoxes,marksSummary,handEllipse,slashPath,choiceBoxOf}=marks;
+const {validBox,numberMarkKind,hasChoiceMark,gradeCounts,buildMarks,marksSummary,handEllipse,slashPath,choiceBoxOf}=marks;
 
 const size={width:1200,height:1600};
 const numberBox={x:.1,y:.2,width:.05,height:.03};
@@ -107,14 +107,14 @@ test('neighboring numbers keep the circle from swallowing the next question',()=
  assert.ok(Math.hypot(start[0]-cx,start[1]-cy) <= 90);
 });
 
-test('hit areas cover the question area and keep the number clickable on top',()=>{
- const list=hitBoxes({results:[item(),item({number:'4',answerBox:null})]},size);
- assert.deepEqual(list.map(b=>b.itemIndex),[0,0,1]);
- assert.ok(Math.abs(list[0].x-box.x*size.width)<10);
- assert.ok(list[0].w>box.width*size.width);
- assert.ok(list[1].w>0&&list[1].h>0);
- assert.ok(list[1].w<list[0].w);
- assert.ok(list[2].w>0&&list[2].h>0);
+test('the photo itself is not a click target: only the question list selects a question',()=>{
+ // 사진 속 문제 영역을 누르던 hitBoxes 는 제거됐고, 목록에서 고른 문항만 표시가 바뀐다.
+ assert.equal(marks.hitBoxes,undefined);
+ const plain=buildMarks({results:[item(),item({number:'4'})]},size);
+ const selected=buildMarks({results:[item(),item({number:'4'})]},size,1);
+ assert.equal(plain.filter(m=>m.kind==='badge').length,0);
+ assert.equal(selected.filter(m=>m.kind==='badge').length,1);
+ assert.equal(selected.find(m=>m.kind==='badge').itemIndex,1);
 });
 
 test('counts and summary describe correct, wrong, blank and unclear items',()=>{

@@ -215,28 +215,6 @@ export function buildMarks(result, size, selectedIndex = null) {
   return marks;
 }
 
-// 사진 위에서 문항을 누를 수 있는 영역. 문제 영역을 먼저 두고 번호 영역을 위에 겹쳐 번호를 누르면 그 문항이 선택된다.
-export function hitBoxes(result, size) {
-  const items = result && Array.isArray(result.results) ? result.results : [];
-  if (!size || !(size.width > 0) || !(size.height > 0)) return [];
-  const W = size.width, H = size.height;
-  const convert = source => {
-    const x = clamp(source.x * W - W * 0.005, 0, W);
-    const y = clamp(source.y * H - H * 0.005, 0, H);
-    const w = clamp(source.width * W + W * 0.01, 0, W - x);
-    const h = clamp(source.height * H + H * 0.01, 0, H - y);
-    return w > 0 && h > 0 ? { x, y, w, h } : null;
-  };
-  const boxes = [];
-  items.forEach((item, i) => {
-    if (item && typeof item === 'object' && validBox(item.answerBox)) boxes.push({ itemIndex: i, ...convert(item.answerBox) });
-  });
-  items.forEach((item, i) => {
-    if (item && typeof item === 'object' && validBox(item.questionNumberBox, 0.2, 0.12)) boxes.push({ itemIndex: i, ...convert(item.questionNumberBox) });
-  });
-  return boxes.filter(box => Number.isFinite(box.x) && Number.isFinite(box.y));
-}
-
 export function marksSummary(counts) {
   const parts = [];
   if (counts.correct) parts.push('정답 ' + counts.correct);
