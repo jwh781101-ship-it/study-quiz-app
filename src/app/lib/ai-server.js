@@ -208,10 +208,12 @@ export function balanceChoiceAnswers(questions, random = Math.random) {
  return questions;
 }
 export const stripOption=v=>v.replace(/^[①②③④⑤]\s*/,'').replace(/^[1-5][.)]\s*/,'').trim();
-export function validQuiz(data,count,source,strict=true){
+export function validQuiz(data,count,source,strict=true,questionType='mixed'){
  if(!text(data.topic)||!Array.isArray(data.questions)||data.questions.length!==count)return false;const ids=new Set(),questions=new Set();
- for(const q of data.questions){if(!q||!Number.isSafeInteger(q.id)||ids.has(q.id)||!['객관식','서술형','단답형'].includes(q.type)||![q.question,q.answer,q.explanation,q.source_quote].every(text)||questions.has(normalize(q.question)))return false;ids.add(q.id);questions.add(normalize(q.question));
+ // 문제 유형을 직접 고른 경우에는 모든 문항이 그 유형이어야 한다.
+ const requiredType={choice:'객관식',short:'단답형',essay:'서술형'}[questionType];
+ for(const q of data.questions){if(!q||!Number.isSafeInteger(q.id)||ids.has(q.id)||!['객관식','서술형','단답형'].includes(q.type)||(requiredType&&q.type!==requiredType)||![q.question,q.answer,q.explanation,q.source_quote].every(text)||questions.has(normalize(q.question)))return false;ids.add(q.id);questions.add(normalize(q.question));
  if(!normalize(source).includes(normalize(q.source_quote)))return false;
- if(q.type==='객관식'){if(!Array.isArray(q.options)||q.options.length!==5||!q.options.every(text)||new Set(q.options.map(stripOption)).size!==5||!q.options.includes(q.answer))return false;}else if(q.options!==null)return false;
+ if(q.type==='객관식'){if(!Array.isArray(q.options)||q.options.length<(questionType==='choice'?4:5)||q.options.length>5||!q.options.every(text)||new Set(q.options.map(stripOption)).size!==q.options.length||!q.options.includes(q.answer))return false;}else if(q.options!==null)return false;
  }return true;
 }

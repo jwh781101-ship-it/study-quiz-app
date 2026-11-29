@@ -24,3 +24,25 @@ test('answer sections do not name the model',()=>{
  assert.doesNotMatch(solver,/클로드/);
  assert.match(solver,/'사진 풀이 답변'/);
 });
+
+test('question type selector offers mixed, choice, short and essay',()=>{
+ assert.match(page,/문제 유형/);
+ for(const label of ['섞어서','객관식','단답식','서술형'])assert.ok(page.includes(label),label);
+ assert.match(page,/\[\['mixed','섞어서'\],\['choice','객관식'\],\['short','단답식'\],\['essay','서술형'\]\]/);
+ assert.match(page,/aria-pressed=\{questionType===v\}/);
+});
+
+test('text and photo quiz requests carry the selected question type',()=>{
+ assert.match(page,/questionCount:Number\(questionCount\),englishType,questionType\}/);
+ assert.match(page,/photo\?\{operation:'quiz_photos'/);
+ assert.match(page,/settings\}/);
+});
+
+test('short answers use a single-line input and essays keep the textarea',()=>{
+ assert.match(page,/q\.type==='단답형'\?<input className="input"/);
+ assert.match(page,/:<textarea aria-label=/);
+});
+
+test('English type selector is only shown for the mixed question type',()=>{
+ assert.match(page,/subject==='영어'&&questionType==='mixed'/);
+});

@@ -255,3 +255,105 @@ test('a small text quiz keeps the existing 90 second deadline',async()=>{
   assert.equal((await pending).status,504);
  }finally{timers.restore();}
 });
+
+// 문제 유형(객관식·단답식·서술형·섞어서) 선택
+const shortQ=id=>({id,type:'단답형',question:'광합성에서 생성되는 기체는? ('+id+')',options:null,answer:'산소',explanation:'광합성에서 산소를 생성한다.',source_quote:'광합성에서 산소를 생성한다.'});
+const essayQ=id=>({id,type:'서술형',question:'광합성이 필요한 까닭을 설명하시오. ('+id+')',options:null,answer:'빛 에너지로 양분을 만들기 위해서이다.',explanation:'광합성은 빛 에너지로 양분을 만든다.',source_quote:'광합성에서 산소를 생성한다.'});
+const typedQuiz=type=>({topic:'광합성',questions:[1,2,3].map(i=>type==='단답형'?shortQ(i):essayQ(i))});
+const typedBody=questionType=>({operation:'quiz',sourceText:'광합성에서 산소를 생성한다.',settings:{...quizBody().settings,questionType}});
+const typedPhotoBody=questionType=>({...photoQuizBody(),settings:{...quizBody().settings,questionType}});
+const taskOf=i=>JSON.parse(calls[i].messages[0].content).task;
+test('validQuiz enforces the requested question type',()=>{
+ const src='광합성에서 산소를 생성한다.';
+ assert.ok(server.validQuiz(typedQuiz('단답형'),3,src,false,'short'));
+ assert.ok(server.validQuiz(typedQuiz('서술형'),3,src,false,'essay'));
+ assert.ok(server.validQuiz(quiz(),3,src,false,'choice'));
+ assert.ok(server.validQuiz(quiz(),3,src,false,'mixed'));
+ assert.equal(server.validQuiz(quiz(),3,src,false,'short'),false);
+ assert.equal(server.validQuiz(typedQuiz('단답형'),3,src,false,'choice'),false);
+ assert.equal(server.validQuiz(typedQuiz('서술형'),3,src,false,'short'),false);
+});
+for(const questionType of ['random','multiple','CHOICE',1,true,{},[]])test('invalid question type rejected before usage '+JSON.stringify(questionType),async()=>{
+ const r=await POST(req(typedBody(questionType)));
+ assert.equal(r.status,400);assert.equal(calls.length,0);assert.equal(row.daily_count,0);
+ assert.match((await r.json()).error,/문제 유형/);
+});
+test('invalid question type rejected for photo quiz before usage',async()=>{
+ const r=await POST(req(typedPhotoBody('random')));
+ assert.equal(r.status,400);assert.equal(calls.length,0);assert.equal(row.daily_count,0);
+});
+test('question type defaults to mixed when omitted',async()=>{
+ queue.push(model({error:'',...quiz()}),model({ok:true,issues:[],verified_ids:[1,2,3]}));
+ const r=await POST(req(quizBody()));
+ assert.equal(r.status,200);
+ assert.doesNotMatch(taskOf(0),/type 객관식으로 출제하고/);
+});
+test('text quiz choice asks for only multiple choice and balances answers',async()=>{
+ queue.push(model({error:'',...quiz()}),model({ok:true,issues:[],verified_ids:[1,2,3]}));
+ const r=await POST(req(typedBody('choice')));
+ assert.equal(r.status,200);const d=await r.json();
+ assert.ok(d.questions.every(q=>q.type==='객관식'&&q.options.length===5));
+ assert.match(taskOf(0),/type 객관식으로 출제하고/);assert.match(taskOf(0),/단답형과 서술형 문항은 만들지 마세요/);
+ const positions=d.questions.map(q=>q.options.indexOf(q.answer)+1);
+ assert.equal(new Set(positions).size,3);assert.ok(positions.every(n=>n>=1&&n<=5));
+});
+test('text quiz choice accepts four options',async()=>{
+ const fourChoiceQ=id=>({id,type:'객관식',question:'문제 '+id,options:['① 산소','② 물','③ 포도당','④ 빛'],answer:'① 산소',explanation:'광합성에서 산소를 생성한다.',source_quote:'광합성에서 산소를 생성한다.'});
+ queue.push(model({error:'',topic:'광합성',questions:[fourChoiceQ(1),fourChoiceQ(2),fourChoiceQ(3)]}),model({ok:true,issues:[],verified_ids:[1,2,3]}));
+ const r=await POST(req(typedBody('choice')));
+ assert.equal(r.status,200);const d=await r.json();
+ assert.ok(d.questions.every(q=>q.options.length===4));
+});
+test('text quiz short accepts all short answers and asks for null options',async()=>{
+ queue.push(model({error:'',...typedQuiz('단답형')}),model({ok:true,issues:[],verified_ids:[1,2,3]}));
+ const r=await POST(req(typedBody('short')));
+ assert.equal(r.status,200);const d=await r.json();
+ assert.ok(d.questions.every(q=>q.type==='단답형'&&q.options===null));
+ assert.match(taskOf(0),/type 단답형으로 출제하고 options는 null/);
+});
+test('text quiz essay accepts all essay answers',async()=>{
+ queue.push(model({error:'',...typedQuiz('서술형')}),model({ok:true,issues:[],verified_ids:[1,2,3]}));
+ const r=await POST(req(typedBody('essay')));
+ assert.equal(r.status,200);const d=await r.json();
+ assert.ok(d.questions.every(q=>q.type==='서술형'&&q.options===null));
+ assert.match(taskOf(0),/type 서술형으로 출제하고 options는 null/);
+});
+test('text quiz short rejects a multiple choice result',async()=>{
+ queue.push(model({error:'',...quiz()}));
+ const r=await POST(req(typedBody('short')));
+ assert.equal(r.status,422);assert.equal(calls.length,1);
+});
+test('text quiz essay rejects a short answer result',async()=>{
+ queue.push(model({error:'',...typedQuiz('단답형')}));
+ const r=await POST(req(typedBody('essay')));
+ assert.equal(r.status,422);assert.equal(calls.length,1);
+});
+test('explicit question type overrides the English type selector',async()=>{
+ queue.push(model({error:'',...typedQuiz('서술형')}),model({ok:true,issues:[],verified_ids:[1,2,3]}));
+ const r=await POST(req({...typedBody('essay'),settings:{...typedBody('essay').settings,subject:'영어',englishType:'multiple'}}));
+ assert.equal(r.status,200);
+ assert.ok((await r.json()).questions.every(q=>q.type==='서술형'));
+});
+test('photo quiz short keeps only short answers and reports partial',async()=>{
+ queue.push(model({error:'',topic:'광합성',questions:[shortQ(1),shortQ(2),q(3)]}));
+ const r=await POST(req(typedPhotoBody('short')));
+ assert.equal(r.status,200);const d=await r.json();
+ assert.equal(d.questions.length,2);
+ assert.ok(d.questions.every(x=>x.type==='단답형'&&x.options===null));
+ assert.equal(d.meta.partial,true);
+ assert.match(JSON.parse(calls[0].messages[0].content.at(-1).text).rules,/type 단답형으로 출제하고 options는 null/);
+});
+test('photo quiz choice keeps only four or five option multiple choice',async()=>{
+ const twoOptions={...q(2),options:['① 산소','② 물'],answer:'① 산소'};
+ queue.push(model({error:'',topic:'광합성',questions:[q(1),twoOptions,shortQ(3)]}));
+ const r=await POST(req(typedPhotoBody('choice')));
+ assert.equal(r.status,200);const d=await r.json();
+ assert.equal(d.questions.length,1);
+ assert.equal(d.questions[0].type,'객관식');assert.ok(d.questions[0].options.length>=4);
+ assert.equal(d.meta.partial,true);
+});
+test('photo quiz rejects when no question matches the requested type',async()=>{
+ queue.push(model(photoQuizCandidate()));
+ const r=await POST(req(typedPhotoBody('essay')));
+ assert.equal(r.status,422);assert.equal(calls.length,1);
+});
