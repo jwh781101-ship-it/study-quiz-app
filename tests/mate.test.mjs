@@ -18,8 +18,13 @@ test('중복 세션은 경험치와 통계를 추가하지 않는다', () => {
   assert.deepEqual(again.state, first.state); assert.deepEqual(again.unlocked, []);
 });
 test('잘못된 문제 수, 정답 수, 날짜, 아이디는 보상하지 않는다', () => {
-  const invalid = [event('a',0,0), event('a',11,1), event('a',1,-1), event('a',1,2), event('a',1,0.5), event('a',1,0,'2026-02-29'), event('a',1,0,'2026-13-01'), event('',1,0), event('x'.repeat(101),1,0), event('x\ny',1,0), event('a',1,0,'2026-1-01')];
+  const invalid = [event('a',0,0), event('a',31,1), event('a',1,-1), event('a',1,2), event('a',1,0.5), event('a',1,0,'2026-02-29'), event('a',1,0,'2026-13-01'), event('',1,0), event('x'.repeat(101),1,0), event('x\ny',1,0), event('a',1,0,'2026-1-01')];
   for (const entry of invalid) { const result = applyStudyReward(createMate(), entry); assert.equal(result.earned, 0); assert.deepEqual(result.state, createMate()); }
+});
+test('30문제 세트도 보상한다', () => {
+  const result = applyStudyReward(createMate(), event('big',30,24));
+  assert.equal(result.earned, 10 * 30 + 2 * 24 + 20);
+  assert.equal(result.state.totalQuestions, 30);
 });
 test('첫 학습 보너스는 날짜별 한 번만 적용된다', () => {
   const a = applyStudyReward(createMate(), event('a',1,1));

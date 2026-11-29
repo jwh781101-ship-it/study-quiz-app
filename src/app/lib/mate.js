@@ -58,7 +58,7 @@ export function equipItem(state, id) {
 export function applyStudyReward(state, event) {
   const mate = normalizeMate(state);
   const unchanged = () => ({ state: mate, earned: 0, praise: getPraise(mate), unlocked: [] });
-  if (!event || typeof event !== 'object' || !validId(event.id) || !validDate(event.date) || !Number.isInteger(event.questionCount) || event.questionCount < 1 || event.questionCount > 10 || !Number.isInteger(event.correctCount) || event.correctCount < 0 || event.correctCount > event.questionCount || mate.rewardedSessions.includes(event.id)) return unchanged();
+  if (!event || typeof event !== 'object' || !validId(event.id) || !validDate(event.date) || !Number.isInteger(event.questionCount) || event.questionCount < 1 || event.questionCount > 30 || !Number.isInteger(event.correctCount) || event.correctCount < 0 || event.correctCount > event.questionCount || mate.rewardedSessions.includes(event.id)) return unchanged();
   const earned = 10 * event.questionCount + 2 * event.correctCount + (mate.studyDays.includes(event.date) ? 0 : 20);
   const xp = Math.min(MAX, mate.xp + earned);
   const next = { ...mate, xp, totalSessions: Math.min(MAX, mate.totalSessions + 1), totalQuestions: Math.min(MAX, mate.totalQuestions + event.questionCount), lastStudyDate: event.date, studyDays: [...mate.studyDays.filter(day => day !== event.date), event.date].slice(-60), rewardedSessions: [...mate.rewardedSessions, event.id].slice(-200) };

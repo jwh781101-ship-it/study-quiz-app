@@ -163,7 +163,9 @@ async function readTextStream(response,onTextChunk,signal){
 export async function aiRequest(body, signal, options = {}) {
   const controller = new AbortController();
   let timedOut = false;
-  const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, ['solve_photos', 'quiz_photos', 'photo_chat_solve', 'photo_chat_quiz', 'grade_photo_beta'].includes(body.operation) ? 125000 : 100000);
+  // 문항 수가 많은 텍스트 출제는 서버 검수 시간도 늘어나므로 사진 요청과 같은 여유를 준다.
+  const slow = ['solve_photos', 'quiz_photos', 'photo_chat_solve', 'photo_chat_quiz', 'grade_photo_beta'].includes(body.operation) || (body.operation === 'quiz' && Number(body.settings?.questionCount) > 12);
+  const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, slow ? 125000 : 100000);
   const abort = () => controller.abort();
   if (signal?.aborted) abort(); else signal?.addEventListener('abort', abort, { once: true });
   try {

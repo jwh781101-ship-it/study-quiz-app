@@ -76,7 +76,7 @@ for(const solutions of [[],Array.from({length:31},(_,i)=>photoSolution({number:S
 test('photo solve preserves unaffected valid items when one malformed',async()=>{queue.push(model({solutions:[photoSolution(),photoSolution({number:'34',answer:''})]}));const d=await (await POST(req(photosBody()))).json();assert.equal(d.solutions[0].is_valid,true);assert.equal(d.solutions[1].is_valid,false);});
 test('photo solve detects explicit choice contradiction',async()=>{queue.push(model({solutions:[photoSolution({answer:'①',steps:[{title:'결론',content:'정답은 ③'}]})]}));const d=await (await POST(req(photosBody()))).json();assert.equal(d.solutions[0].is_valid,false);assert.equal(d.solutions[0].answer,'');});
 test('photo quiz one call accepts no exact photo quote and disclaims review',async()=>{const v=photoQuizCandidate();v.questions[0].source_quote='';queue.push(model(v));const r=await POST(req(photoQuizBody({supplement:'그림 중심'})));const d=await r.json();assert.equal(r.status,200);assert.equal(calls.length,1);assert.equal(calls[0].model,'claude-sonnet-5-5');assert.equal(d.meta.verified,false);assert.equal(d.meta.review_method,'not_reviewed');assert.match(d.verification_warning,/재검토를 하지 않았/);assert.equal(d.questions[0].source_quote,'');assert.equal(row.daily_count,1);assert.ok(!JSON.stringify(d).includes(sampleImage.base64));const content=calls[0].messages[0].content;assert.equal(content.filter(x=>x.type==='image').length,1);assert.match(JSON.parse(content.at(-1).text).rules,/지어내지 마세요/);});
-test('photo quiz normalizes an unambiguous choice',async()=>{const v=photoQuizCandidate();v.questions[0].answer='①';queue.push(model(v));const d=await (await POST(req(photoQuizBody()))).json();assert.equal(d.questions[0].answer,v.questions[0].options[0]);assert.equal(calls.length,1);});
+test('photo quiz normalizes an unambiguous choice',async()=>{const v=photoQuizCandidate();v.questions[0].answer='①';queue.push(model(v));const d=await (await POST(req(photoQuizBody()))).json();const body=x=>x.replace(/^[①②③④⑤]\s*/,'');assert.equal(body(d.questions[0].answer),body(v.questions[0].options[0]));assert.ok(d.questions[0].options.includes(d.questions[0].answer));assert.equal(calls.length,1);});
 test('photo quiz excludes unsafe ambiguous choice without another call',async()=>{const v=photoQuizCandidate();v.questions[0].answer='① 물';queue.push(model(v));const r=await POST(req(photoQuizBody()));assert.equal(r.status,200);const d=await r.json();assert.equal(d.questions.length,2);assert.equal(d.meta.partial,true);assert.equal(calls.length,1);});
 test('photo quiz retains fewer usable questions without repair or review',async()=>{const v=photoQuizCandidate();v.questions.pop();queue.push(model(v));const r=await POST(req(photoQuizBody()));assert.equal(r.status,200);assert.equal((await r.json()).meta.partial,true);assert.equal(calls.length,1);});
 test('photo quiz reports unreadable photo without extra call',async()=>{queue.push(model({error:'도형이 잘려 있습니다.',topic:'',questions:[]}));const r=await POST(req(photoQuizBody()));assert.equal(r.status,422);assert.match(JSON.stringify(await r.json()),/도형이 잘려/);assert.equal(calls.length,1);});
@@ -115,7 +115,7 @@ test('already aborted signal never reserves or calls AI',async()=>{const ac=new 
 test('reader cancel before candidate aborts upstream and cleans ownership once',async()=>{const timers=observeTimers();let upstream;globalThis.fetch=async(u,o)=>{calls.push(JSON.parse(o.body));upstream=o.signal;return new Promise(()=>{});};try{const r=await POST(streamReq(photosBody()));const reader=r.body.getReader();assert.equal(calls.length,1);assert.equal(timers.pending.size,1);await reader.cancel();await tick();assert.equal(upstream.aborted,true);assert.equal(timers.pending.size,0);assert.equal(new Set(timers.cleared).size,timers.cleared.length);assert.equal(calls.length,1);assert.equal(row.daily_count,1);}finally{timers.restore();}});
 
 test('NDJSON malformed request receives error without usage',async()=>{const r=await POST(new Request('https://app.test/api/generate',{method:'POST',headers:{'content-type':'application/json',accept:'application/x-ndjson'},body:'{'}));assert.match(r.headers.get('content-type'),/application\/x-ndjson/);assert.equal((await r.json()).type,'error');assert.equal(row.daily_count,0);assert.equal(calls.length,0);});
-test('deadline before candidate emits error and cleans stream',async()=>{const timers=observeTimers();globalThis.fetch=async(u,o)=>{calls.push(JSON.parse(o.body));return new Promise(()=>{});};try{const r=await POST(streamReq(photosBody()));const reader=r.body.getReader();assert.equal(timers.pending.size,1);[...timers.pending.values()][0].fn();const event=await readStreamEvent(reader);assert.equal(event.type,'error');assert.match(event.message,/초과/);assert.equal(await readStreamEvent(reader),null);assert.equal(timers.pending.size,0);assert.equal(calls.length,1);}finally{timers.restore();}});
+test('deadline before candidate emits error and cleans stream',async()=>{const timers=observeTimers();globalThis.fetch=async(u,o)=>{calls.push(JSON.parse(o.body));return new Promise((resolve,reject)=>o.signal.addEventListener('abort',()=>reject(Object.assign(new Error('aborted'),{name:'AbortError'})),{once:true}));};try{const r=await POST(streamReq(photosBody()));const reader=r.body.getReader();assert.equal(timers.pending.size,1);[...timers.pending.values()][0].fn();const event=await readStreamEvent(reader);assert.equal(event.type,'error');assert.match(event.message,/초과/);assert.equal(await readStreamEvent(reader),null);assert.equal(timers.pending.size,0);assert.equal(calls.length,1);}finally{timers.restore();}});
 
 test('request abort while reserving usage does not start an AI call',async()=>{const ac=new AbortController(),gate=deferred(),started=deferred();globalThis.__client=()=>({from:()=>({select(){return this},eq(){return this},async maybeSingle(){started.resolve();await gate.promise;return {data:{...row}}},update(v){return {eq(){return this},is(){return this},async select(){row={...row,...v};return {data:[{}]}}}}})});const pending=POST(streamReq(photosBody(),ac.signal));await started.promise;ac.abort();gate.resolve();const r=await pending;assert.equal((await r.json()).type,'error');assert.equal(calls.length,0);assert.equal(row.daily_count,1);});
 
@@ -137,7 +137,7 @@ test('legacy top and bottom detail images remain supported with quadrants',async
 test('five originals and twenty quadrant views remain supported in one request',async()=>{const parts=['top-left','top-right','bottom-left','bottom-right'];const details=Array.from({length:5},(_,i)=>parts.map(part=>jpegDetail(i+1,part))).flat();queue.push(model({solutions:[photoSolution()]}));const r=await POST(req(photosBody({images:Array(5).fill(sampleImage),detailImages:details})));assert.equal(r.status,200);assert.equal(calls.length,1);assert.equal(calls[0].messages[0].content.filter(x=>x.type==='image').length,25);});
 
 for(const options of [['① 서울','② 서울','③ 부산','④ 대구','⑤ 인천'],['1. 서울','2. 서울','3. 부산','4. 대구','5. 인천'],['① 서울','②  서울 ','③ 부산','④ 대구','⑤ 인천']])test('duplicate choice content excludes only affected photo quiz question',async()=>{const v=photoQuizCandidate();v.questions[0].options=options;v.questions[0].answer=options[0];queue.push(model(v));const r=await POST(req(photoQuizBody()));const d=await r.json();assert.equal(r.status,200);assert.equal(calls.length,1);assert.equal(d.questions.length,2);assert.deepEqual(d.questions.map(q=>q.question),['문제 2','문제 3']);assert.equal(d.meta.partial,true);assert.match(d.verification_warning,/2문제/);});
-test('unambiguous numbered choice remains normalized to exact option',async()=>{const v=photoQuizCandidate();v.questions[0].options=['① 서울','② 부산','③ 대구','④ 인천','⑤ 광주'];v.questions[0].answer='②';queue.push(model(v));const r=await POST(req(photoQuizBody()));const d=await r.json();assert.equal(r.status,200);assert.equal(d.questions.length,3);assert.equal(d.questions[0].answer,'② 부산');assert.equal(calls.length,1);});
+test('unambiguous numbered choice remains normalized to exact option',async()=>{const v=photoQuizCandidate();v.questions[0].options=['① 서울','② 부산','③ 대구','④ 인천','⑤ 광주'];v.questions[0].answer='②';queue.push(model(v));const r=await POST(req(photoQuizBody()));const d=await r.json();assert.equal(r.status,200);assert.equal(d.questions.length,3);assert.equal(d.questions[0].answer.replace(/^[①②③④⑤]\s*/,''),'부산');assert.ok(d.questions[0].options.includes(d.questions[0].answer));assert.equal(calls.length,1);});
 test('hint with explicit x = 3 is replaced with safe general hint',async()=>{queue.push(model({solutions:[photoSolution({answer:'',steps:[{title:'힌트',content:'계산하면 x = 3입니다.'}],key_concept:'',tip:''})]}));const d=await (await POST(req(photosBody({hintOnly:true})))).json();assert.doesNotMatch(JSON.stringify(d.solutions[0].steps),/x\s*=\s*3/);assert.match(d.verification.warning,/정답이 드러날 가능성/);assert.equal(calls.length,1);});
 for(const [englishType,badType] of [['multiple','서술형'],['essay','객관식']])test('English mismatched type removed and remainder returned '+englishType,async()=>{const v=photoQuizCandidate();const good=englishType==='multiple'?'객관식':'서술형';for(const [i,q] of v.questions.entries()){q.type=i===0?badType:good;q.options=q.type==='객관식'?['① one','② two']:null;q.answer=q.type==='객관식'?'① one':'one';}queue.push(model(v));const r=await POST(req(photoQuizBody({settings:{...quizBody().settings,subject:'영어',englishType}})));const d=await r.json();assert.equal(r.status,200);assert.equal(d.questions.length,2);assert.ok(d.questions.every(q=>q.type===good));assert.equal(d.meta.partial,true);assert.equal(calls.length,1);});
 test('photo quiz caps returned questions at requested count and warns',async()=>{const v=photoQuizCandidate();v.questions.push(q(4));queue.push(model(v));const r=await POST(req(photoQuizBody()));const d=await r.json();assert.equal(r.status,200);assert.equal(d.questions.length,3);assert.equal(d.meta.partial,true);assert.equal(calls.length,1);});
@@ -186,3 +186,72 @@ test('photo stream cancellation aborts upstream',async()=>{let aborted=false;glo
 
 test('photo chat upstream HTTP error remains sanitized',async()=>{globalThis.fetch=async()=>new Response('PRIVATE_UPSTREAM_TOKEN',{status:429});const wire=await (await POST(photoChatStreamRequest())).text();assert.match(wire,/요청이 몰렸/);assert.doesNotMatch(wire,/PRIVATE_UPSTREAM_TOKEN/);});
 test('photo chat rejects invalid UTF8 upstream',async()=>{globalThis.fetch=async()=>new Response(new Uint8Array([0xff,0xfe]),{headers:{'content-type':'text/event-stream'}});const wire=await (await POST(photoChatStreamRequest())).text();assert.match(wire,/"type":"error"/);});
+
+// 정답 번호 셔플, 보기 길이 지침, 문항 수 30개 확대
+const manyQ=(n)=>({topic:'광합성',questions:Array.from({length:n},(_,i)=>({id:i+1,type:'객관식',question:'문제 '+(i+1),options:['① 산소','② 물','③ 포도당','④ 빛','⑤ 질소'],answer:'① 산소',explanation:'광합성에서 산소를 생성한다.',source_quote:'광합성에서 산소를 생성한다.'}))});
+const answerPosition=q=>q.options.indexOf(q.answer)+1;
+test('quiz spreads the answer across every position of a five-question set',async()=>{
+ queue.push(model({error:'',...manyQ(5)}),model({ok:true,issues:[],verified_ids:[1,2,3,4,5]}));
+ const r=await POST(req({...quizBody(),settings:{...quizBody().settings,questionCount:5}}));
+ assert.equal(r.status,200);const d=await r.json();
+ assert.deepEqual(d.questions.map(answerPosition).sort(),[1,2,3,4,5]);
+ for(const q of d.questions){assert.equal(q.options[0][0],'①');assert.deepEqual(q.options.map(o=>o[0]),['①','②','③','④','⑤']);assert.ok(q.options.includes(q.answer));assert.equal(q.answer.replace(/^[①②③④⑤]\s*/,''),'산소');}
+ assert.equal(calls.length,2);assert.equal(row.daily_count,1);
+});
+test('quiz prompt asks for similar option length and no position-dependent choices',async()=>{
+ queue.push(model({error:'',...quiz()}),model({ok:true,issues:[],verified_ids:[1,2,3]}));
+ await POST(req(quizBody()));
+ const task=JSON.parse(calls[0].messages[0].content).task;
+ assert.match(task,/글자 수·문체·구체성을 서로 비슷하게/);assert.match(task,/정답만 유독 길거나 자세하게 쓰지 마세요/);
+ assert.match(task,/위의 모두/);assert.match(task,/모두 고르시오/);assert.match(task,/보기 번호\(①~⑤\)를 쓰지 말고/);
+});
+test('photo quiz prompt carries the same answer-length and choice rules',async()=>{
+ queue.push(model(photoQuizCandidate()));
+ await POST(req(photoQuizBody()));
+ const rules=JSON.parse(calls[0].messages[0].content.at(-1).text).rules;
+ assert.match(rules,/글자 수·문체·구체성을 서로 비슷하게/);assert.match(rules,/정답만 유독 길거나 자세하게 쓰지 마세요/);
+ assert.match(rules,/위의 모두/);assert.match(rules,/해설에서는 보기 번호\(①~⑤\)를 쓰지 말고/);
+});
+test('quiz accepts 30 questions with a larger output budget and balanced answers',async()=>{
+ queue.push(model({error:'',...manyQ(30)}),model({ok:true,issues:[],verified_ids:Array.from({length:30},(_,i)=>i+1)}));
+ const r=await POST(req({...quizBody(),settings:{...quizBody().settings,questionCount:30}}));
+ assert.equal(r.status,200);const d=await r.json();
+ assert.equal(d.questions.length,30);
+ assert.ok(calls[0].max_tokens>=25000,calls[0].max_tokens);
+ assert.ok(calls[1].max_tokens>=3000,calls[1].max_tokens);
+ assert.deepEqual([1,2,3,4,5].map(n=>d.questions.filter(q=>answerPosition(q)===n).length),[6,6,6,6,6]);
+});
+test('photo quiz accepts 20 questions with a larger output budget',async()=>{
+ queue.push(model({error:'',...manyQ(20)}));
+ const r=await POST(req(photoQuizBody({settings:{...quizBody().settings,questionCount:20}})));
+ assert.equal(r.status,200);const d=await r.json();
+ assert.equal(d.questions.length,20);
+ assert.ok(calls[0].max_tokens>=18000,calls[0].max_tokens);
+ assert.deepEqual([1,2,3,4,5].map(n=>d.questions.filter(q=>answerPosition(q)===n).length),[4,4,4,4,4]);
+});
+for(const count of [31,100])test('question count above 30 rejected before any AI call '+count,async()=>{
+ const r=await POST(req({...quizBody(),settings:{...quizBody().settings,questionCount:count}}));
+ assert.equal(r.status,400);assert.equal(calls.length,0);assert.equal(row.daily_count,0);assert.match((await r.json()).error,/3~30/);
+});
+test('a 30 question text quiz keeps a 115 second deadline',async()=>{
+ const timers=observeTimers();
+ globalThis.fetch=async(u,o)=>{calls.push(JSON.parse(o.body));return new Promise((resolve,reject)=>o.signal.addEventListener('abort',()=>reject(Object.assign(new Error('aborted'),{name:'AbortError'})),{once:true}));};
+ try{
+  const pending=POST(req({...quizBody(),settings:{...quizBody().settings,questionCount:30}}));
+  while(!calls.length)await tick();
+  assert.equal(timers.pending.size,1);const bigMs=[...timers.pending.values()][0].ms;assert.ok(bigMs>=114000&&bigMs<=115000,bigMs);
+  [...timers.pending.values()][0].fn();
+  const r=await pending;assert.equal(r.status,504);assert.equal(timers.pending.size,0);assert.equal(row.daily_count,1);
+ }finally{timers.restore();}
+});
+test('a small text quiz keeps the existing 90 second deadline',async()=>{
+ const timers=observeTimers();
+ globalThis.fetch=async(u,o)=>{calls.push(JSON.parse(o.body));return new Promise((resolve,reject)=>o.signal.addEventListener('abort',()=>reject(Object.assign(new Error('aborted'),{name:'AbortError'})),{once:true}));};
+ try{
+  const pending=POST(req(quizBody()));
+  while(!calls.length)await tick();
+  assert.equal(timers.pending.size,1);const smallMs=[...timers.pending.values()][0].ms;assert.ok(smallMs>=89000&&smallMs<=90000,smallMs);
+  [...timers.pending.values()][0].fn();
+  assert.equal((await pending).status,504);
+ }finally{timers.restore();}
+});
