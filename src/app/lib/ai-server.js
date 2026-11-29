@@ -68,38 +68,183 @@ export async function ask({schema,system,content,maxTokens=4000,model=MODEL,sign
  try{parsed=JSON.parse(raw.trim().replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,''));}catch{throw new AppError('AI 응답 형식을 확인하지 못했습니다. 다시 시도해 주세요.',502);}
  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||(schema&&!acceptPartialSchema&&!validateSchema(parsed,schema)))throw new AppError('AI 응답 형식이 올바르지 않습니다. 다시 시도해 주세요.',502);return parsed;
 }
-// Gemini REST structured output. Content blocks use the same shape as ask():
-// {type:'image',source:{type:'base64',media_type,data}} and {type:'text',text}.
+// Gemini is the primary engine for every AI path; Claude stays as the automatic fallback.
+export const GEMINI_CODE_MODEL='gemini-4-hydrogen';
+export function geminiConfig(){
+ const apiKey=(process.env.GEMINI_API_KEY||'').trim();
+ if(!apiKey)return null;
+ return {apiKey,model:(process.env.GEMINI_MODEL||'').trim()||GEMINI_CODE_MODEL};
+}
+const geminiEndpoint=(model,stream)=>'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':'+(stream?'streamGenerateContent?alt=sse':'generateContent');
+// Content blocks use the same shape as ask(): {type:'image',source:{type:'base64',media_type,data}} and {type:'text',text}.
 // The key travels in a header instead of the URL so it cannot leak through proxy or access logs.
-export async function askGemini({apiKey,system,content,maxTokens=8000,model='gemini-4-hydrogen',schema,signal,temperature=0.1,validate=true}){
- if(!apiKey)throw new AppError('Gemini 설정이 필요합니다. 관리자에게 문의해 주세요.',503);
+export function geminiParts(content){
+ if(typeof content==='string')return content.trim()?[{text:content}]:[];
  const parts=[];
  for(const block of (Array.isArray(content)?content:[])){
   if(!block||typeof block!=='object')continue;
   if(block.type==='image'&&block.source?.type==='base64'&&typeof block.source.data==='string'&&typeof block.source.media_type==='string')parts.push({inlineData:{mimeType:block.source.media_type,data:block.source.data}});
   else if(block.type==='text'&&typeof block.text==='string')parts.push({text:block.text});
  }
- if(!parts.length)throw new AppError('Gemini 요청 내용을 확인하지 못했습니다.',400);
- const generationConfig={temperature,maxOutputTokens:maxTokens,responseMimeType:'application/json',...(schema?{responseJsonSchema:schema}:{})};
+ return parts;
+}
+const geminiTimeout=()=>new AppError('처리 시간이 초과되었습니다. 사진 범위나 문제 수를 줄여 다시 시도해 주세요.',504);
+const geminiNotConfigured=()=>new AppError('Gemini 설정이 필요합니다. 관리자에게 문의해 주세요.',503);
+const geminiIncomplete=()=>new AppError('Gemini 응답이 완료되지 않았습니다. 다시 시도해 주세요.',502);
+const geminiBadFormat=()=>new AppError('Gemini 응답 형식을 확인하지 못했습니다. 다시 시도해 주세요.',502);
+async function geminiFetch(url,{apiKey,body,signal}){
  let response;
- try{response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},body:JSON.stringify({systemInstruction:{parts:[{text:system||SYSTEM}]},contents:[{role:'user',parts}],generationConfig}),signal});}
- catch(e){if(signal?.aborted||e?.name==='AbortError'||e?.name==='TimeoutError')throw new AppError('처리 시간이 초과되었습니다. 사진 범위나 문제 수를 줄여 다시 시도해 주세요.',504);throw new AppError('Gemini 서비스에 연결하지 못했습니다. 다시 시도해 주세요.',502);}
+ try{response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},body:JSON.stringify(body),signal});}
+ catch(e){if(signal?.aborted||e?.name==='AbortError'||e?.name==='TimeoutError')throw geminiTimeout();throw new AppError('Gemini 서비스에 연결하지 못했습니다. 다시 시도해 주세요.',502);}
  if(!response.ok){
   let detail='';
-  try{const body=await response.text();detail=String(JSON.parse(body)?.error?.message||body).replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,200);}catch{}
+  try{const raw=await response.text();detail=String(JSON.parse(raw)?.error?.message||raw).replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,200);}catch{}
   console.error('Gemini upstream status',response.status,detail);
-  throw new AppError(response.status===429?'Gemini 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.':'Gemini 서비스 요청에 실패했습니다. 다시 시도해 주세요.',response.status===429?429:502);
+  throw new AppError(response.status===429?'Gemini 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.':'Gemini 서비스 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.',response.status===429?429:502);
  }
- let data;try{data=await response.json();}catch{throw new AppError('Gemini 응답을 읽지 못했습니다. 다시 시도해 주세요.',502);}
- if(signal?.aborted)throw new AppError('처리 시간이 초과되었습니다. 사진 범위나 문제 수를 줄여 다시 시도해 주세요.',504);
+ return response;
+}
+const geminiText=candidate=>Array.isArray(candidate?.content?.parts)?candidate.content.parts.filter(p=>p&&typeof p.text==='string').map(p=>p.text).join(''):'';
+function geminiCandidate(data){
  if(data?.promptFeedback?.blockReason)throw new AppError('Gemini가 이 사진의 분석을 거부했습니다. 다른 사진으로 시도해 주세요.',422);
  const candidate=data?.candidates?.[0];
- if(!candidate||!Array.isArray(candidate.content?.parts))throw new AppError('Gemini 응답이 완료되지 않았습니다. 다시 시도해 주세요.',502);
- if(candidate.finishReason&&!['STOP','MAX_TOKENS'].includes(candidate.finishReason))throw new AppError('Gemini 응답이 완료되지 않았습니다. 다시 시도해 주세요.',502);
- const raw=candidate.content.parts.filter(p=>p&&typeof p.text==='string').map(p=>p.text).join('').trim();
- let parsed;try{parsed=JSON.parse(raw.replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,''));}catch{throw new AppError('Gemini 응답 형식을 확인하지 못했습니다. 다시 시도해 주세요.',502);}
- if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||(schema&&validate&&!validateSchema(parsed,schema)))throw new AppError('Gemini 응답 형식이 올바르지 않습니다. 다시 시도해 주세요.',502);
+ if(!candidate||!Array.isArray(candidate.content?.parts))throw geminiIncomplete();
+ if(candidate.finishReason&&!['STOP','MAX_TOKENS'].includes(candidate.finishReason))throw geminiIncomplete();
+ return candidate;
+}
+// Gemini may add helper fields the app does not expect. Keep only what the requested schema declares
+// so the result matches the shape validated and used by the routes.
+export function pruneToSchema(value,schema){
+ if(!schema||typeof schema!=='object')return value;
+ if(Array.isArray(schema.anyOf)){const branch=schema.anyOf.find(s=>validateSchema(value,s));return branch?pruneToSchema(value,branch):value;}
+ if(schema.type==='array'&&Array.isArray(value))return value.map(v=>pruneToSchema(v,schema.items));
+ if(schema.type==='object'&&value&&typeof value==='object'&&!Array.isArray(value)){
+  const out={};
+  for(const [key,item] of Object.entries(value))if(schema.properties?.[key])out[key]=pruneToSchema(item,schema.properties[key]);
+  return out;
+ }
+ return value;
+}
+// Gemini REST structured output.
+export async function askGemini({apiKey,system,content,maxTokens=8000,model=GEMINI_CODE_MODEL,schema,signal,temperature=0.1,validate=true}){
+ if(!apiKey)throw geminiNotConfigured();
+ const parts=geminiParts(content);
+ if(!parts.length)throw new AppError('Gemini 요청 내용을 확인하지 못했습니다.',400);
+ const generationConfig={temperature,maxOutputTokens:maxTokens,responseMimeType:'application/json',...(schema?{responseJsonSchema:schema}:{})};
+ const response=await geminiFetch(geminiEndpoint(model),{apiKey,signal,body:{systemInstruction:{parts:[{text:system||SYSTEM}]},contents:[{role:'user',parts}],generationConfig}});
+ let data;try{data=await response.json();}catch{throw new AppError('Gemini 응답을 읽지 못했습니다. 다시 시도해 주세요.',502);}
+ if(signal?.aborted)throw geminiTimeout();
+ const candidate=geminiCandidate(data);
+ const raw=geminiText(candidate).trim();
+ let parsed;try{parsed=JSON.parse(raw.replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,''));}catch{throw geminiBadFormat();}
+ if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw geminiBadFormat();
+ if(schema&&validate){
+  const pruned=pruneToSchema(parsed,schema);
+  if(!validateSchema(pruned,schema))throw new AppError('Gemini 응답 형식이 올바르지 않습니다. 다시 시도해 주세요.',502);
+  return {data:pruned,truncated:candidate.finishReason==='MAX_TOKENS'};
+ }
  return {data:parsed,truncated:candidate.finishReason==='MAX_TOKENS'};
+}
+// Natural text from Gemini for the direct photo chat path (no structured output).
+export async function askGeminiText({apiKey,system,content,maxTokens=12000,model=GEMINI_CODE_MODEL,signal,temperature=0.2}){
+ if(!apiKey)throw geminiNotConfigured();
+ const parts=geminiParts(content);
+ if(!parts.length)throw new AppError('Gemini 요청 내용을 확인하지 못했습니다.',400);
+ const response=await geminiFetch(geminiEndpoint(model),{apiKey,signal,body:{systemInstruction:{parts:[{text:system||SYSTEM}]},contents:[{role:'user',parts}],generationConfig:{temperature,maxOutputTokens:maxTokens}}});
+ let data;try{data=await response.json();}catch{throw new AppError('Gemini 응답을 읽지 못했습니다. 다시 시도해 주세요.',502);}
+ if(signal?.aborted)throw geminiTimeout();
+ const candidate=geminiCandidate(data);
+ const out=geminiText(candidate);
+ if(!text(out))throw new AppError('Gemini 응답 내용이 없습니다. 다시 시도해 주세요.',502);
+ return {response:out,reviewed:false,truncated:candidate.finishReason==='MAX_TOKENS'};
+}
+// Gemini SSE stream. Same trust rule as the Anthropic stream: only text parts are relayed.
+export async function askGeminiTextStream({apiKey,system,content,maxTokens=12000,model=GEMINI_CODE_MODEL,signal,onTextChunk,temperature=0.2}){
+ if(!apiKey)throw geminiNotConfigured();
+ const parts=geminiParts(content);
+ if(!parts.length)throw new AppError('Gemini 요청 내용을 확인하지 못했습니다.',400);
+ let reader,ended=false;
+ const abortReader=()=>{if(reader)reader.cancel().catch(()=>{});};
+ signal?.addEventListener('abort',abortReader,{once:true});
+ try{
+  const response=await geminiFetch(geminiEndpoint(model,true),{apiKey,signal,body:{systemInstruction:{parts:[{text:system||SYSTEM}]},contents:[{role:'user',parts}],generationConfig:{temperature,maxOutputTokens:maxTokens}}});
+  if(!response.body?.getReader)throw geminiIncomplete();
+  reader=response.body.getReader();const decoder=new TextDecoder('utf-8');let buffer='',total=0,count=0,hasText=false,finish=null;
+  const handle=line=>{
+   const payloadText=line.slice(5).trim();if(!payloadText||payloadText==='[DONE]')return;
+   let payload;try{payload=JSON.parse(payloadText);}catch{throw geminiBadFormat();}
+   if(!payload||typeof payload!=='object')throw geminiBadFormat();
+   if(payload.error)throw new AppError('Gemini 서비스 응답 중 오류가 발생했습니다. 다시 시도해 주세요.',502);
+   if(payload.promptFeedback?.blockReason)throw new AppError('Gemini가 이 사진의 분석을 거부했습니다. 다른 사진으로 시도해 주세요.',422);
+   const candidate=payload.candidates?.[0];if(!candidate)return;
+   const piece=geminiText(candidate);
+   if(piece){count+=piece.length;if(piece.trim())hasText=true;onTextChunk(piece);}
+   if(candidate.finishReason)finish=candidate.finishReason;
+  };
+  while(true){
+   if(signal?.aborted)throw new DOMException('Aborted','AbortError');
+   const part=await reader.read();
+   if(part.done){ended=true;buffer+=decoder.decode();break;}
+   total+=part.value.byteLength;if(total>8*1024*1024)throw geminiIncomplete();
+   buffer+=decoder.decode(part.value,{stream:true});
+   let n;
+   while((n=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,n).replace(/\r$/,'');buffer=buffer.slice(n+1);if(line.startsWith('data:'))handle(line);}
+  }
+  const rest=buffer.trim();if(rest.startsWith('data:'))handle(rest);
+  if(!count||!hasText)throw geminiIncomplete();
+  if(finish&&!['STOP','MAX_TOKENS'].includes(finish))throw geminiIncomplete();
+  return {reviewed:false,truncated:finish==='MAX_TOKENS'};
+ }catch(e){
+  if(signal?.aborted||e?.name==='AbortError'||e?.name==='TimeoutError')throw geminiTimeout();
+  if(e instanceof AppError)throw e;
+  throw new AppError('Gemini 응답을 처리하지 못했습니다. 다시 시도해 주세요.',502);
+ }finally{signal?.removeEventListener('abort',abortReader);if(reader){if(!ended)try{await reader.cancel();}catch{}try{reader.releaseLock();}catch{}}}
+}
+const geminiTimeoutError=e=>e?.status===504||e?.name==='AbortError'||e?.name==='TimeoutError';
+const reportFallback=(path,e)=>console.error('Gemini '+path+' failed; falling back to Claude.',e?.status||'',e?.message||'');
+// Every structured call goes here: Gemini first when GEMINI_API_KEY is present, Claude as the fallback.
+export async function askAI(args){
+ const g=geminiConfig();
+ if(g){
+  try{
+   const result=await askGemini({apiKey:g.apiKey,model:g.model,system:args.system||SYSTEM,content:args.content,maxTokens:args.maxTokens,schema:args.geminiSchema||args.schema,signal:args.signal,validate:!args.acceptPartialSchema});
+   return {data:result.data,truncated:result.truncated,engine:{provider:'gemini',model:g.model}};
+  }catch(e){
+   if(args.signal?.aborted||geminiTimeoutError(e))throw e instanceof AppError?e:geminiTimeout();
+   reportFallback('call',e);
+  }
+ }
+ const data=await ask(args);
+ return {data,engine:{provider:'claude',model:args.model||MODEL}};
+}
+export async function askTextAI(args){
+ const g=geminiConfig();
+ if(g){
+  try{
+   const result=await askGeminiText({apiKey:g.apiKey,model:g.model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal});
+   return {...result,engine:{provider:'gemini',model:g.model}};
+  }catch(e){
+   if(args.signal?.aborted||geminiTimeoutError(e))throw e instanceof AppError?e:geminiTimeout();
+   reportFallback('text',e);
+  }
+ }
+ const result=await askText(args);
+ return {...result,engine:{provider:'claude',model:'claude-sonnet-5-5'}};
+}
+export async function askTextStreamAI(args){
+ const g=geminiConfig();
+ if(g){
+  let sent=false;
+  try{
+   const result=await askGeminiTextStream({apiKey:g.apiKey,model:g.model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal,onTextChunk:delta=>{sent=true;args.onTextChunk(delta);}});
+   return {...result,engine:{provider:'gemini',model:g.model}};
+  }catch(e){
+   if(sent||args.signal?.aborted||geminiTimeoutError(e))throw e instanceof AppError?e:(geminiTimeoutError(e)?geminiTimeout():e);
+   reportFallback('stream',e);
+  }
+ }
+ const result=await askTextStream(args);
+ return {...result,engine:{provider:'claude',model:'claude-sonnet-5-5'}};
 }
 // Natural text path for direct photo chat. It intentionally does not request structured output.
 export async function askText({system,content,maxTokens=12000,signal}){
