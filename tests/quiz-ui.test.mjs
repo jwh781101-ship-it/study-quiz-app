@@ -41,8 +41,8 @@ test('text and photo quiz requests carry the selected question type',()=>{
 });
 
 test('short answers use a single-line input and essays keep the textarea',()=>{
- assert.match(page,/q\.type==='단답형'\?<input className="input"/);
- assert.match(page,/:<textarea aria-label=/);
+ assert.match(page,/q\.type==='단답형'\?<input className=\{'input ans-field'/);
+ assert.match(page,/:<textarea className=\{'ans-field'/);
 });
 
 test('English type selector is only shown for the mixed question type',()=>{
@@ -66,11 +66,34 @@ test('wrong cards and their solution carry a red accent, correct ones stay green
  assert.match(styles,/\.answer-correct \.solution\{[^}]*background:#eefaf3/);
 });
 
-test('result block titles the solution and shows the student answer',()=>{
- assert.match(page,/className="solution"><p className="solution-title">풀이 · 해설<\/p><p className="solution-body">\{q\.explanation\}<\/p>/);
- assert.match(page,/className="answer-row"><span className="answer-label">정답<\/span>/);
- assert.match(page,/className="answer-row mine"><span className="answer-label">내 답<\/span>/);
+test('graded multiple-choice options mark my wrong pick red and the key blue without fading',()=>{
+ assert.match(page,/const state=!results\?'':isKey\?'correct':mine\?'wrong':''/);
+ assert.match(page,/const badge=!results\?'':isKey&&mine\?'내 답 · 정답':isKey\?'정답':mine\?'내 답':''/);
+ assert.match(page,/disabled=\{!!results\} className=\{'option'\+\(mine\?' selected':''\)\+\(state\?' opt-'\+state:''\)\}/);
+ assert.match(page,/<span className="opt-badge">\{badge\}<\/span>/);
+ assert.match(styles,/\.q-card \.option:disabled\{opacity:1/);
+ assert.match(styles,/\.option\.opt-wrong[^{]*\{[^}]*border:1\.5px solid #d0382b/);
+ assert.match(styles,/\.option\.opt-correct[^{]*\{[^}]*border:1\.5px solid #4c63df/);
+});
+
+test('choice items show only the solution below the options',()=>{
+ assert.match(page,/\{results&&\(solo\?solution:/);
+ assert.match(page,/const solo=q\.type==='객관식'/);
+ assert.match(styles,/\.solution\.solution-solo\{/);
+});
+
+test('short and essay answer fields carry the grading tone',()=>{
+ assert.match(page,/className=\{'input ans-field'\+\(fieldTone\?' ans-field-'\+fieldTone:''\)\}/);
+ assert.match(page,/className=\{'ans-field'\+\(fieldTone\?' ans-field-'\+fieldTone:''\)\}/);
+ assert.match(styles,/\.ans-field-wrong:disabled\{[^}]*border:1\.5px solid #d0382b/);
+ assert.match(styles,/\.ans-field-correct:disabled\{[^}]*border:1\.5px solid #2fa47a/);
+});
+
+test('result block titles the solution and no longer repeats the answer rows',()=>{
+ assert.match(page,/className="solution-title">풀이 · 해설<\/p><p className="solution-body">\{q\.explanation\}<\/p>/);
  assert.match(page,/className="solution-source">자료 근거/);
+ assert.doesNotMatch(page,/answer-row/);
+ assert.doesNotMatch(page,/answer-label/);
  assert.doesNotMatch(page,/해설: \{q\.explanation\}/);
 });
 

@@ -46,3 +46,29 @@ html{scroll-padding-bottom:100px;color-scheme:light}body,button,input,textarea,s
 .answer-correct .solution-source{border-top-color:#cbe8d8;color:#3d6d5b}
 .answer-neutral .solution-source{border-top-color:#dde3ec;color:#586477}
 @media(max-width:380px){.q-head{flex-wrap:wrap;gap:6px}.answer.answer-correct,.answer.answer-wrong,.answer.answer-neutral{padding:12px}.answer-row{flex-wrap:wrap;gap:5px}}
+
+/* 채점 후 보기·답안칸: 흐려지지 않게 두고, 내가 고른 오답은 붉게 · 실제 정답은 푸르게 표시한다 */
+.q-card .option{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.q-card .option:disabled{opacity:1;cursor:default;color:#273454;-webkit-text-fill-color:#273454}
+.option .opt-text{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
+.option .opt-badge{flex:none;align-self:center;font-size:11px;font-weight:800;letter-spacing:-.01em;line-height:1.5;border-radius:999px;padding:3px 9px;white-space:nowrap;background:#e6eaf1;color:#465267}
+.q-card .option.opt-correct,.q-card .option.selected.opt-correct{background:#eef2ff;border:1.5px solid #4c63df;color:#1b2b66;-webkit-text-fill-color:#1b2b66;box-shadow:0 2px 10px rgba(76,99,223,.14)}
+.option.opt-correct .opt-badge{background:#4c63df;color:#fff}
+.q-card .option.opt-wrong,.q-card .option.selected.opt-wrong{background:#fff1ef;border:1.5px solid #d0382b;color:#7c2016;-webkit-text-fill-color:#7c2016;box-shadow:0 2px 10px rgba(208,56,43,.1)}
+.option.opt-wrong .opt-badge{background:#d0382b;color:#fff}
+.ans-field{transition:background .18s,border-color .18s,box-shadow .18s}
+.ans-field:disabled{opacity:1;cursor:default}
+.ans-field-correct:disabled{background:#f1fbf6;border:1.5px solid #2fa47a;color:#14503a;-webkit-text-fill-color:#14503a;box-shadow:0 0 0 3px rgba(47,164,122,.12)}
+.ans-field-wrong:disabled{background:#fff4f2;border:1.5px solid #d0382b;color:#8d2419;-webkit-text-fill-color:#8d2419;box-shadow:0 0 0 3px rgba(208,56,43,.1)}
+.ans-field-partial:disabled{background:#fff9ed;border:1.5px solid #d99a1f;color:#7a4d04;-webkit-text-fill-color:#7a4d04;box-shadow:0 0 0 3px rgba(217,154,31,.1)}
+.ans-field-neutral:disabled{background:#f6f7fa;border:1.5px solid #a9b3c4;color:#3d4759;-webkit-text-fill-color:#3d4759}
+.solution.solution-solo{margin-top:14px;border-radius:12px;padding:14px 15px}
+.solution-solo.solution-correct{border-color:#cbe8d8;border-left-color:#12875e;background:#eefaf3}
+.solution-solo.solution-correct .solution-title{color:#0f7a55}
+.solution-solo.solution-correct .solution-body{color:#245041}
+.solution-solo.solution-correct .solution-source{border-top-color:#cbe8d8;color:#3d6d5b}
+.solution-solo.solution-neutral{border-color:#dde3ec;border-left-color:#8b96a8;background:#f5f7fa}
+.solution-solo.solution-neutral .solution-title{color:#586477}
+.solution-solo.solution-neutral .solution-body{color:#3d4759}
+.solution-solo.solution-neutral .solution-source{border-top-color:#dde3ec;color:#586477}
+@media(max-width:380px){.q-card .option{gap:8px}.option .opt-badge{font-size:10px;padding:2px 8px}}
