@@ -30,7 +30,7 @@ html{scroll-padding-bottom:100px;color-scheme:light}body,button,input,textarea,s
 .answer-wrong .answer-label{background:rgba(191,35,24,.1);color:#a8231c}
 .answer-neutral .answer-label{background:rgba(88,100,119,.1);color:#586477}
 .answer-row.mine .answer-label{background:#eceff4;color:#586477}
-.answer-wrong .answer-row.mine .answer-label{background:#f9d3d0}
+.answer-wrong .answer-row.mine .answer-label{background:#f9d3d0;color:#a8231c}
 .answer-text{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
 .answer-feedback{margin:9px 0 0;font-size:13px;line-height:1.75;color:#8a3d35;overflow-wrap:anywhere}
 .answer-correct .answer-feedback{color:#2f6653}
