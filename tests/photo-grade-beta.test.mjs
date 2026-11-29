@@ -63,3 +63,29 @@ test('prompt and schema request correct choice independently of whether the stud
  assert.match(description,/including for unanswered questions/);
  assert.match(description,/does not mean the student answered correctly/);
 });
+
+test('question number boxes are located separately from answer boxes and kept only when certain',async()=>{
+ const numBox={x:.1,y:.2,width:.05,height:.03};
+ queue.push(model({results:[
+  item({numberBoxCertain:true,questionNumberBox:numBox}),
+  item({number:'2',numberBoxCertain:false,questionNumberBox:numBox}),
+  item({number:'3',numberBoxCertain:true,questionNumberBox:{x:.1,y:.2,width:.4,height:.3}}),
+  item({number:'',numberBoxCertain:true,questionNumberBox:numBox}),
+  item({number:'5',pageIndex:1,numberBoxCertain:true,questionNumberBox:numBox})
+ ]}));
+ const r=await POST(req(body()));
+ const {results}=await r.json();
+ assert.deepEqual(results[0].questionNumberBox,numBox);
+ for(const v of results.slice(1))assert.equal(v.questionNumberBox,null);
+ const call=calls[0],prompt=JSON.parse(call.messages[0].content.at(-1).text);
+ assert.match(prompt.rules,/인쇄된 실제 문제 번호 기호만/);
+ assert.match(prompt.rules,/numberBoxCertain true와 questionNumberBox/);
+ assert.match(prompt.rules,/정답이면 큰 동그라미, 오답·미응답이면 굵은 사선/);
+ assert.match(prompt.rules,/unclear는 오답이 아니며 사선 표시 대상으로 단정하지 마세요/);
+ assert.match(prompt.rules,/correctChoiceBox는 객관식의 정답 선택지 기호/);
+ assert.match(prompt.rules,/긴 선지 문장 전체를 넣지 마세요/);
+ const schema=call.output_config.format.schema.properties.results.items.properties;
+ assert.match(schema.questionNumberBox.description,/tightly enclosing only the printed question number/);
+ assert.match(schema.questionNumberBox.description,/independently of the student answer status or correctness/);
+ assert.match(schema.correctChoiceBox.description,/centered on the symbol/);
+});
