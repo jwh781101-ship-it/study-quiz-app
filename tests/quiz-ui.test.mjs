@@ -57,7 +57,7 @@ test('graded cards split into correct, wrong and neutral tones',()=>{
 });
 
 test('wrong cards and their solution carry a red accent, correct ones stay green',()=>{
- assert.match(styles,/\.q-card\.q-wrong\{[^}]*border:1\.5px solid #efa9a4[^}]*background:#fffafa/);
+ assert.match(styles,/\.q-card\.q-wrong\{[^}]*border:1\.5px solid #efa9a4[^}]*background:#fff6f4/);
  assert.match(styles,/\.q-card\.q-correct\{[^}]*border:1px solid #c3e6d3/);
  assert.match(styles,/\.answer\.answer-wrong\{[^}]*border-left:4px solid #bf2318/);
  assert.match(styles,/\.answer\.answer-correct\{[^}]*border-left:4px solid #0f7a55/);

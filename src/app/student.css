@@ -14,9 +14,9 @@ html{scroll-padding-bottom:100px;color-scheme:light}body,button,input,textarea,s
 .verdict-correct{background:#e3f6ec;color:#0f7a55}
 .verdict-wrong{background:#fde6e5;color:#bf2318}
 .verdict-neutral{background:#eceff4;color:#586477}
-.q-card.q-wrong{border:1.5px solid #efa9a4;background:#fffafa;box-shadow:0 7px 22px rgba(191,35,24,.09)}
+.q-card.q-wrong{border:1.5px solid #efa9a4;background:#fff6f4;box-shadow:0 7px 22px rgba(191,35,24,.09)}
 .q-card.q-wrong .question{color:#2b1917}
-.q-card.q-correct{border:1px solid #c3e6d3;background:#fbfffc;box-shadow:0 5px 20px rgba(15,122,85,.04)}
+.q-card.q-correct{border:1px solid #c3e6d3;background:#f9fdfb;box-shadow:0 5px 20px rgba(15,122,85,.04)}
 .answer.answer-correct,.answer.answer-wrong,.answer.answer-neutral{border-radius:12px;padding:14px 15px;white-space:normal;font-size:14px;line-height:1.7}
 .answer.answer-wrong{background:#fff4f2;color:#5d2b26;border:1px solid #f1c4bf;border-left:4px solid #bf2318}
 .answer.answer-correct{background:#f2fbf6;color:#245041;border:1px solid #c3e6d3;border-left:4px solid #0f7a55}
@@ -29,7 +29,7 @@ html{scroll-padding-bottom:100px;color-scheme:light}body,button,input,textarea,s
 .answer-label{flex:none;font-size:12px;font-weight:800;letter-spacing:.01em;border-radius:7px;padding:2px 8px;background:rgba(15,122,85,.1);color:#0d6b4a}
 .answer-wrong .answer-label{background:rgba(191,35,24,.1);color:#a8231c}
 .answer-neutral .answer-label{background:rgba(88,100,119,.1);color:#586477}
-.answer-row.mine .answer-label{background:#fde6e5;color:#bf2318}
+.answer-row.mine .answer-label{background:#eceff4;color:#586477}
 .answer-wrong .answer-row.mine .answer-label{background:#f9d3d0}
 .answer-text{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
 .answer-feedback{margin:9px 0 0;font-size:13px;line-height:1.75;color:#8a3d35;overflow-wrap:anywhere}
