@@ -27,16 +27,19 @@ function hasCorrectChoiceMark(item) {
   return (item.status === 'incorrect' ? item.confident === true : ['unanswered', 'unclear'].includes(item.status)) &&
     text(item.correctAnswer).trim().length > 0 && !!validBox(item.correctChoiceBox, 0.25, 0.16);
 }
+function hasNumberMark(item) {
+  return !!validBox(item.questionNumberBox, 0.2, 0.12) &&
+    (item.status === 'unanswered' || (item.confident === true && ['correct', 'incorrect'].includes(item.status)));
+}
 function itemNotices(item) {
   const notices = [];
   const graded = ['correct', 'incorrect'].includes(item.status);
   const choiceShown = hasCorrectChoiceMark(item);
-  if (graded && item.confident !== true) notices.push('학생 답안 판정이 불확실해 채점 표시를 하지 않았어요.');
-  if (graded && item.confident === true && !validBox(item.answerBox)) notices.push('학생 답안의 표시 위치를 확인하지 못했어요.');
-  if (['unanswered', 'unclear'].includes(item.status)) {
-    notices.push(choiceShown ? '정답 선택지만 체크했어요. 학생 답안은 채점하지 않았으니 직접 확인해 주세요.' : '정답 또는 정답 선택지 위치가 확실하지 않아 체크하지 않았어요. 학생 답안도 직접 확인해 주세요.');
-  } else if (item.status === 'incorrect' && item.confident === true && !choiceShown) {
-    notices.push('정답 또는 정답 선택지 위치가 확실하지 않아 체크하지 않았어요.');
+  if (graded && item.confident !== true) notices.push('학생 답안 판정이 불확실해 번호에 채점 표시를 하지 않았어요.');
+  if ((item.status === 'unanswered' || (graded && item.confident === true)) && !hasNumberMark(item)) notices.push('문제 번호 위치가 확실하지 않아 번호에 표시하지 않았어요.');
+  if (item.status === 'unclear') notices.push('답안이 불명확해 오답 표시를 하지 않았어요. 직접 확인해 주세요.');
+  if (['incorrect', 'unanswered', 'unclear'].includes(item.status)) {
+    notices.push(choiceShown ? '정답 선택지를 체크했어요. 학생 답안 판정과는 별개예요.' : '정답이나 객관식 정답 선택지 위치가 확실하지 않아 정답 체크를 생략했어요.');
   }
   return notices;
 }
@@ -44,18 +47,32 @@ function makeMarks(result, size) {
   if (!size) return [];
   const marks = [];
   const pixels = b => ({ x:b.x*size.width, y:b.y*size.height, w:b.width*size.width, h:b.height*size.height });
+  const centers = result.results.filter(item => validBox(item.questionNumberBox, 0.2, 0.12)).map(item => {
+    const b=pixels(item.questionNumberBox); return { item, x:b.x+b.w/2, y:b.y+b.h/2 };
+  });
   result.results.forEach((item, index) => {
-    if (item.confident === true && ['correct', 'incorrect'].includes(item.status) && validBox(item.answerBox)) {
-      const { x, y, w, h } = pixels(item.answerBox);
-      if (item.status === 'correct') {
-        marks.push({ key:index+'-answer', d:`M ${x+w*.53} ${y+h*.07} C ${x+w*.33} ${y+h*.035}, ${x+w*.12} ${y+h*.08}, ${x+w*.075} ${y+h*.25} C ${x+w*.025} ${y+h*.41}, ${x+w*.04} ${y+h*.67}, ${x+w*.12} ${y+h*.79} C ${x+w*.2} ${y+h*.94}, ${x+w*.37} ${y+h*.96}, ${x+w*.56} ${y+h*.93} C ${x+w*.77} ${y+h*.95}, ${x+w*.93} ${y+h*.84}, ${x+w*.95} ${y+h*.63} C ${x+w*.99} ${y+h*.43}, ${x+w*.94} ${y+h*.2}, ${x+w*.83} ${y+h*.13} C ${x+w*.73} ${y+h*.065}, ${x+w*.61} ${y+h*.045}, ${x+w*.48} ${y+h*.075}`, width:Math.max(2.4,Math.min(w,h)*.05), accent:`M ${x+w*.075} ${y+h*.25} C ${x+w*.025} ${y+h*.41}, ${x+w*.04} ${y+h*.67}, ${x+w*.12} ${y+h*.79} M ${x+w*.56} ${y+h*.93} C ${x+w*.77} ${y+h*.95}, ${x+w*.93} ${y+h*.84}, ${x+w*.95} ${y+h*.63}` });
-      } else {
-        marks.push({ key:index+'-answer', d:`M ${x+w*.13} ${y+h*.83} Q ${x+w*.44} ${y+h*.51} ${x+w*.87} ${y+h*.16}`, width:Math.max(2.4,Math.min(w,h)*.055) });
+    if (hasNumberMark(item)) {
+      const b=pixels(item.questionNumberBox), cx=b.x+b.w/2, cy=b.y+b.h/2;
+      const unit=Math.min(size.width,size.height);
+      let rx=Math.max(b.w*.8,unit*.012), ry=Math.max(b.h*.8,unit*.012);
+      rx=Math.min(rx,unit*.045); ry=Math.min(ry,unit*.045);
+      // 이웃 번호 중심까지의 거리를 고려해 표시가 다른 문항을 침범하는 것을 줄인다.
+      for (const other of centers) if (other.item !== item) {
+        const distance=Math.hypot(other.x-cx,other.y-cy);
+        if (distance > 0) { const cap=distance*.38; rx=Math.min(rx,cap); ry=Math.min(ry,cap); }
+      }
+      rx=Math.min(rx,cx,size.width-cx); ry=Math.min(ry,cy,size.height-cy);
+      if (rx>0 && ry>0) {
+        const width=Math.max(unit*.003, Math.min(rx,ry)*.18);
+        const d=item.status === 'correct'
+          ? `M ${cx} ${cy-ry} C ${cx+rx*1.33} ${cy-ry}, ${cx+rx*1.33} ${cy+ry}, ${cx} ${cy+ry} C ${cx-rx*1.33} ${cy+ry}, ${cx-rx*1.33} ${cy-ry}, ${cx} ${cy-ry}`
+          : `M ${cx-rx*.85} ${cy+ry*.85} L ${cx+rx*.85} ${cy-ry*.85}`;
+        marks.push({ key:index+'-number', d, width });
       }
     }
     if (hasCorrectChoiceMark(item)) {
       const { x, y, w, h } = pixels(item.correctChoiceBox);
-      marks.push({ key:index+'-choice', d:`M ${x+w*.12} ${y+h*.52} L ${x+w*.38} ${y+h*.8} L ${x+w*.88} ${y+h*.16}`, width:Math.max(1,Math.min(w,h)*.075) });
+      marks.push({ key:index+'-choice', d:`M ${x+w*.12} ${y+h*.52} L ${x+w*.38} ${y+h*.8} L ${x+w*.88} ${y+h*.16}`, width:Math.max(Math.min(size.width,size.height)*.002,Math.min(w,h)*.075) });
     }
   });
   return marks;
@@ -120,14 +137,20 @@ export default function PhotoGrader({ onBack }) {
       {processing && <p role="status">사진을 준비하고 있어요.</p>}
       {image && <><div style={{position:'relative',width:'100%',lineHeight:0,margin:'16px 0'}}>
         <img src={image.preview} alt="선택한 학생 답안 사진" onLoad={e => setSize({width:e.currentTarget.naturalWidth,height:e.currentTarget.naturalHeight})} onError={() => {setSize(null);setError('사진을 표시하지 못했어요. 다시 선택해 주세요.');}} style={{display:'block',width:'100%',height:'auto'}}/>
-        {size && marks.length>0 && <svg aria-hidden="true" viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none'}}>{marks.map((m,i)=><g key={m.key} fill="none" stroke="#c72c2c" strokeLinecap="round" strokeLinejoin="round"><path d={m.d} pathLength="100" className="photo-grader-mark" style={{animationDelay:`${i*.72}s`}} strokeWidth={m.width} opacity=".78"/>{m.accent && <path d={m.accent} pathLength="100" className="photo-grader-mark" style={{animationDelay:`${i*.72}s`}} strokeWidth={m.width*1.65} opacity=".26"/>}</g>)}</svg>}
+
       </div><button type="button" className="secondary" disabled={processing || busy} onClick={() => {setImage(null);setSize(null);setResult(null);setError('');}}>사진 삭제</button></>}
       <label className="label" htmlFor="photo-grader-supplement">추가 설명 (선택)</label><textarea id="photo-grader-supplement" value={supplement} disabled={busy} onChange={e => {setSupplement(e.target.value);setResult(null);}} placeholder="채점에 필요한 설명을 입력하세요"/>
     </section>
     {busy ? <div className="card" role="status"><p>사진 속 답안을 채점하고 있어요.</p><button type="button" className="secondary" onClick={cancel}>요청 취소</button></div> : <button type="button" className="primary full" disabled={processing} onClick={grade}>채점하기</button>}
     {result && <section className="card" aria-label="채점 결과"><h2>채점 결과</h2>
       {!marks.length && <p className="muted">확실하게 표시할 수 있는 채점 결과나 정답 선택지 위치가 없어 사진 위 표시는 생략했어요. 아래 결과를 확인해 주세요.</p>}
-      <ol>{result.results.map((item,i)=><li key={i} style={{margin:'0 0 18px',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}><strong>{text(item.number) ? text(item.number)+'번 · ' : ''}{label(item.status)}</strong>{item.confident!==true && ['correct','incorrect'].includes(item.status) && <span> (확인 필요)</span>}{text(item.studentAnswer) && <div>학생 답: {text(item.studentAnswer)}</div>}{text(item.correctAnswer) && <div>정답: {text(item.correctAnswer)}</div>}<div>{text(item.explanation) || (['unclear','unanswered'].includes(item.status) ? '사진의 답안을 직접 확인해 주세요.' : '상세 설명이 제공되지 않았어요.')}</div>{itemNotices(item).map((notice,n)=><div key={n}>{notice}</div>)}</li>)}</ol>
+      <div style={{position:'relative',width:'100%',lineHeight:0,margin:'16px 0'}}>
+        <img src={image.preview} alt="채점 표시가 겹쳐진 답안 사진" style={{display:'block',width:'100%',height:'auto'}}/>
+        {size && marks.length>0 && <svg aria-hidden="true" viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none'}}>{marks.map((m,i)=><g key={m.key} fill="none" stroke="#c72c2c" strokeLinecap="round" strokeLinejoin="round"><path d={m.d} pathLength="100" className="photo-grader-mark" style={{animationDelay:`${i*.72}s`}} strokeWidth={m.width} opacity=".78"/>{m.accent && <path d={m.accent} pathLength="100" className="photo-grader-mark" style={{animationDelay:`${i*.72}s`}} strokeWidth={m.width*1.65} opacity=".26"/>}</g>)}</svg>}
+      </div>
+    </section>}
+    {result && <section className="card" aria-label="문제 풀이"><h2>문제 풀이</h2>
+      <ol>{result.results.map((item,i)=><li key={i} style={{margin:'0 0 18px',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}><strong>{text(item.number) ? text(item.number)+'번 · ' : ''}{label(item.status)}</strong>{item.confident!==true && ['correct','incorrect'].includes(item.status) && <span> (확인 필요)</span>}<div>학생 답: {text(item.studentAnswer) || (item.status === 'unanswered' ? '미작성' : '확인 필요')}</div><div>정답: {text(item.correctAnswer) || '확인 필요'}</div><div>{text(item.explanation) || (['unclear','unanswered'].includes(item.status) ? '사진의 답안을 직접 확인해 주세요.' : '상세 설명이 제공되지 않았어요.')}</div>{itemNotices(item).map((notice,n)=><div key={n}>{notice}</div>)}</li>)}</ol>
     </section>}
   </main>;
 }
