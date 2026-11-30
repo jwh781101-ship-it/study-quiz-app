@@ -1,5 +1,27 @@
 import { createClient } from '@supabase/supabase-js';
 
+// ---------------------------------------------------------------- AI 사용량 기록
+// AI 호출이 끝나면 개인 대시보드(/api/ingest)로 비동기로 한 줄 남긴다.
+// 본 요청은 기다리지 않고, 실패해도 조용히 넘어간다(속도·동작에 영향 없음).
+const AI_USAGE_URL = process.env.AI_USAGE_INGEST_URL || 'https://ai-usage-dashboard-jwh781101-ship-its-projects.vercel.app/api/ingest';
+const AI_USAGE_TOKEN = process.env.AI_USAGE_INGEST_TOKEN || '4934e0d05faa032500edd6fb8d6fec0c77d3486d';
+const aiUsageEnabled = () => process.env.NODE_ENV !== 'test' && (process.env.NODE_ENV === 'production' || Boolean(process.env.AI_USAGE_INGEST_TOKEN) || Boolean(process.env.AI_USAGE_INGEST_URL));
+export function logAIUsage(entry) {
+ if (!aiUsageEnabled()) return;
+ try {
+  const pending = fetch(AI_USAGE_URL, {
+   method: 'POST',
+   headers: { 'Content-Type': 'application/json', 'x-ingest-token': AI_USAGE_TOKEN },
+   body: JSON.stringify({ app: 'aitestu', ...entry }),
+   signal: AbortSignal.timeout(2500),
+  });
+  if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+ } catch {}
+}
+const usageKind = content => Array.isArray(content) && content.some(b => b?.type === 'image') ? 'image' : 'text';
+const emptyUsage = () => ({ input: 0, output: 0 });
+const geminiUsage = data => ({ input: Number(data?.usageMetadata?.promptTokenCount) || 0, output: Number(data?.usageMetadata?.candidatesTokenCount) || 0 });
+
 export class AppError extends Error { constructor(message,status=400){super(message);this.status=status;} }
 export const MODEL = process.env.AI_MODEL || 'claude-sonnet-5-5';
 export const FAST_MODEL = process.env.AI_FAST_MODEL || 'claude-haiku-5-5';
@@ -64,12 +86,13 @@ export function validateSchema(value,schema){
  if(schema.type==='array')return Array.isArray(value)&&value.every(v=>validateSchema(v,schema.items));
  if(schema.type==='object')return value&&typeof value==='object'&&!Array.isArray(value)&&(schema.required||[]).every(k=>Object.hasOwn(value,k))&&Object.keys(value).every(k=>schema.properties[k]&&validateSchema(value[k],schema.properties[k]));return false;
 }
-export async function ask({schema,system,content,maxTokens=4000,model=MODEL,signal,effort='medium',acceptPartialSchema=false}){
+export async function ask({schema,system,content,maxTokens=4000,model=MODEL,signal,effort='medium',acceptPartialSchema=false,onUsage}){
  if(!process.env.ANTHROPIC_API_KEY)throw new AppError('AI 서비스 설정이 필요합니다. 관리자에게 문의해 주세요.',503);
  let response;
  try{response=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':process.env.ANTHROPIC_API_KEY,'anthropic-version':'2026-10-21',...(process.env.ANTHROPIC_WORKSPACE_ID?{'anthropic-workspace-id':process.env.ANTHROPIC_WORKSPACE_ID}:{})},body:JSON.stringify({model,max_tokens:maxTokens,system,messages:[{role:'user',content}],output_config:{...(model.includes('sonnet-5')||model.includes('haiku-5')?{effort}:{}),...(schema?{format:{type:'json_schema',schema}}:{})}}),signal});}catch(e){if(signal?.aborted||e.name==='AbortError'||e.name==='TimeoutError')throw new AppError('처리 시간이 초과되었습니다. 사진 범위나 문제 수를 줄여 다시 시도해 주세요.',504);throw new AppError('AI 서비스에 연결하지 못했습니다. 다시 시도해 주세요.',502);}
  if(!response.ok){console.error('AI upstream status',response.status);throw new AppError(response.status===429?'AI 요청이 몰렸습니다. 잠시 후 다시 시도해 주세요.':'AI 서비스 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.',response.status===429?429:502);}
  const data=await response.json();if(data.stop_reason!=='end_turn'||!Array.isArray(data.content))throw new AppError('AI 응답이 완료되지 않았습니다. 범위나 문제 수를 줄여 주세요.',502);
+ onUsage?.({input:Number(data?.usage?.input_tokens)||0,output:Number(data?.usage?.output_tokens)||0});
  const raw=data.content.filter(c=>c.type==='text').map(c=>c.text).join('');let parsed;
  try{parsed=JSON.parse(raw.trim().replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,''));}catch{throw new AppError('AI 응답 형식을 확인하지 못했습니다. 다시 시도해 주세요.',502);}
  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||(schema&&!acceptPartialSchema&&!validateSchema(parsed,schema)))throw new AppError('AI 응답 형식이 올바르지 않습니다. 다시 시도해 주세요.',502);return parsed;
@@ -145,7 +168,7 @@ export function pruneToSchema(value,schema){
  return value;
 }
 // Gemini REST structured output.
-export async function askGemini({apiKey,system,content,maxTokens=8000,model=GEMINI_CODE_MODEL,schema,signal,temperature=0.1,validate=true}){
+export async function askGemini({apiKey,system,content,maxTokens=8000,model=GEMINI_CODE_MODEL,schema,signal,temperature=0.1,validate=true,onUsage}){
  if(!apiKey)throw geminiNotConfigured();
  const parts=geminiParts(content);
  if(!parts.length)throw new AppError('Gemini 요청 내용을 확인하지 못했습니다.',400);
@@ -154,6 +177,7 @@ export async function askGemini({apiKey,system,content,maxTokens=8000,model=GEMI
  let data;try{data=await response.json();}catch{throw new AppError('Gemini 응답을 읽지 못했습니다. 다시 시도해 주세요.',502);}
  if(signal?.aborted)throw geminiTimeout();
  const candidate=geminiCandidate(data);
+ onUsage?.(geminiUsage(data));
  const raw=geminiText(candidate).trim();
  let parsed;try{parsed=JSON.parse(raw.replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,''));}catch{throw geminiBadFormat();}
  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw geminiBadFormat();
@@ -165,7 +189,7 @@ export async function askGemini({apiKey,system,content,maxTokens=8000,model=GEMI
  return {data:parsed,truncated:candidate.finishReason==='MAX_TOKENS'};
 }
 // Natural text from Gemini for the direct photo chat path (no structured output).
-export async function askGeminiText({apiKey,system,content,maxTokens=12000,model=GEMINI_CODE_MODEL,signal,temperature=0.2}){
+export async function askGeminiText({apiKey,system,content,maxTokens=12000,model=GEMINI_CODE_MODEL,signal,temperature=0.2,onUsage}){
  if(!apiKey)throw geminiNotConfigured();
  const parts=geminiParts(content);
  if(!parts.length)throw new AppError('Gemini 요청 내용을 확인하지 못했습니다.',400);
@@ -173,12 +197,13 @@ export async function askGeminiText({apiKey,system,content,maxTokens=12000,model
  let data;try{data=await response.json();}catch{throw new AppError('Gemini 응답을 읽지 못했습니다. 다시 시도해 주세요.',502);}
  if(signal?.aborted)throw geminiTimeout();
  const candidate=geminiCandidate(data);
+ onUsage?.(geminiUsage(data));
  const out=geminiText(candidate);
  if(!text(out))throw new AppError('Gemini 응답 내용이 없습니다. 다시 시도해 주세요.',502);
  return {response:out,reviewed:false,truncated:candidate.finishReason==='MAX_TOKENS'};
 }
 // Gemini SSE stream. Same trust rule as the Anthropic stream: only text parts are relayed.
-export async function askGeminiTextStream({apiKey,system,content,maxTokens=12000,model=GEMINI_CODE_MODEL,signal,onTextChunk,temperature=0.2}){
+export async function askGeminiTextStream({apiKey,system,content,maxTokens=12000,model=GEMINI_CODE_MODEL,signal,onTextChunk,temperature=0.2,onUsage}){
  if(!apiKey)throw geminiNotConfigured();
  const parts=geminiParts(content);
  if(!parts.length)throw new AppError('Gemini 요청 내용을 확인하지 못했습니다.',400);
@@ -188,13 +213,14 @@ export async function askGeminiTextStream({apiKey,system,content,maxTokens=12000
  try{
   const response=await geminiFetch(geminiEndpoint(model,true),{apiKey,signal,body:{systemInstruction:{parts:[{text:system||SYSTEM}]},contents:[{role:'user',parts}],generationConfig:{temperature,maxOutputTokens:maxTokens}}});
   if(!response.body?.getReader)throw geminiIncomplete();
-  reader=response.body.getReader();const decoder=new TextDecoder('utf-8');let buffer='',total=0,count=0,hasText=false,finish=null;
+  reader=response.body.getReader();const decoder=new TextDecoder('utf-8');let buffer='',total=0,count=0,hasText=false,finish=null,usage={input:0,output:0};
   const handle=line=>{
    const payloadText=line.slice(5).trim();if(!payloadText||payloadText==='[DONE]')return;
    let payload;try{payload=JSON.parse(payloadText);}catch{throw geminiBadFormat();}
    if(!payload||typeof payload!=='object')throw geminiBadFormat();
    if(payload.error)throw new AppError('Gemini 서비스 응답 중 오류가 발생했습니다. 다시 시도해 주세요.',502);
    if(payload.promptFeedback?.blockReason)throw new AppError('Gemini가 이 사진의 분석을 거부했습니다. 다른 사진으로 시도해 주세요.',422);
+   if(payload.usageMetadata)usage={input:Number(payload.usageMetadata.promptTokenCount)||0,output:Number(payload.usageMetadata.candidatesTokenCount)||0};
    const candidate=payload.candidates?.[0];if(!candidate)return;
    const piece=geminiText(candidate);
    if(piece){count+=piece.length;if(piece.trim())hasText=true;onTextChunk(piece);}
@@ -212,6 +238,7 @@ export async function askGeminiTextStream({apiKey,system,content,maxTokens=12000
   const rest=buffer.trim();if(rest.startsWith('data:'))handle(rest);
   if(!count||!hasText)throw geminiIncomplete();
   if(finish&&!['STOP','MAX_TOKENS'].includes(finish))throw geminiIncomplete();
+  onUsage?.(usage);
   return {reviewed:false,truncated:finish==='MAX_TOKENS'};
  }catch(e){
   if(signal?.aborted||e?.name==='AbortError'||e?.name==='TimeoutError')throw geminiTimeout();
@@ -225,57 +252,75 @@ const reportFallback=(path,model,e)=>console.error('Gemini '+model+' failed on '
 // 요청 중단/시간 초과는 어느 모델에서든 같은 요청이므로 폴백 없이 504로 끝낸다(중복 과금 방지).
 export async function askAI(args){
  const g=geminiConfig();
+ let fellBack=false;
  if(g){
   for(const model of g.models){
+   let usage=emptyUsage();
    try{
-    const result=await askGemini({apiKey:g.apiKey,model,system:args.system||SYSTEM,content:args.content,maxTokens:args.maxTokens,schema:args.geminiSchema||args.schema,signal:args.signal,validate:!args.acceptPartialSchema});
+    const result=await askGemini({apiKey:g.apiKey,model,system:args.system||SYSTEM,content:args.content,maxTokens:args.maxTokens,schema:args.geminiSchema||args.schema,signal:args.signal,validate:!args.acceptPartialSchema,onUsage:u=>{usage=u;}});
+    logAIUsage({provider:'gemini',model,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
     return {data:result.data,truncated:result.truncated,engine:{provider:'gemini',model}};
    }catch(e){
+    fellBack=true;
     if(args.signal?.aborted||geminiTimeoutError(e))throw e instanceof AppError?e:geminiTimeout();
     reportFallback('call',model,e);
    }
   }
  }
- const data=await ask(args);
+ let usage=emptyUsage();
+ const data=await ask({...args,onUsage:u=>{usage=u;}});
+ logAIUsage({provider:'anthropic',model:args.model||MODEL,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
  return {data,engine:{provider:'claude',model:args.model||MODEL}};
 }
 export async function askTextAI(args){
  const g=geminiConfig();
+ let fellBack=false;
  if(g){
   for(const model of g.models){
+   let usage=emptyUsage();
    try{
-    const result=await askGeminiText({apiKey:g.apiKey,model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal});
+    const result=await askGeminiText({apiKey:g.apiKey,model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal,onUsage:u=>{usage=u;}});
+    logAIUsage({provider:'gemini',model,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
     return {...result,engine:{provider:'gemini',model}};
    }catch(e){
+    fellBack=true;
     if(args.signal?.aborted||geminiTimeoutError(e))throw e instanceof AppError?e:geminiTimeout();
     reportFallback('text',model,e);
    }
   }
  }
- const result=await askText(args);
+ let usage=emptyUsage();
+ const result=await askText({...args,onUsage:u=>{usage=u;}});
+ logAIUsage({provider:'anthropic',model:'claude-sonnet-5-5',kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
  return {...result,engine:{provider:'claude',model:'claude-sonnet-5-5'}};
 }
 export async function askTextStreamAI(args){
  const g=geminiConfig();
+ let fellBack=false;
  if(g){
   // 첫 텍스트 청크가 나간 뒤에는 이미 사용자에게 흘러간 답을 되돌릴 수 없으므로 다른 엔진으로 넘기지 않는다.
   let sent=false;
   for(const model of g.models){
+   let usage=emptyUsage();
    try{
-    const result=await askGeminiTextStream({apiKey:g.apiKey,model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal,onTextChunk:delta=>{sent=true;args.onTextChunk(delta);}});
+    const result=await askGeminiTextStream({apiKey:g.apiKey,model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal,onUsage:u=>{usage=u;},onTextChunk:delta=>{sent=true;args.onTextChunk(delta);}});
+    logAIUsage({provider:'gemini',model,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
     return {...result,engine:{provider:'gemini',model}};
    }catch(e){
+    fellBack=true;
     if(sent||args.signal?.aborted)throw e instanceof AppError?e:geminiTimeout();
     if(geminiTimeoutError(e))throw e instanceof AppError?e:geminiTimeout();
     reportFallback('stream',model,e);
    }
   }
  }
- const result=await askTextStream(args);
+ let usage=emptyUsage();
+ const result=await askTextStream({...args,onUsage:u=>{usage=u;}});
+ logAIUsage({provider:'anthropic',model:'claude-sonnet-5-5',kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
  return {...result,engine:{provider:'claude',model:'claude-sonnet-5-5'}};
 }
 // Natural text path for direct photo chat. It intentionally does not request structured output.
-export async function askText({system,content,maxTokens=12000,signal}){
+export async function askText({system,content,maxTokens=12000,signal,onUsage}){
  if(!process.env.ANTHROPIC_API_KEY)throw new AppError('AI 서비스 설정이 필요합니다. 관리자에게 문의해 주세요.',503);
  let response,data;
  try{
@@ -288,11 +333,12 @@ export async function askText({system,content,maxTokens=12000,signal}){
  if(!data||!['end_turn','max_tokens'].includes(data.stop_reason)||!Array.isArray(data.content)||data.content.some(c=>!c||typeof c!=='object'||(c.type==='text'&&typeof c.text!=='string')))throw new AppError('AI 응답이 완료되지 않았습니다. 다시 시도해 주세요.',502);
  const responseText=data.content.filter(c=>c.type==='text').map(c=>c.text).join('');
  if(!text(responseText))throw new AppError('AI 응답 내용이 없습니다. 다시 시도해 주세요.',502);
+ onUsage?.({input:Number(data?.usage?.input_tokens)||0,output:Number(data?.usage?.output_tokens)||0});
  return {response:responseText,reviewed:false,truncated:data.stop_reason==='max_tokens'};
 }
 // Anthropic SSE is parsed incrementally. Only text_delta belonging to a text block
 // may cross the trust boundary; thinking, signatures and metadata are never relayed.
-export async function askTextStream({system,content,maxTokens=12000,signal,onTextChunk}) {
+export async function askTextStream({system,content,maxTokens=12000,signal,onTextChunk,onUsage}) {
  if(!process.env.ANTHROPIC_API_KEY)throw new AppError('AI 서비스 설정이 필요합니다. 관리자에게 문의해 주세요.',503);
  let response, reader, ended=false;
  const abortReader=()=>{if(reader)reader.cancel().catch(()=>{});};
@@ -302,7 +348,7 @@ export async function askTextStream({system,content,maxTokens=12000,signal,onTex
   response=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':process.env.ANTHROPIC_API_KEY,'anthropic-version':'2026-10-21',...(process.env.ANTHROPIC_WORKSPACE_ID?{'anthropic-workspace-id':process.env.ANTHROPIC_WORKSPACE_ID}:{})},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:maxTokens,system,messages:[{role:'user',content}],stream:true}),signal});
   if(!response.ok)throw new AppError(response.status===429?'AI 요청이 몰렸습니다. 잠시 후 다시 시도해 주세요.':'AI 서비스 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.',response.status===429?429:502);
   if(!response.body?.getReader||!/^text\/event-stream(?:\s*;|\s*$)/i.test(response.headers.get('content-type')||''))throw invalid();
-  reader=response.body.getReader(); const decoder=new TextDecoder('utf-8',{fatal:true});let buffer='', data=[], eventName='', total=0, count=0, hasText=false, reason=null, stopped=false, started=false; const blocks=new Map();
+  reader=response.body.getReader(); const decoder=new TextDecoder('utf-8',{fatal:true});let buffer='', data=[], eventName='', total=0, count=0, hasText=false, reason=null, stopped=false, started=false; const blocks=new Map(); const usage={input:0,output:0};
   const dispatch=()=>{
    if(!data.length){eventName='';return;}
    let e;try{e=JSON.parse(data.join('\n'));}catch{throw invalid();}data=[];
@@ -310,18 +356,19 @@ export async function askTextStream({system,content,maxTokens=12000,signal,onTex
    if(stopped)throw invalid();
    if(e.type==='error')throw new AppError('AI 서비스 응답 중 오류가 발생했습니다. 다시 시도해 주세요.',502);
    if(e.type==='ping')return;
-   if(e.type==='message_start'){if(started)throw invalid();started=true;return;}
+   if(e.type==='message_start'){if(started)throw invalid();started=true;usage.input=Number(e.message?.usage?.input_tokens)||0;return;}
    if(!started)throw invalid();
    if(e.type==='content_block_start'){if(!Number.isSafeInteger(e.index)||e.index<0||blocks.has(e.index)||!e.content_block||typeof e.content_block.type!=='string')throw invalid();blocks.set(e.index,e.content_block.type);return;}
    if(e.type==='content_block_delta'){if(!blocks.has(e.index)||!e.delta||typeof e.delta.type!=='string')throw invalid();if(e.delta.type==='text_delta'&&blocks.get(e.index)==='text'){if(typeof e.delta.text!=='string')throw invalid();if(e.delta.text){count+=e.delta.text.length;if(e.delta.text.trim())hasText=true;onTextChunk(e.delta.text);}}return;}
    if(e.type==='content_block_stop'){if(!blocks.has(e.index))throw invalid();blocks.delete(e.index);return;}
-   if(e.type==='message_delta'){if(e.delta?.stop_reason!=null){if(reason!==null)throw invalid();reason=e.delta.stop_reason;}return;}
+   if(e.type==='message_delta'){if(e.usage&&e.usage.output_tokens!=null)usage.output=Number(e.usage.output_tokens)||0;if(e.delta?.stop_reason!=null){if(reason!==null)throw invalid();reason=e.delta.stop_reason;}return;}
    if(e.type==='message_stop'){if(blocks.size||!['end_turn','max_tokens'].includes(reason))throw invalid();stopped=true;return;}
    throw invalid();
   };
   const line=(s)=>{if(s.endsWith('\r'))s=s.slice(0,-1);if(s===''){dispatch();return;}if(s[0]===':')return;let k=s.indexOf(':');let field=k<0?s:s.slice(0,k),v=k<0?'':s.slice(k+1).replace(/^ /,'');if(field==='data')data.push(v);else if(field==='event')eventName=v;};
   while(true){if(signal?.aborted)throw new DOMException('Aborted','AbortError');const part=await reader.read();if(signal?.aborted)throw new DOMException('Aborted','AbortError');if(part.done){buffer+=decoder.decode();ended=true;break;}total+=part.value.byteLength;if(total>8*1024*1024)throw invalid();buffer+=decoder.decode(part.value,{stream:true});let n;while((n=buffer.indexOf('\n'))>=0){line(buffer.slice(0,n));buffer=buffer.slice(n+1);}if(buffer.length>1024*1024)throw invalid();}
   if(buffer||data.length||!stopped||!count||!hasText)throw invalid();
+  onUsage?.(usage);
   return {reviewed:false,truncated:reason==='max_tokens'};
  }catch(e){if(signal?.aborted||e.name==='AbortError'||e.name==='TimeoutError')throw new AppError('요청이 취소되었거나 처리 시간이 초과되었습니다.',504);if(e instanceof AppError)throw e;throw new AppError('AI 응답을 처리하지 못했습니다. 다시 시도해 주세요.',502);}
  finally{signal?.removeEventListener('abort',abortReader);if(reader){if(!ended)try{await reader.cancel();}catch{}reader.releaseLock();}}
