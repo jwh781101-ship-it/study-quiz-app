@@ -6,16 +6,17 @@ import { createClient } from '@supabase/supabase-js';
 const AI_USAGE_URL = process.env.AI_USAGE_INGEST_URL || 'https://ai-usage-dashboard-jwh781101-ship-its-projects.vercel.app/api/ingest';
 const AI_USAGE_TOKEN = process.env.AI_USAGE_INGEST_TOKEN || '4934e0d05faa032500edd6fb8d6fec0c77d3486d';
 const aiUsageEnabled = () => process.env.NODE_ENV !== 'test' && (process.env.NODE_ENV === 'production' || Boolean(process.env.AI_USAGE_INGEST_TOKEN) || Boolean(process.env.AI_USAGE_INGEST_URL));
-export function logAIUsage(entry) {
+export async function logAIUsage(entry) {
  if (!aiUsageEnabled()) return;
  try {
+  // 서버리스에서는 응답이 끝나면 함수가 멈추므로, 최대 0.6초만 기다려 기록을 마친다.
   const pending = fetch(AI_USAGE_URL, {
    method: 'POST',
    headers: { 'Content-Type': 'application/json', 'x-ingest-token': AI_USAGE_TOKEN },
    body: JSON.stringify({ app: 'aitestu', ...entry }),
    signal: AbortSignal.timeout(2500),
-  });
-  if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+  }).then(r => r.text()).catch(() => {});
+  await Promise.race([pending, new Promise(r => setTimeout(r, 600))]);
  } catch {}
 }
 const usageKind = content => Array.isArray(content) && content.some(b => b?.type === 'image') ? 'image' : 'text';
@@ -258,7 +259,7 @@ export async function askAI(args){
    let usage=emptyUsage();
    try{
     const result=await askGemini({apiKey:g.apiKey,model,system:args.system||SYSTEM,content:args.content,maxTokens:args.maxTokens,schema:args.geminiSchema||args.schema,signal:args.signal,validate:!args.acceptPartialSchema,onUsage:u=>{usage=u;}});
-    logAIUsage({provider:'gemini',model,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
+    await logAIUsage({provider:'gemini',model,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
     return {data:result.data,truncated:result.truncated,engine:{provider:'gemini',model}};
    }catch(e){
     fellBack=true;
@@ -269,7 +270,7 @@ export async function askAI(args){
  }
  let usage=emptyUsage();
  const data=await ask({...args,onUsage:u=>{usage=u;}});
- logAIUsage({provider:'anthropic',model:args.model||MODEL,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
+ await logAIUsage({provider:'anthropic',model:args.model||MODEL,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
  return {data,engine:{provider:'claude',model:args.model||MODEL}};
 }
 export async function askTextAI(args){
@@ -280,7 +281,7 @@ export async function askTextAI(args){
    let usage=emptyUsage();
    try{
     const result=await askGeminiText({apiKey:g.apiKey,model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal,onUsage:u=>{usage=u;}});
-    logAIUsage({provider:'gemini',model,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
+    await logAIUsage({provider:'gemini',model,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
     return {...result,engine:{provider:'gemini',model}};
    }catch(e){
     fellBack=true;
@@ -291,7 +292,7 @@ export async function askTextAI(args){
  }
  let usage=emptyUsage();
  const result=await askText({...args,onUsage:u=>{usage=u;}});
- logAIUsage({provider:'anthropic',model:'claude-sonnet-5-5',kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
+ await logAIUsage({provider:'anthropic',model:'claude-sonnet-5-5',kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
  return {...result,engine:{provider:'claude',model:'claude-sonnet-5-5'}};
 }
 export async function askTextStreamAI(args){
@@ -304,7 +305,7 @@ export async function askTextStreamAI(args){
    let usage=emptyUsage();
    try{
     const result=await askGeminiTextStream({apiKey:g.apiKey,model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal,onUsage:u=>{usage=u;},onTextChunk:delta=>{sent=true;args.onTextChunk(delta);}});
-    logAIUsage({provider:'gemini',model,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
+    await logAIUsage({provider:'gemini',model,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
     return {...result,engine:{provider:'gemini',model}};
    }catch(e){
     fellBack=true;
@@ -316,7 +317,7 @@ export async function askTextStreamAI(args){
  }
  let usage=emptyUsage();
  const result=await askTextStream({...args,onUsage:u=>{usage=u;}});
- logAIUsage({provider:'anthropic',model:'claude-sonnet-5-5',kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
+ await logAIUsage({provider:'anthropic',model:'claude-sonnet-5-5',kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
  return {...result,engine:{provider:'claude',model:'claude-sonnet-5-5'}};
 }
 // Natural text path for direct photo chat. It intentionally does not request structured output.
