@@ -13,17 +13,18 @@ const SWATCHES = {
   sky: 'linear-gradient(145deg,#f3f5f9,#e5ebf5)',
   mint: 'linear-gradient(145deg,#f0f5f2,#e1ece5)',
   peach: 'linear-gradient(145deg,#f8f3ee,#f0e3d7)',
+  lilac: 'linear-gradient(145deg,#f4f1f9,#e8e1f3)',
   night: 'linear-gradient(145deg,#212b40,#3b4a66)',
+  forest: 'linear-gradient(145deg,#eef4ee,#d5e6d6)',
+  sunset: 'linear-gradient(145deg,#fbf0ea,#f6d9cc)',
 };
 
-function AccessoryPreview({ id }) {
-  return <svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true" focusable="false">
-    {id === 'none' && <><circle cx="24" cy="24" r="15" fill="#fff" stroke="#8aaba7" strokeWidth="2"/><path d="M18 24h12" stroke="#648580" strokeWidth="3" strokeLinecap="round"/></>}
-    {id === 'cap' && <><path d="M9 27c1-11 6-17 15-17s14 6 15 17z" fill="#405878"/><path d="M8 28q16-5 32 0l3 4H9z" fill="#243952"/><circle cx="24" cy="13" r="2" fill="#e5f2ff"/></>}
-    {id === 'glasses' && <g fill="none" stroke="#405c74" strokeWidth="3" strokeLinecap="round"><circle cx="15" cy="24" r="9"/><circle cx="33" cy="24" r="9"/><path d="M24 23h0M6 22l-3-2m39 2l3-2"/></g>}
-    {id === 'headphones' && <><path d="M9 27v-3C9 13 15 8 24 8s15 5 15 16v3" fill="none" stroke="#354358" strokeWidth="4" strokeLinecap="round"/><rect x="6" y="23" width="7" height="13" rx="3.5" fill="#354358"/><rect x="35" y="23" width="7" height="13" rx="3.5" fill="#354358"/></>}
-    {id === 'star' && <path d="M24 5l5.5 11.5 12.5 1.8-9 8.7 2.1 12.4L24 33.5l-11.1 5.9L15 27l-9-8.7 12.5-1.8z" fill="#d8b970" stroke="#c29339" strokeWidth="2" strokeLinejoin="round"/>}
-  </svg>;
+const FILES = { dog: 'bisom', cat: 'cat', bear: 'bear', penguin: 'penguin' };
+const BODY_ITEMS = ['scarf', 'bowtie', 'star', 'backpack'];
+function AccessoryPreview({ id, character, locked }) {
+  if (id === 'none') return <svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="15" fill="#fff" stroke="#8aaba7" strokeWidth="2"/><path d="M18 24h12" stroke="#648580" strokeWidth="3" strokeLinecap="round"/></svg>;
+  const body = BODY_ITEMS.includes(id);
+  return <img src={`/mascots/items/${FILES[character] || 'bisom'}-${id}.webp`} alt="" aria-hidden="true" width="58" height="58" loading="lazy" decoding="async" style={{width:'100%',height:'100%',objectFit:'contain',transform:`scale(${body ? 1.5 : 1.7})`,transformOrigin:body ? '50% 52%' : '50% 14%',filter:locked ? 'grayscale(1) opacity(.45)' : undefined}} />;
 }
 
 const styles = `
@@ -46,7 +47,7 @@ export default function MateRoom({ state, character = 'dog', onCharacterChange, 
         const locked = item.requiredXp > mate.xp;
         const selected = mate.equipped[kind] === item.id;
         return <button key={item.id} type="button" className="mate-choice" aria-pressed={selected} disabled={locked} onClick={() => choose(item.id)}>
-          {kind === 'background' ? <span className="mate-choice-preview mate-swatch" aria-hidden="true" style={{background:SWATCHES[item.id]}} /> : <span className="mate-choice-preview" aria-hidden="true"><AccessoryPreview id={item.id}/></span>}
+          {kind === 'background' ? <span className="mate-choice-preview mate-swatch" aria-hidden="true" style={{background:SWATCHES[item.id]}} /> : <span className="mate-choice-preview" aria-hidden="true"><AccessoryPreview id={item.id} character={activeCharacter} locked={locked}/></span>}
           <span className="mate-choice-copy"><strong>{item.name}{selected ? ' · 선택됨' : ''}</strong>
           <small>{locked ? `${item.requiredXp} XP 필요 · ${item.requiredXp - mate.xp} XP 남음` : item.description}</small></span>
         </button>;
