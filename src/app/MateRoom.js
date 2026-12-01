@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import MateAvatar from './MateAvatar';
-import { MATE_ITEMS, equipItem, getPraise, levelInfo, normalizeMate } from './lib/mate';
+import { MATE_ITEMS, FACE_IDS, accessoryParts, equipItem, equipPart, getPraise, levelInfo, normalizeMate } from './lib/mate';
 
 const CHARACTERS = [
   { id: 'dog', name: '비솜이', description: '다정한 강아지' },
@@ -40,20 +40,27 @@ export default function MateRoom({ state, character = 'dog', onCharacterChange, 
   const mate = normalizeMate(state);
   const level = levelInfo(mate);
   const activeCharacter = CHARACTERS.some(item => item.id === character) ? character : 'dog';
-  const choose = id => { if (typeof onChange === 'function') onChange(equipItem(mate, id)); };
-  const itemSection = (kind, title, description) => <section className="mate-section" aria-label={title}>
-    <h2>{title}</h2><p>{description}</p><div className="mate-grid">
-      {MATE_ITEMS.filter(item => item.kind === kind).map(item => {
-        const locked = item.requiredXp > mate.xp;
-        const selected = mate.equipped[kind] === item.id;
-        return <button key={item.id} type="button" className="mate-choice" aria-pressed={selected} disabled={locked} onClick={() => choose(item.id)}>
-          {kind === 'background' ? <span className="mate-choice-preview mate-swatch" aria-hidden="true" style={{background:SWATCHES[item.id]}} /> : <span className="mate-choice-preview" aria-hidden="true"><AccessoryPreview id={item.id} character={activeCharacter} locked={locked}/></span>}
-          <span className="mate-choice-copy"><strong>{item.name}{selected ? ' · 선택됨' : ''}</strong>
-          <small>{locked ? `${item.requiredXp} XP 필요 · ${item.requiredXp - mate.xp} XP 남음` : item.description}</small></span>
-        </button>;
-      })}
-    </div>
-  </section>;
+  const parts = accessoryParts(mate.equipped.accessory);
+  const itemSection = (slot, title, description) => {
+    const list = MATE_ITEMS.filter(item => slot === 'background' ? item.kind === 'background' : slot === 'face' ? item.kind === 'accessory' && (item.id === 'none' || FACE_IDS.includes(item.id)) : item.kind === 'accessory' && !FACE_IDS.includes(item.id));
+    const choose = id => { if (typeof onChange === 'function') onChange(slot === 'background' ? equipItem(mate, id) : equipPart(mate, slot, id)); };
+    const current = slot === 'background' ? mate.equipped.background : slot === 'face' ? parts.face : parts.main;
+    return <section className="mate-section" aria-label={title}>
+      <h2>{title}</h2><p>{description}</p><div className="mate-grid">
+        {list.map(item => {
+          const locked = item.requiredXp > mate.xp;
+          const selected = current === item.id;
+          const name = item.id === 'none' && slot === 'face' ? '안 씀' : item.name;
+          const desc = item.id === 'none' && slot === 'face' ? '얼굴 소품 없이' : item.description;
+          return <button key={item.id} type="button" className="mate-choice" aria-pressed={selected} disabled={locked} onClick={() => choose(item.id)}>
+            {slot === 'background' ? <span className="mate-choice-preview mate-swatch" aria-hidden="true" style={{background:SWATCHES[item.id]}} /> : <span className="mate-choice-preview" aria-hidden="true"><AccessoryPreview id={item.id} character={activeCharacter} locked={locked}/></span>}
+            <span className="mate-choice-copy"><strong>{name}{selected ? ' · 선택됨' : ''}</strong>
+            <small>{locked ? `${item.requiredXp} XP 필요 · ${item.requiredXp - mate.xp} XP 남음` : desc}</small></span>
+          </button>;
+        })}
+      </div>
+    </section>;
+  };
   return <main className="mate-room">
     <style>{styles}</style>
     <header className="mate-top"><div><div className="mate-eyebrow">MY STUDY MATE</div><h1>나의 학습 메이트</h1></div><button type="button" className="mate-back" onClick={onBack}>돌아가기</button></header>
@@ -70,7 +77,8 @@ export default function MateRoom({ state, character = 'dog', onCharacterChange, 
           {CHARACTERS.map(item => <button key={item.id} type="button" className="mate-choice" aria-pressed={activeCharacter === item.id} onClick={() => onCharacterChange?.(item.id)}><span className="mate-choice-preview" aria-hidden="true"><MateAvatar character={item.id} background="sky" accessory="none" size={52} decorative /></span><span className="mate-choice-copy"><strong>{item.name}{activeCharacter === item.id ? ' · 선택됨' : ''}</strong><small>{item.description}</small></span></button>)}
         </div></section>
         {itemSection('background', '배경 선택', '학습으로 모은 XP에 따라 배경이 열립니다.')}
-        {itemSection('accessory', '소품 선택', '사용 가능한 소품은 언제든 변경할 수 있습니다.')}
+        {itemSection('main', '머리·몸 소품', '모자, 헤드폰, 목도리, 책가방 중 하나를 고르세요.')}
+        {itemSection('face', '얼굴 소품', '안경이나 선글라스를 함께 쓸 수 있어요.')}
         <section className="mate-section"><h2>XP 모으는 방법</h2><p>문제 세트의 채점까지 마치면 아래 XP를 받아요.</p><ul className="mate-rules"><li>문제 1개를 풀 때마다 10 XP</li><li>맞힌 문제 1개마다 추가 2 XP</li><li>그날 첫 학습을 마치면 추가 20 XP</li><li>틀린 문제도 푼 만큼 XP를 받아요.</li></ul><p className="mate-notice">메이트와 꾸미기 정보는 이 기기에 저장되고, 로그인하면 계정과 동기화돼요. 응원 문구는 미리 준비된 문구이며 AI 사용이나 추가 비용이 없어요.</p></section>
       </div>
     </div>
