@@ -213,8 +213,8 @@ input,textarea,select{font-weight:500}
 .home-review-copy span,.rv-banner span{font-size:14px;color:var(--ink2)}
 
 /* 빨간펜 동그라미 (홈 제목) */
-.redpen{position:relative;display:inline-block;padding:0 .2em;white-space:nowrap}
-.redpen svg{position:absolute;left:-4%;top:-12%;width:108%;height:124%;pointer-events:none;overflow:visible}
+.redpen{position:relative;display:inline-block;padding:0 .3em;white-space:nowrap}
+.redpen svg{position:absolute;left:-7%;top:-22%;width:114%;height:144%;pointer-events:none;overflow:visible}
 .redpen path{fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:redpen-draw .9s .25s ease-out backwards}
 @keyframes redpen-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 
@@ -235,6 +235,7 @@ input,textarea,select{font-weight:500}
 .mission-copy b{font-size:16px;font-weight:700;color:#fff}
 .mission-copy span{font-size:14px;font-weight:500;color:#c9d0e4}
 .mission-state{background:#4458c4;color:#fff;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700}
+@media(max-width:560px){.home-mission{flex-wrap:wrap}.mission-copy{flex-basis:calc(100% - 60px)}.mission-state{margin-left:56px}}
 
 /* 집중 사운드: 어두운 카드 + 큰 글씨 */
 .sound-card{background:#18202f;border-color:#18202f;color:#fff}
