@@ -92,3 +92,38 @@ p,.tile span,.mate-bubble,.mission-copy span,.local-note{text-wrap:pretty}
 .section-head>span{font-size:12px;max-width:9em}
 }
 @media(max-width:380px){.tile span{font-size:12.5px}.tile{padding:14px 12px 16px}}
+
+/* 홈 메이트 카드를 작게: 데스크톱은 히어로 옆 세로 카드, 휴대폰은 한 줄 카드. 숨김 설정 시 학습 도구가 전체 폭을 쓴다 */
+.mate-compact .mate-illustration{margin:0 auto}
+.mate-compact .mate-heading h2{font-size:18px;margin:0}
+.mate-compact .xp-label{margin-bottom:6px}
+.mate-compact .local-note{margin:8px 0 0;text-align:left}
+.mate-compact .mate-customize{min-height:42px}
+.home-dashboard.no-mate{grid-template-columns:minmax(0,1fr);grid-template-areas:'hero' 'tools'}
+@media(min-width:761px){
+.home-dashboard{grid-template-areas:'hero mate' 'tools tools'}
+.home-dashboard.no-mate{grid-template-areas:'hero' 'tools'}
+.mate-compact{align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px}
+.mate-compact .mate-illustration{max-width:120px}
+.mate-compact .mate-heading{justify-content:center;gap:10px}
+.mate-compact .local-note{text-align:center}
+.tools-section .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+.home-dashboard.no-mate{grid-template-areas:'hero' 'tools'}
+.mate-compact{display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-areas:'art body' 'btn btn';gap:12px 14px;align-items:center;padding:14px 16px}
+.mate-compact .mate-illustration{grid-area:art;max-width:72px;margin:0}
+.mate-compact-body{grid-area:body;min-width:0}
+.mate-compact .mate-heading{margin-bottom:8px}
+.mate-compact .mate-customize{grid-area:btn;min-height:40px;font-size:13px}
+}
+
+/* 설정: 메이트 보이기 스위치 */
+.settings-mate-copy{flex:1;min-width:0}
+.settings-mate.is-hidden{display:block}
+.switch-row{display:flex;align-items:center;gap:12px;min-height:44px;margin:6px 0 2px;font-weight:700;font-size:15px;cursor:pointer}
+.switch-row input{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:999px;background:#c3cad9;position:relative;flex:none;margin:0;cursor:pointer;transition:background .18s}
+.switch-row input:before{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
+.switch-row input:checked{background:#4c63df}
+.switch-row input:checked:before{transform:translateX(18px)}
+.switch-note{font-size:13px;margin:4px 0 12px!important}
