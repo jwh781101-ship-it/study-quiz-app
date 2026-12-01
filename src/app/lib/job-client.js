@@ -122,7 +122,7 @@ async function readJobOnce(job, signal) {
   }
   if (body.status === 'done') return { status: 'done', result: body.result };
   if (body.status === 'error') return { status: 'error', error: typeof body.error === 'string' && body.error.trim() ? body.error : '요청을 처리하지 못했습니다. 다시 시도해 주세요.' };
-  if (body.status === 'pending') return { status: 'pending' };
+  if (body.status === 'pending') return { status: 'pending', partial: typeof body.partial === 'string' ? body.partial : '' };
   const e = new Error('작업 상태를 확인하지 못했어요. 다시 요청해 주세요.');
   e.fatal = true;
   throw e;
@@ -140,7 +140,7 @@ export async function checkJob(job, { signal } = {}) {
 }
 
 // 완료될 때까지 폴링한다. 탭이 다시 보이면 기다리지 않고 즉시 한 번 더 확인한다.
-export async function pollJob(job, { signal, intervalMs = POLL_MS, timeoutMs = POLL_TIMEOUT_MS, onPending } = {}) {
+export async function pollJob(job, { signal, intervalMs = POLL_MS, timeoutMs = POLL_TIMEOUT_MS, onPending, onProgress } = {}) {
   const deadline = Date.now() + timeoutMs;
   let failures = 0;
   let announced = false;
@@ -152,6 +152,7 @@ export async function pollJob(job, { signal, intervalMs = POLL_MS, timeoutMs = P
       if (state.status === 'done') return state.result;
       if (state.status === 'error') throw new Error(state.error);
       if (!announced) { announced = true; onPending?.(); }
+      if (state.partial) onProgress?.(state.partial);
     } catch (error) {
       if (error?.name === 'AbortError') throw error;
       if (error?.fatal) throw error;
@@ -184,14 +185,14 @@ export async function resumeJob(key, { signal, onPending, intervalMs = POLL_MS }
 
 // 요청을 보낸다. 서버가 Job으로 넘기면 저장하고 완료까지 기다리며, 동기로 답하면 그대로 돌려준다.
 // 반환: { mode: 'sync', data } 또는 { mode: 'job', data, job }
-export async function requestWithJob(key, body, { signal, meta = {}, options = {}, intervalMs = POLL_MS } = {}) {
+export async function requestWithJob(key, body, { signal, meta = {}, options = {}, intervalMs = POLL_MS, onProgress } = {}) {
   const response = await aiRequest(body, signal, { ...options, jobMode: true });
   const info = response && response.__job;
   if (!info) return { mode: 'sync', data: response };
   const job = { jobId: info.jobId, jobToken: info.jobToken, startedAt: Date.now(), meta: { ...meta, kind: info.kind } };
   saveActiveJob(key, job);
   try {
-    const result = await pollJob(job, { signal, intervalMs });
+    const result = await pollJob(job, { signal, intervalMs, onProgress });
     clearActiveJob(key);
     return { mode: 'job', data: result, job };
   } catch (error) {
