@@ -257,3 +257,42 @@ input,textarea,select{font-weight:500}
 .snd-state.on{color:#fff}
 .snd-error{margin:10px 0 0;font-size:14px;font-weight:600;color:#ffb4ab}
 @media(max-width:380px){.snd-chip{font-size:13px;padding:8px 2px}.snd-state{font-size:13px}}
+
+/* 2026-12-02 홈 다듬기: PC 카드 높이 통일, 히어로 일러스트, 또렷한 도구 아이콘, 연한 하단 카드, 푸터 정리 */
+.hero-art{display:none}
+.hero-art svg{display:block;width:100%;height:auto}
+@media(min-width:761px){
+.home-dashboard{align-items:stretch}
+.hero{align-self:stretch;align-items:center;height:auto}
+.mate-compact{height:auto}
+.tile .iconbox{width:56px;height:56px;border-radius:16px}
+.tile .iconbox svg{width:32px;height:32px}
+.home-support>.muted{margin:2px 0 0;text-align:center}
+}
+@media(min-width:1000px){
+.hero-art{display:block;flex:1 1 0;min-width:0;max-width:330px;margin-left:auto;align-self:center}
+}
+@media(max-width:760px){
+.tile .iconbox{width:48px;height:48px;border-radius:14px}
+.tile .iconbox svg{width:28px;height:28px}
+}
+@media(max-width:380px){
+.tile .iconbox{width:44px;height:44px;border-radius:13px}
+.tile .iconbox svg{width:26px;height:26px}
+}
+.tile .iconbox{color:#fff;box-shadow:0 4px 10px rgba(24,32,47,.16)}
+.tile-quiz .iconbox{background:#4c63df}
+.tile-solve .iconbox{background:#2f9e44}
+.tile-gradephoto .iconbox{background:#d93a3a;color:#fff}
+.tile-book .iconbox{background:#e67700}
+.tile-cards .iconbox{background:#7048e8}
+.tile-wrong .iconbox{background:#0c8599}
+.home-support{grid-template-columns:1fr}
+.home-support details{align-self:stretch}
+.home-mission,.sound-card{background:#2e3c58;border-color:#2e3c58}
+.home-mission{box-shadow:0 6px 18px rgba(46,60,88,.14)}
+.mission-check{background:rgba(255,255,255,.16)}
+.mission-copy span,.sound-card summary small,.sound-card summary:after,.snd-state{color:#e0e6f5}
+.mission-state{background:#5468e0}
+.snd-chip{background:#42516f;color:#eef1fb}
+.snd-chip.on,.snd-play{background:#5b70e8}
