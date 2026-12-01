@@ -180,3 +180,79 @@ p,.tile span,.mate-bubble,.mission-copy span,.local-note{text-wrap:pretty}
 .ladder-list b{font-size:13px;color:#3449b2}.ladder-list p{margin:5px 0 0;font-size:15px;line-height:1.7;color:#18202f;overflow-wrap:anywhere}
 
 .fc-expl{max-width:34em;font-size:14px;font-weight:500;line-height:1.7;color:#465267;white-space:pre-wrap;overflow-wrap:anywhere}
+
+
+/* ===== 2026-12 글씨 선명도 개선 + 빨간펜 포인트 + 비솜이 중심 홈 ===== */
+:root{--ink2:#3f4b5e;--ink3:#4a566b;--line2:#d5dae6;--red:#d93a3a}
+body{font-weight:500}
+input,textarea,select{font-weight:500}
+.app .muted{color:var(--ink2);font-weight:500}
+.app .muted a,.notice a{color:#3449b2;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.brand small{font-size:13px;font-weight:600;color:var(--ink3)}
+.top .badge{font-size:14px;font-weight:700}
+.home-greeting p{font-size:14px;font-weight:600;color:var(--ink3)}
+.home-greeting b{font-size:24px;font-weight:800}
+.date-pill{font-size:14px;font-weight:600;color:var(--ink2);border-color:var(--line2)}
+.hero{border-color:var(--line2);min-height:0;box-shadow:0 2px 6px rgba(24,32,47,.06),0 10px 28px rgba(24,32,47,.05)}
+.hero .eyebrow,.section-kicker{font-size:13px;font-weight:800;letter-spacing:.08em}
+.hero h1{font-weight:800}
+.hero p{font-size:16px;font-weight:500;color:var(--ink2)}
+.primary,.hero .primary{font-size:16px;font-weight:700}
+.hero-secondary{font-size:16px;border-color:#cbd2e0}
+.section-title{font-size:22px;font-weight:800}
+.section-head>span{font-size:14px;font-weight:500;color:var(--ink3)}
+.tile{border-color:var(--line2);box-shadow:0 1px 3px rgba(24,32,47,.08)}
+.tile b{font-size:16px;font-weight:700}
+.tile span{font-size:14px;font-weight:500;color:var(--ink2)}
+.tile .tile-arrow{font-size:16px;color:#4458c4}
+.tile-gradephoto .iconbox{background:#ffe9e6;color:var(--red)}
+.tile-gradephoto:hover{border-color:#efa9a4}
+.tile-gradephoto .tile-arrow{color:var(--red)}
+.navbtn{font-size:12px;font-weight:600;color:var(--ink3)}
+.navbtn.active{color:#3449b2;font-weight:700}
+.home-review-copy span,.rv-banner span{font-size:14px;color:var(--ink2)}
+
+/* 빨간펜 동그라미 (홈 제목) */
+.redpen{position:relative;display:inline-block;padding:0 .2em;white-space:nowrap}
+.redpen svg{position:absolute;left:-4%;top:-12%;width:108%;height:124%;pointer-events:none;overflow:visible}
+.redpen path{fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:redpen-draw .9s .25s ease-out backwards}
+@keyframes redpen-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* 비솜이 카드: 말풍선, 더 굵은 경험치 바 */
+.mate-compact .mate-heading h2{font-size:19px;font-weight:800}
+.level-pill{font-size:13px;font-weight:800}
+.mate-say{margin:10px 0 12px;background:#eef1ff;border-radius:14px 14px 14px 4px;padding:9px 12px;font-size:14px;font-weight:600;line-height:1.5;color:#27344a}
+.xp-label{font-size:13px;font-weight:700;color:var(--ink2)}
+.xp-track{height:10px;background:#dde2f3}
+.mate-compact .local-note{font-size:13px;font-weight:600;color:var(--ink3)}
+.mate-customize{font-size:15px;border-color:#c5cdea}
+@media(min-width:761px){.mate-compact .mate-illustration{max-width:150px}.mate-compact .mate-say{text-align:center;border-radius:14px}}
+@media(max-width:760px){.mate-compact{grid-template-columns:92px minmax(0,1fr)}.mate-compact .mate-illustration{max-width:92px}.mate-say{margin:8px 0 10px;font-size:13.5px}}
+
+/* 오늘의 목표: 어두운 카드로 또렷하게 */
+.home-mission{background:#18202f;border-color:#18202f;box-shadow:0 8px 24px rgba(24,32,47,.18)}
+.mission-check{background:rgba(255,255,255,.12);color:#fff}
+.mission-copy b{font-size:16px;font-weight:700;color:#fff}
+.mission-copy span{font-size:14px;font-weight:500;color:#c9d0e4}
+.mission-state{background:#4458c4;color:#fff;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700}
+
+/* 집중 사운드: 어두운 카드 + 큰 글씨 */
+.sound-card{background:#18202f;border-color:#18202f;color:#fff}
+.sound-card summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px;font-weight:700}
+.sound-card summary::-webkit-details-marker{display:none}
+.sound-card summary small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:#c9d0e4}
+.sound-card summary:after{content:'+';font-size:24px;line-height:1;font-weight:500;color:#c9d0e4}
+.sound-card[open] summary:after{content:'\2212'}
+.sound-card summary:focus-visible{outline-color:#9fb0ff!important}
+.sound-body{padding-top:16px}
+.snd{width:100%}
+.snd-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.snd-chip{min-height:44px;padding:8px 4px;border:0;border-radius:12px;background:#273149;color:#dbe1f0;font-size:14px;font-weight:700;white-space:nowrap}
+.snd-chip.on{background:#4a60e0;color:#fff}
+.snd-row{display:flex;align-items:center;gap:12px}
+.snd-play{width:48px;height:48px;border-radius:50%;border:0;background:#4a60e0;color:#fff;display:grid;place-items:center;flex:none}
+.snd-range{flex:1;min-width:0;accent-color:#7f92ff}
+.snd-state{flex:none;font-size:14px;font-weight:700;color:#c9d0e4;white-space:nowrap}
+.snd-state.on{color:#fff}
+.snd-error{margin:10px 0 0;font-size:14px;font-weight:600;color:#ffb4ab}
+@media(max-width:380px){.snd-chip{font-size:13px;padding:8px 2px}.snd-state{font-size:13px}}
