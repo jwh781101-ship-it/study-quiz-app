@@ -73,7 +73,7 @@ test('화면은 진행 중 답변을 받아 보여 주고 끝나면 지운다', 
 
 test('사진 풀이 기본은 간단히, 자세히를 고르면 지시를 붙이지 않는다', () => {
   assert.match(solver, /\[brief,setBrief\]=useState\(true\)/);
-  assert.match(solver, /photo&&!hintOnly&&brief\?\{\.\.\.plain,supplement:briefSupplement\(text\)\}:plain/);
+  assert.match(solver, /photo&&!hintOnly\?\{\.\.\.plain,supplement:solveSupplement\(text,\{brief\}\)\}:plain/);
   const short = hints.briefSupplement('1~3번만');
   assert.ok(short.startsWith('1~3번만\n\n'));
   assert.ok(short.endsWith(hints.BRIEF_INSTRUCTION));
