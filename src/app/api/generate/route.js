@@ -238,7 +238,7 @@ async function makePhotoQuiz(payload,controller,start){
 // 사진 풀이는 긴 사고 때문에 한 페이지에 30초 넘게 걸렸다. 추론 수준을 medium으로 낮춰 대기 시간을 줄인다.
 const PHOTO_SOLVE_EFFORT='medium';
 // 운영의 주 엔진은 Gemini다. 같은 목적으로 Gemini 추론 수준도 낮춘다(미지원 모델은 자동으로 설정 없이 재시도).
-const PHOTO_SOLVE_THINKING='low';
+const PHOTO_SOLVE_THINKING='minimal';
 // 사진 대화형 요청의 공통 인자. 스트리밍 응답과 백그라운드 Job 이 같은 지시를 쓴다.
 function photoChatArgs(operation,payload,controller){
  const context=operation==='photo_chat_solve'?{grade:payload.grade}:{settings:payload.settings};
