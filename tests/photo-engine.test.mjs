@@ -2,6 +2,7 @@ import {test,beforeEach} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 // 사진 풀이를 Claude 먼저 보내는 설정(PHOTO_SOLVE_ENGINE=claude)과 기본(Gemini 먼저)의 동작을 확인한다.
+// 운영에서는 Vercel 환경 변수 PHOTO_SOLVE_ENGINE=claude 를 Production에 두면 켜지고, 변수를 지우면 Gemini 우선으로 돌아간다.
 const root=new URL('../',import.meta.url);
 const serverCode=fs.readFileSync(new URL('src/app/lib/ai-server.js',root),'utf8').replace(/^import[^\n]+\n/,'const createClient=(...a)=>globalThis.__client(...a);\n');
 const serverURL='data:text/javascript;base64,'+Buffer.from(serverCode).toString('base64');
