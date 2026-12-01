@@ -24,6 +24,27 @@ export const MATE_ITEMS = Object.freeze([
   { id: 'crown', kind: 'accessory', name: '골드 왕관', requiredXp: 800, description: '꾸준히 달려온 학습자를 위한 왕관' },
 ]);
 
+export const FACE_IDS = Object.freeze(['glasses', 'sunglasses']);
+export function accessoryParts(id) {
+  const parts = String(id || 'none').split('+');
+  if (parts.length === 1) return FACE_IDS.includes(parts[0]) ? { main: 'none', face: parts[0] } : { main: parts[0], face: 'none' };
+  return { main: parts[0], face: parts[1] };
+}
+export function joinAccessory(main, face) {
+  if (main === 'none' && face === 'none') return 'none';
+  if (main === 'none') return face;
+  if (face === 'none') return main;
+  return main + '+' + face;
+}
+const accessoryUnlocked = (id, xp) => {
+  if (typeof id !== 'string') return false;
+  const parts = id.split('+');
+  if (parts.length > 2) return false;
+  const ok = part => MATE_ITEMS.some(item => item.kind === 'accessory' && item.id === part && item.requiredXp <= xp);
+  if (parts.length === 1) return ok(parts[0]);
+  return parts[0] !== 'none' && !FACE_IDS.includes(parts[0]) && FACE_IDS.includes(parts[1]) && ok(parts[0]) && ok(parts[1]);
+};
+
 const MAX = Number.MAX_SAFE_INTEGER - 1000;
 const count = value => typeof value === 'number' && Number.isFinite(value) ? Math.min(MAX, Math.max(0, Math.floor(value))) : 0;
 const validId = value => typeof value === 'string' && value.length > 0 && value.length <= 100 && value.trim().length > 0 && !/[\u0000-\u001f\u007f]/.test(value);
@@ -49,7 +70,7 @@ export function normalizeMate(raw) {
   const xp = count(source.xp);
   const equipped = source.equipped && typeof source.equipped === 'object' && !Array.isArray(source.equipped) ? source.equipped : {};
   const validEquipped = (id, kind, fallback) => MATE_ITEMS.some(item => item.id === id && item.kind === kind && item.requiredXp <= xp) ? id : fallback;
-  return { version: 1, xp, totalSessions: count(source.totalSessions), totalQuestions: count(source.totalQuestions), lastStudyDate: validDate(source.lastStudyDate) ? source.lastStudyDate : null, studyDays: uniqueRecent(source.studyDays, validDate, 60), rewardedSessions: uniqueRecent(source.rewardedSessions, validId, 200), equipped: { background: validEquipped(equipped.background, 'background', 'sky'), accessory: validEquipped(equipped.accessory, 'accessory', 'none') } };
+  return { version: 1, xp, totalSessions: count(source.totalSessions), totalQuestions: count(source.totalQuestions), lastStudyDate: validDate(source.lastStudyDate) ? source.lastStudyDate : null, studyDays: uniqueRecent(source.studyDays, validDate, 60), rewardedSessions: uniqueRecent(source.rewardedSessions, validId, 200), equipped: { background: validEquipped(equipped.background, 'background', 'sky'), accessory: accessoryUnlocked(equipped.accessory, xp) ? equipped.accessory : 'none' } };
 }
 export function levelInfo(state) {
   const xp = normalizeMate(state).xp;
@@ -66,6 +87,16 @@ export function equipItem(state, id) {
   const item = MATE_ITEMS.find(entry => entry.id === id && entry.requiredXp <= mate.xp);
   if (!item) return mate;
   return { ...mate, equipped: { ...mate.equipped, [item.kind]: item.id } };
+}
+export function equipPart(state, slot, id) {
+  const mate = normalizeMate(state);
+  const item = MATE_ITEMS.find(entry => entry.kind === 'accessory' && entry.id === id && entry.requiredXp <= mate.xp);
+  if (!item || (slot !== 'main' && slot !== 'face')) return mate;
+  const isFace = FACE_IDS.includes(id);
+  if ((slot === 'main' && isFace) || (slot === 'face' && id !== 'none' && !isFace)) return mate;
+  const parts = accessoryParts(mate.equipped.accessory);
+  const accessory = joinAccessory(slot === 'main' ? id : parts.main, slot === 'face' ? id : parts.face);
+  return { ...mate, equipped: { ...mate.equipped, accessory } };
 }
 export function applyStudyReward(state, event) {
   const mate = normalizeMate(state);
