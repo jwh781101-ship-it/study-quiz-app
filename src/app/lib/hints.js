@@ -41,3 +41,41 @@ export function briefSupplement(userText) {
   const room = Math.max(0, SUPPLEMENT_LIMIT - BRIEF_INSTRUCTION.length - 2);
   return (base ? base.slice(0, room) + '\n\n' : '') + BRIEF_INSTRUCTION;
 }
+
+// 흐려서 읽을 수 없는 문제는 풀이를 지어내지 말고 마지막 줄에 번호만 표시하게 해, 앱이 그 문제만 확대해서 다시 풀 수 있게 한다.
+export const UNREADABLE_INSTRUCTION = '[판독 불가 표시] 사진이 흐리거나 글자가 너무 작아 문제를 확실히 읽을 수 없으면 그 문제는 풀이를 지어내지 말고, 답변 맨 마지막 줄에 정확히 "[확인불가: 3, 7]" 형식으로 번호만 적어 주세요. 모든 문제를 읽었다면 이 줄은 쓰지 마세요.';
+export function solveSupplement(userText, { brief = false } = {}) {
+  const base = typeof userText === 'string' ? userText.trim() : '';
+  const instruction = (brief ? BRIEF_INSTRUCTION + ' ' : '') + UNREADABLE_INSTRUCTION;
+  const room = Math.max(0, SUPPLEMENT_LIMIT - instruction.length - 2);
+  return (base ? base.slice(0, room) + '\n\n' : '') + instruction;
+}
+
+const UNREADABLE = /\[\s*확인\s*불가\s*[:：]\s*([^\]\n]{1,80})\]/g;
+// 답변 끝의 "[확인불가: 3, 7]" 표시를 읽어 번호 목록을 만들고, 화면에 보일 글에서는 그 줄을 뺀다.
+export function parseUnreadable(response) {
+  if (typeof response !== 'string') return { numbers: [], text: '' };
+  const numbers = [];
+  UNREADABLE.lastIndex = 0;
+  let match;
+  while ((match = UNREADABLE.exec(response))) {
+    for (const raw of match[1].split(/[,，、/\s]+/)) {
+      const label = raw.replace(/번$/, '').replace(/^[#.]+|[.]+$/g, '').trim();
+      if (!label || /^(없음|없다|none|-)$/i.test(label)) continue;
+      // 문제 번호처럼 보이는 것만 받는다: 3, 12, 3-1, 3(1), (2), 가, A
+      if (!/^(?:[0-9]{1,3}(?:[-.][0-9]{1,2})?(?:\([0-9가-힣]\))?|\([0-9가-힣]\)|[가-힣A-Za-z])$/.test(label)) continue;
+      if (!numbers.includes(label)) numbers.push(label);
+    }
+  }
+  const text = response.replace(UNREADABLE, '').replace(/\n{3,}/g, '\n\n').trimEnd();
+  return { numbers: numbers.slice(0, 8), text };
+}
+
+// 확대본으로 다시 풀 때의 요청 문장. 확대본은 같은 시험지를 나눈 구역이며 일부가 겹친다고 알려 준다.
+export function zoomSupplement(userText, numbers, { grid = '4', brief = true } = {}) {
+  const base = typeof userText === 'string' ? userText.trim() : '';
+  const list = (Array.isArray(numbers) ? numbers : []).slice(0, 8).join(', ');
+  const instruction = '[확대 재시도] 첨부된 이미지들은 같은 시험지를 ' + grid + ' 구역으로 나누어 확대한 것입니다(구역끼리 일부 겹칩니다). 다음 문제만 찾아서 풀어 주세요: ' + list + '번. 번호 순서대로 답하고, 이번에도 읽을 수 없는 문제는 풀이를 지어내지 말고 "읽을 수 없음"이라고만 적어 주세요.' + (brief ? ' ' + BRIEF_INSTRUCTION : '');
+  const room = Math.max(0, SUPPLEMENT_LIMIT - instruction.length - 2);
+  return (base ? base.slice(0, room) + '\n\n' : '') + instruction;
+}
