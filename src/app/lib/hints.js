@@ -43,7 +43,7 @@ export function briefSupplement(userText) {
 }
 
 // 흐려서 읽을 수 없는 문제는 풀이를 지어내지 말고 마지막 줄에 번호만 표시하게 해, 앱이 그 문제만 확대해서 다시 풀 수 있게 한다.
-export const UNREADABLE_INSTRUCTION = '[판독 불가 표시] 사진이 흐리거나 글자가 너무 작아 문제를 확실히 읽을 수 없으면 그 문제는 풀이를 지어내지 말고, 답변 맨 마지막 줄에 정확히 "[확인불가: 3, 7]" 형식으로 번호만 적어 주세요. 모든 문제를 읽었다면 이 줄은 쓰지 마세요.';
+export const UNREADABLE_INSTRUCTION = '[판독 표시 규칙] ① 숫자·기호·보기·조건을 확실히 읽지 못해 추측해야 하는 문제는 풀지 말고 "번호. 읽을 수 없음"이라고만 쓰세요. ② 풀기는 했지만 글자가 작거나 흐려서 읽은 내용이 조금이라도 의심스러운 문제가 있으면 그 번호를 기록하세요. 답변 맨 마지막 줄에 해당 번호를 모아 ①번 문제는 "[확인불가: 3, 7]", ②번 문제는 "[불확실: 6, 8]" 형식으로 적고, 해당하는 문제가 없으면 그 줄은 쓰지 마세요. 본문에는 "잘못 읽었을 수 있다" 같은 말을 따로 쓰지 말고 이 표시만 사용하세요.';
 export function solveSupplement(userText, { brief = false } = {}) {
   const base = typeof userText === 'string' ? userText.trim() : '';
   const instruction = (brief ? BRIEF_INSTRUCTION + ' ' : '') + UNREADABLE_INSTRUCTION;
@@ -51,8 +51,8 @@ export function solveSupplement(userText, { brief = false } = {}) {
   return (base ? base.slice(0, room) + '\n\n' : '') + instruction;
 }
 
-const UNREADABLE = /\[\s*확인\s*불가\s*[:：]\s*([^\]\n]{1,80})\]/g;
-// 답변 끝의 "[확인불가: 3, 7]" 표시를 읽어 번호 목록을 만들고, 화면에 보일 글에서는 그 줄을 뺀다.
+const UNREADABLE = /\[\s*(?:확인\s*불가|불확실)\s*[:：]\s*([^\]\n]{1,80})\]/g;
+// 답변 끝의 "[확인불가: 3, 7]"(못 읽음)·"[불확실: 6]"(읽었지만 의심) 표시를 읽어 번호 목록을 만들고, 화면에 보일 글에서는 그 줄을 뺀다.
 export function parseUnreadable(response) {
   if (typeof response !== 'string') return { numbers: [], text: '' };
   const numbers = [];
