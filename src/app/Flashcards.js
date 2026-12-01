@@ -50,7 +50,8 @@ function StudySession({ deck, cards, onGrade, onClose }) {
       <p className="rv-meta">{pos + 1} / {queue.length}{entry.retry ? ' · 헷갈린 카드 다시 보기' : ''} · {deck.title}</p>
       <button type="button" className={'fc-face' + (flipped ? ' back' : '')} aria-live="polite" onClick={() => setFlipped(value => !value)}>
         <span className="fc-side">{flipped ? '뒷면 · 정답' : '앞면 · 질문'}</span>
-        <span className="fc-text">{flipped ? card.back : card.front}</span>
+        <span className="fc-text">{flipped ? card.back.split('\n\n')[0] : card.front}</span>
+        {flipped && card.back.includes('\n\n') && <span className="fc-expl">{card.back.split('\n\n').slice(1).join('\n\n')}</span>}
         <span className="fc-hint">{flipped ? '눌러서 질문 다시 보기' : '눌러서 정답 보기'}</span>
       </button>
       {flipped ? (
@@ -147,7 +148,7 @@ export default function Flashcards({ onBack, openDeckId = '', onOpened, onMakeCa
     try { const parsed = JSON.parse(localStorage.getItem('wrongNote') || '[]'); notes = Array.isArray(parsed) ? parsed : []; } catch { notes = []; }
     const cards = wrongNotesToCards(notes);
     if (!cards.length) { setMessage('카드로 만들 오답이 아직 없어요. 문제를 풀고 채점하면 틀린 문제가 생겨요.'); return; }
-    const existing = ref.current.find(entry => entry.id === WRONG_DECK_ID) || makeDeck({ id: WRONG_DECK_ID, title: '오답 카드', cards: [] });
+    const existing = ref.current.find(entry => entry.id === WRONG_DECK_ID) || makeDeck({ id: WRONG_DECK_ID, title: '오답 카드', subject: '오답', cards: [] });
     const result = addCards(existing, cards);
     if (!result.added) { setMessage('이미 모든 오답이 카드로 들어 있어요.'); return; }
     if (save(upsertDeck(ref.current, result.deck))) setMessage('오답 ' + result.added + '개를 카드로 추가했어요.');

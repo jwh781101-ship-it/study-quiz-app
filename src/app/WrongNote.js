@@ -92,7 +92,7 @@ function ReviewSession({ ids, byId, items, onGrade, onClose }) {
         ) : null}
         {revealed && (
           <div className="rv-result" role="status">
-            {hasOptions ? <p className={picked === item.answer ? 'rv-good' : 'rv-bad'}>{picked === item.answer ? '정답이에요' : '아쉬워요. 정답은 아래 표시된 보기예요'}</p> : <><p className="rv-label">정답</p><p className="rv-ans">{item.answer}</p>{typed.trim() && <p className="rv-sub">내가 쓴 답: {typed}</p>}</>}
+            {hasOptions ? <p className={picked === item.answer ? 'rv-good' : 'rv-bad'}>{picked === item.answer ? '정답이에요' : '아쉬워요. 초록색으로 표시된 보기가 정답이에요'}</p> : <><p className="rv-label">정답</p><p className="rv-ans">{item.answer}</p>{typed.trim() && <p className="rv-sub">내가 쓴 답: {typed}</p>}</>}
             {item.explanation && <div className="rv-expl"><p className="rv-label">해설</p><p>{item.explanation}</p></div>}
             {hasOptions ? <button className="primary full" onClick={next}>{pos + 1 >= queue.length ? '결과 보기' : '다음 문제'}</button> : <div className="rv-actions"><button className="secondary" onClick={() => answer(false)}>헷갈렸어요</button><button className="primary" onClick={() => answer(true)}>맞혔어요</button></div>}
           </div>

@@ -178,3 +178,5 @@ p,.tile span,.mate-bubble,.mission-copy span,.local-note{text-wrap:pretty}
 .ladder-list{list-style:none;margin:12px 0 14px;padding:0;display:grid;gap:10px}
 .ladder-list li{padding:12px 14px;background:#f2f5ff;border-left:4px solid #4c63df;border-radius:10px}
 .ladder-list b{font-size:13px;color:#3449b2}.ladder-list p{margin:5px 0 0;font-size:15px;line-height:1.7;color:#18202f;overflow-wrap:anywhere}
+
+.fc-expl{max-width:34em;font-size:14px;font-weight:500;line-height:1.7;color:#465267;white-space:pre-wrap;overflow-wrap:anywhere}
