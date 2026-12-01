@@ -33,7 +33,7 @@ export function normalizeWrongNote(raw) {
   const options = Array.isArray(raw.options)
     ? raw.options.slice(0, 10).map(option => text(option, 2000)).filter(option => option.trim())
     : null;
-  return {
+  const note = {
     id: noteId(raw.id),
     date: text(raw.date, 40),
     subject: text(raw.subject, 30),
@@ -44,6 +44,16 @@ export function normalizeWrongNote(raw) {
     myAnswer: text(raw.myAnswer, 4000),
     explanation: text(raw.explanation, 8000),
   };
+  // 복습 일정(간격 반복)은 한 번이라도 복습한 오답에만 붙는다. 없으면 기존 모양을 그대로 유지한다.
+  if (raw.box != null || raw.due != null || raw.reviews != null || raw.lastReview != null) {
+    Object.assign(note, {
+      box: Math.min(5, count(raw.box)),
+      due: isRealDate(raw.due) ? raw.due : '',
+      reviews: count(raw.reviews),
+      lastReview: isRealDate(raw.lastReview) ? raw.lastReview : '',
+    });
+  }
+  return note;
 }
 
 // 최신순 정렬 기준: 저장 시각이 담긴 숫자 id를 우선하고, 없으면 날짜 문자열을 해석한다.
@@ -61,17 +71,22 @@ export function mergeWrongNotes(local, remote) {
     ...(Array.isArray(local) ? local : []).map(normalizeWrongNote),
     ...(Array.isArray(remote) ? remote : []).map(normalizeWrongNote),
   ];
-  const seenIds = new Set();
-  const seenPairs = new Set();
+  const seenIds = new Map();
+  const seenPairs = new Map();
   const merged = [];
+  // 같은 오답이 두 기기에 있으면 복습을 더 많이 한 쪽의 일정을 쓴다. 병합을 반복해도 값이 불어나지 않는다.
+  const keepMoreReviewed = (index, item) => {
+    const kept = merged[index];
+    if ((item.reviews || 0) > (kept.reviews || 0)) merged[index] = { ...kept, box: item.box, due: item.due, reviews: item.reviews, lastReview: item.lastReview };
+  };
   for (const item of list) {
     if (!item) continue;
     const pairKey = wrongNotePairKey(item);
-    if (item.id != null && seenIds.has(String(item.id))) continue;
+    if (item.id != null && seenIds.has(String(item.id))) { keepMoreReviewed(seenIds.get(String(item.id)), item); continue; }
     // id가 달라도 문제와 정답이 같으면 같은 오답으로 본다.
-    if (seenPairs.has(pairKey)) continue;
-    if (item.id != null) seenIds.add(String(item.id));
-    seenPairs.add(pairKey);
+    if (seenPairs.has(pairKey)) { keepMoreReviewed(seenPairs.get(pairKey), item); continue; }
+    if (item.id != null) seenIds.set(String(item.id), merged.length);
+    seenPairs.set(pairKey, merged.length);
     merged.push(item);
   }
   merged.sort((a, b) => noteTime(b) - noteTime(a));
