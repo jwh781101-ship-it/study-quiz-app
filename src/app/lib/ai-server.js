@@ -143,22 +143,9 @@ async function geminiFetch(url,{apiKey,body,signal}){
   let detail='';
   try{const raw=await response.text();detail=String(JSON.parse(raw)?.error?.message||raw).replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,200);}catch{}
   console.error('Gemini upstream status',response.status,detail);
-  const failure=new AppError(response.status===429?'Gemini 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.':'Gemini 서비스 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.',response.status===429?429:502);
-  failure.upstreamStatus=response.status;
-  throw failure;
+  throw new AppError(response.status===429?'Gemini 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.':'Gemini 서비스 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.',response.status===429?429:502);
  }
  return response;
-}
-// 추론(thinking) 수준을 낮춰 응답 시간을 줄인다. 모델이 이 설정을 거부(400)하면 그 모델은 기억해 두고 설정 없이 한 번 더 보낸다.
-const geminiThinkingRejected=new Set();
-async function geminiFetchThinking(url,model,options,thinkingLevel){
- const build=think=>({...options.body,generationConfig:{...options.body.generationConfig,...(think?{thinkingConfig:{thinkingLevel}}:{})}});
- const useThinking=!!thinkingLevel&&!geminiThinkingRejected.has(model);
- try{return await geminiFetch(url,{...options,body:build(useThinking)});}
- catch(e){
-  if(useThinking&&e?.upstreamStatus===400){geminiThinkingRejected.add(model);return await geminiFetch(url,{...options,body:build(false)});}
-  throw e;
- }
 }
 const geminiText=candidate=>Array.isArray(candidate?.content?.parts)?candidate.content.parts.filter(p=>p&&typeof p.text==='string').map(p=>p.text).join(''):'';
 function geminiCandidate(data){
@@ -203,11 +190,11 @@ export async function askGemini({apiKey,system,content,maxTokens=8000,model=GEMI
  return {data:parsed,truncated:candidate.finishReason==='MAX_TOKENS'};
 }
 // Natural text from Gemini for the direct photo chat path (no structured output).
-export async function askGeminiText({apiKey,system,content,maxTokens=12000,model=GEMINI_CODE_MODEL,signal,temperature=0.2,onUsage,thinkingLevel}){
+export async function askGeminiText({apiKey,system,content,maxTokens=12000,model=GEMINI_CODE_MODEL,signal,temperature=0.2,onUsage}){
  if(!apiKey)throw geminiNotConfigured();
  const parts=geminiParts(content);
  if(!parts.length)throw new AppError('Gemini 요청 내용을 확인하지 못했습니다.',400);
- const response=await geminiFetchThinking(geminiEndpoint(model),model,{apiKey,signal,body:{systemInstruction:{parts:[{text:system||SYSTEM}]},contents:[{role:'user',parts}],generationConfig:{temperature,maxOutputTokens:maxTokens}}},thinkingLevel);
+ const response=await geminiFetch(geminiEndpoint(model),{apiKey,signal,body:{systemInstruction:{parts:[{text:system||SYSTEM}]},contents:[{role:'user',parts}],generationConfig:{temperature,maxOutputTokens:maxTokens}}});
  let data;try{data=await response.json();}catch{throw new AppError('Gemini 응답을 읽지 못했습니다. 다시 시도해 주세요.',502);}
  if(signal?.aborted)throw geminiTimeout();
  const candidate=geminiCandidate(data);
@@ -217,7 +204,7 @@ export async function askGeminiText({apiKey,system,content,maxTokens=12000,model
  return {response:out,reviewed:false,truncated:candidate.finishReason==='MAX_TOKENS'};
 }
 // Gemini SSE stream. Same trust rule as the Anthropic stream: only text parts are relayed.
-export async function askGeminiTextStream({apiKey,system,content,maxTokens=12000,model=GEMINI_CODE_MODEL,signal,onTextChunk,temperature=0.2,onUsage,thinkingLevel}){
+export async function askGeminiTextStream({apiKey,system,content,maxTokens=12000,model=GEMINI_CODE_MODEL,signal,onTextChunk,temperature=0.2,onUsage}){
  if(!apiKey)throw geminiNotConfigured();
  const parts=geminiParts(content);
  if(!parts.length)throw new AppError('Gemini 요청 내용을 확인하지 못했습니다.',400);
@@ -225,7 +212,7 @@ export async function askGeminiTextStream({apiKey,system,content,maxTokens=12000
  const abortReader=()=>{if(reader)reader.cancel().catch(()=>{});};
  signal?.addEventListener('abort',abortReader,{once:true});
  try{
-  const response=await geminiFetchThinking(geminiEndpoint(model,true),model,{apiKey,signal,body:{systemInstruction:{parts:[{text:system||SYSTEM}]},contents:[{role:'user',parts}],generationConfig:{temperature,maxOutputTokens:maxTokens}}},thinkingLevel);
+  const response=await geminiFetch(geminiEndpoint(model,true),{apiKey,signal,body:{systemInstruction:{parts:[{text:system||SYSTEM}]},contents:[{role:'user',parts}],generationConfig:{temperature,maxOutputTokens:maxTokens}}});
   if(!response.body?.getReader)throw geminiIncomplete();
   reader=response.body.getReader();const decoder=new TextDecoder('utf-8');let buffer='',total=0,count=0,hasText=false,finish=null,usage={input:0,output:0};
   const handle=line=>{
@@ -317,7 +304,7 @@ export async function askTextStreamAI(args){
   for(const model of g.models){
    let usage=emptyUsage();
    try{
-    const result=await askGeminiTextStream({apiKey:g.apiKey,model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal,thinkingLevel:args.thinkingLevel,onUsage:u=>{usage=u;},onTextChunk:delta=>{sent=true;args.onTextChunk(delta);}});
+    const result=await askGeminiTextStream({apiKey:g.apiKey,model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal,onUsage:u=>{usage=u;},onTextChunk:delta=>{sent=true;args.onTextChunk(delta);}});
     await logAIUsage({provider:'gemini',model,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
     return {...result,engine:{provider:'gemini',model}};
    }catch(e){
