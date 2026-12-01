@@ -273,9 +273,26 @@ export async function askAI(args){
  await logAIUsage({provider:'anthropic',model:args.model||MODEL,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
  return {data,engine:{provider:'claude',model:args.model||MODEL}};
 }
+// preferClaude(사진 풀이를 Claude 먼저)가 켜진 요청만 Claude → Gemini 순서로 보낸다. 나머지는 기존처럼 Gemini가 먼저다.
+// Claude가 이미 실패했다면 마지막에 같은 Claude를 다시 부르지 않고 마지막 오류를 돌려준다.
+const claudeEngine={provider:'claude',model:'claude-sonnet-5-5'};
+const claudeStopsChain=(e,signal)=>!!signal?.aborted||(e instanceof AppError&&e.status===504);
 export async function askTextAI(args){
  const g=geminiConfig();
- let fellBack=false;
+ let fellBack=false,claudeFirst=false,lastError=null;
+ if(args.preferClaude&&process.env.ANTHROPIC_API_KEY){
+  claudeFirst=true;
+  let usage=emptyUsage();
+  try{
+   const result=await askText({...args,onUsage:u=>{usage=u;}});
+   await logAIUsage({provider:'anthropic',model:claudeEngine.model,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:false});
+   return {...result,engine:claudeEngine};
+  }catch(e){
+   if(claudeStopsChain(e,args.signal)||!g)throw e;
+   lastError=e;fellBack=true;
+   reportFallback('text',claudeEngine.model,e);
+  }
+ }
  if(g){
   for(const model of g.models){
    let usage=emptyUsage();
@@ -284,41 +301,57 @@ export async function askTextAI(args){
     await logAIUsage({provider:'gemini',model,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
     return {...result,engine:{provider:'gemini',model}};
    }catch(e){
-    fellBack=true;
+    fellBack=true;lastError=e;
     if(args.signal?.aborted||geminiTimeoutError(e))throw e instanceof AppError?e:geminiTimeout();
     reportFallback('text',model,e);
    }
   }
  }
+ if(claudeFirst)throw lastError instanceof AppError?lastError:new AppError('AI 서비스 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.',502);
  let usage=emptyUsage();
  const result=await askText({...args,onUsage:u=>{usage=u;}});
  await logAIUsage({provider:'anthropic',model:'claude-sonnet-5-5',kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
- return {...result,engine:{provider:'claude',model:'claude-sonnet-5-5'}};
+ return {...result,engine:claudeEngine};
 }
 export async function askTextStreamAI(args){
  const g=geminiConfig();
- let fellBack=false;
+ let fellBack=false,claudeFirst=false,lastError=null;
+ // 첫 텍스트 청크가 나간 뒤에는 이미 사용자에게 흘러간 답을 되돌릴 수 없으므로 다른 엔진으로 넘기지 않는다.
+ let sent=false;
+ const relay=delta=>{sent=true;args.onTextChunk(delta);};
+ if(args.preferClaude&&process.env.ANTHROPIC_API_KEY){
+  claudeFirst=true;
+  let usage=emptyUsage();
+  try{
+   const result=await askTextStream({...args,onTextChunk:relay,onUsage:u=>{usage=u;}});
+   await logAIUsage({provider:'anthropic',model:claudeEngine.model,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:false});
+   return {...result,engine:claudeEngine};
+  }catch(e){
+   if(sent||claudeStopsChain(e,args.signal)||!g)throw e;
+   lastError=e;fellBack=true;
+   reportFallback('stream',claudeEngine.model,e);
+  }
+ }
  if(g){
-  // 첫 텍스트 청크가 나간 뒤에는 이미 사용자에게 흘러간 답을 되돌릴 수 없으므로 다른 엔진으로 넘기지 않는다.
-  let sent=false;
   for(const model of g.models){
    let usage=emptyUsage();
    try{
-    const result=await askGeminiTextStream({apiKey:g.apiKey,model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal,onUsage:u=>{usage=u;},onTextChunk:delta=>{sent=true;args.onTextChunk(delta);}});
+    const result=await askGeminiTextStream({apiKey:g.apiKey,model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal,onUsage:u=>{usage=u;},onTextChunk:relay});
     await logAIUsage({provider:'gemini',model,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
     return {...result,engine:{provider:'gemini',model}};
    }catch(e){
-    fellBack=true;
+    fellBack=true;lastError=e;
     if(sent||args.signal?.aborted)throw e instanceof AppError?e:geminiTimeout();
     if(geminiTimeoutError(e))throw e instanceof AppError?e:geminiTimeout();
     reportFallback('stream',model,e);
    }
   }
  }
+ if(claudeFirst)throw lastError instanceof AppError?lastError:new AppError('AI 서비스 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.',502);
  let usage=emptyUsage();
  const result=await askTextStream({...args,onUsage:u=>{usage=u;}});
  await logAIUsage({provider:'anthropic',model:'claude-sonnet-5-5',kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
- return {...result,engine:{provider:'claude',model:'claude-sonnet-5-5'}};
+ return {...result,engine:claudeEngine};
 }
 // Natural text path for direct photo chat. It intentionally does not request structured output.
 export async function askText({system,content,maxTokens=12000,signal,onUsage,effort}){
