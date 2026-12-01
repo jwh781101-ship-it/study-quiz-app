@@ -8,6 +8,7 @@ export const WRONG_DECK_ID = 'wrong-cards';
 
 const text = (value, limit) => (typeof value === 'string' ? value.slice(0, limit) : '');
 const isPlainObject = value => !!value && typeof value === 'object' && !Array.isArray(value);
+const SOURCE_NOTE = /(원문|제공된 자료|입력한 내용|본문|제시문|지문|자료)(에서|에는|에|은|는|의|을|를)/;
 const key = value => String(value == null ? '' : value).normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
 
 export function newId(prefix = 'c') {
@@ -69,7 +70,9 @@ export function cardsFromQuestions(questions) {
     const front = text(q.question, 1500).trim();
     const answer = text(q.answer, 1500).trim();
     if (!front || !answer) continue;
-    const explanation = text(q.explanation, 600).trim();
+    // '원문에서 ~라고 설명합니다' 같은 출처 설명은 암기에 도움이 되지 않아 뒷면에 넣지 않는다.
+    const raw = text(q.explanation, 600).trim();
+    const explanation = SOURCE_NOTE.test(raw) ? '' : raw;
     const card = normalizeCard({ front, back: explanation ? answer + '\n\n' + explanation : answer });
     if (card) cards.push(card);
   }
