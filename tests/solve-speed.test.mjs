@@ -7,7 +7,7 @@ const route = fs.readFileSync(new URL('src/app/api/generate/route.js', root), 'u
 
 test('사진 풀이만 Claude 추론 수준을 낮추고 출제는 건드리지 않는다', () => {
   assert.match(route, /const PHOTO_SOLVE_EFFORT='medium';/);
-  assert.match(route, /\.\.\.\(operation==='photo_chat_solve'\?\{effort:PHOTO_SOLVE_EFFORT\}:\{\}\)/);
+  assert.match(route, /\.\.\.\(operation==='photo_chat_solve'\?\{effort:PHOTO_SOLVE_EFFORT,preferClaude:process\.env\.PHOTO_SOLVE_ENGINE==='claude'\}:\{\}\)/);
 });
 
 test('Claude 일반·스트리밍 호출 모두 추론 수준 옵션을 받는다', () => {
