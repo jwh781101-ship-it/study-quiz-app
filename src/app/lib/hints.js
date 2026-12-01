@@ -33,3 +33,11 @@ export function structuredHints(solution) {
   const list = [solution.hint1, solution.hint2, solution.hint3];
   return list.filter(item => typeof item === 'string' && item.trim()).map(item => item.trim());
 }
+
+// 한 페이지에 문제가 여러 개일 때 답변이 길어져 오래 걸리므로, 기본은 핵심 풀이만 간결하게 요청한다.
+export const BRIEF_INSTRUCTION = '[풀이 방식] 문제가 여러 개면 문제마다 핵심 풀이 과정만 간결하게 보여 주세요. 필요한 식 전개와 계산 위주로 쓰고 서론과 반복 설명은 생략하며, 마지막에 정답을 번호별로 한 줄씩 요약해 주세요. 문제 속 오류나 불확실한 부분은 짧게 알려 주세요.';
+export function briefSupplement(userText) {
+  const base = typeof userText === 'string' ? userText.trim() : '';
+  const room = Math.max(0, SUPPLEMENT_LIMIT - BRIEF_INSTRUCTION.length - 2);
+  return (base ? base.slice(0, room) + '\n\n' : '') + BRIEF_INSTRUCTION;
+}

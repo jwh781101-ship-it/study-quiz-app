@@ -1,6 +1,6 @@
 import { after } from 'next/server';
 import { AppError, MODEL, text, obj, str, arr, askAI, askTextAI, askTextStreamAI, SYSTEM, readBody, errorResponse, serviceDb, usage, validQuiz, balanceChoiceAnswers, MAX_QUIZ_QUESTIONS } from '../../lib/ai-server';
-import { jobKindFor, newJobToken, hashJobToken, createJob, finishJob, failJob, jobErrorText, isMissingJobsTable } from '../../lib/ai-jobs';
+import { jobKindFor, newJobToken, hashJobToken, createJob, finishJob, failJob, progressJob, jobErrorText, isMissingJobsTable } from '../../lib/ai-jobs';
 export const maxDuration=120;
 export const runtime='nodejs';
 // 문항 수가 늘어난 만큼 출력 토큰을 함께 늘린다. 모델 출력 한도 안에서(사진 풀이와 같은 20,000) 멈춘다.
@@ -248,12 +248,18 @@ function photoChatArgs(operation,payload,controller){
 }
 
 // 요청 하나를 실제로 처리한다. 즉시 응답하는 동기 요청과 백그라운드 Job 이 같은 코드를 쓴다.
-async function runOperation(operation,payload,controller,start){
+async function runOperation(operation,payload,controller,start,hooks={}){
  let engine={provider:'claude',model:MODEL};
  const ai=async args=>{const out=await askAI(args);engine=out.engine;return out.data;};
  let result;
  if(operation==='photo_chat_solve'||operation==='photo_chat_quiz'){
-  result=await abortable(askTextAI(photoChatArgs(operation,payload,controller)),controller.signal);
+  const args=photoChatArgs(operation,payload,controller);
+  if(hooks.onPartial&&operation==='photo_chat_solve'){
+   // 백그라운드 작업은 답변이 만들어지는 대로 조금씩 기록해 화면이 진행 중인 풀이를 바로 보여 줄 수 있게 한다.
+   let acc='';
+   const done=await abortable(askTextStreamAI({...args,onTextChunk:delta=>{acc+=delta;hooks.onPartial(acc);}}),controller.signal);
+   result={response:acc,reviewed:false,truncated:!!done.truncated};
+  }else result=await abortable(askTextAI(args),controller.signal);
   delete result.engine;
  }
  if(operation==='extract'){
@@ -314,7 +320,10 @@ async function startBackgroundJob(db,operation,payload,jobKind,start){
    const controller=new AbortController();
    const timer=setTimeout(()=>controller.abort(),JOB_DEADLINE_MS);
    try{
-    const result=await runOperation(operation,payload,controller,start);
+    let lastSent=0,lastText='',chain=Promise.resolve();
+    const onPartial=text=>{const now=Date.now();if(text===lastText||now-lastSent<900)return;lastSent=now;lastText=text;chain=chain.then(()=>progressJob(db,job.id,text)).catch(()=>{});};
+    const result=await runOperation(operation,payload,controller,start,{onPartial});
+    await chain;
     await finishJob(db,job.id,result);
    }catch(e){
     if(!(e instanceof AppError))console.error('ai_jobs run failed',e?.code||e?.message);

@@ -30,7 +30,7 @@ export async function GET(request, context) {
   }
   if (job.status === 'done') return Response.json({ status: 'done', kind: job.kind, result: job.result ?? null }, { headers: NO_STORE });
   if (job.status === 'error') return Response.json({ status: 'error', kind: job.kind, error: job.error || '요청을 처리하지 못했습니다. 다시 시도해 주세요.' }, { headers: NO_STORE });
-  return Response.json({ status: 'pending', kind: job.kind, startedAt: job.createdAt || null }, { headers: NO_STORE });
+  return Response.json({ status: 'pending', kind: job.kind, startedAt: job.createdAt || null, ...(job.partial ? { partial: job.partial } : {}) }, { headers: NO_STORE });
 }
 
 export async function POST() {

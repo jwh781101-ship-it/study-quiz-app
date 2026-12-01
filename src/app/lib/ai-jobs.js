@@ -78,6 +78,15 @@ export async function finishJob(db, id, result) {
   return true;
 }
 
+// 처리 중인 답변 일부를 기록한다. 이미 끝난 작업은 덮어쓰지 않는다(status가 pending일 때만).
+export const MAX_PARTIAL = 30000;
+export async function progressJob(db, id, partial) {
+  if (!db || !isJobId(id) || typeof partial !== 'string' || !partial) return false;
+  const { error } = await db.from('ai_jobs').update({ result: { partial: partial.slice(0, MAX_PARTIAL) } }).eq('id', id).eq('status', 'pending');
+  if (error) return false;
+  return true;
+}
+
 export async function failJob(db, id, message) {
   if (!db || !isJobId(id)) return false;
   const { error } = await db.from('ai_jobs').update({ status: 'error', error_message: String(message || '').slice(0, 300), result: null }).eq('id', id);
@@ -109,5 +118,6 @@ export async function loadJob(db, id, token) {
   const status = data.status === 'done' || data.status === 'error' ? data.status : 'pending';
   if (status === 'done') return { status, result: data.result, kind: data.kind, createdAt: data.created_at };
   if (status === 'error') return { status, error: typeof data.error_message === 'string' && data.error_message.trim() ? data.error_message : '요청을 처리하지 못했습니다. 다시 시도해 주세요.', kind: data.kind, createdAt: data.created_at };
-  return { status, kind: data.kind, createdAt: data.created_at };
+  const partial = data.result && typeof data.result === 'object' && typeof data.result.partial === 'string' ? data.result.partial.slice(0, MAX_PARTIAL) : '';
+  return { status, kind: data.kind, createdAt: data.created_at, partial };
 }
