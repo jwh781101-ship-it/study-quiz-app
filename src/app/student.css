@@ -127,3 +127,54 @@ p,.tile span,.mate-bubble,.mission-copy span,.local-note{text-wrap:pretty}
 .switch-row input:checked{background:#4c63df}
 .switch-row input:checked:before{transform:translateX(18px)}
 .switch-note{font-size:13px;margin:4px 0 12px!important}
+
+/* 오늘의 복습 안내(홈) */
+.home-review{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px;padding:16px 18px;background:#fff;border:1px solid #cdd6f6;border-radius:16px;box-shadow:0 5px 18px rgba(76,99,223,.07)}
+.home-review-copy{min-width:0}.home-review-copy b{display:block;font-size:15px;letter-spacing:-.02em}.home-review-copy span{display:block;margin-top:3px;font-size:13px;color:#505c6f}
+.home-review-actions{display:flex;gap:8px;flex:none}.home-review-actions button{min-height:44px;padding:9px 14px;font-size:14px;white-space:nowrap}
+@media(max-width:560px){.home-review{flex-direction:column;align-items:stretch}.home-review-actions button{flex:1}}
+
+/* 오답 복습과 암기 카드 공통 */
+.rv-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:15px 17px;background:#fff;border:1px solid #cdd6f6;border-radius:16px}
+.rv-banner b{display:block;font-size:15px;color:#172438}.rv-banner span{display:block;margin-top:3px;font-size:13px;color:#505c6f}
+.rv-banner button{flex:none;min-height:44px;padding:9px 16px;font-size:14px;white-space:nowrap}
+.rv-wrap{max-width:640px;margin:0 auto}
+.rv-progress{height:7px;border-radius:20px;background:#e9ecf3;overflow:hidden;margin:6px 0 10px}.rv-progress>div{height:100%;background:#4c63df;border-radius:20px;transition:width .25s}
+.rv-meta{margin:0 0 10px;font-size:13px;color:#596579}
+.rv-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 5px 20px rgba(24,32,47,.03)}
+.rv-q{margin:0;font-size:17px;font-weight:700;line-height:1.65;white-space:pre-wrap;color:#18202f}
+.rv-opts{display:grid;gap:8px;margin-top:14px}
+.rv-opt{text-align:left;min-height:52px;padding:12px 14px;border:1.5px solid #dfe4ec;background:#fff;border-radius:14px;font-size:15px;line-height:1.55;color:#18202f;white-space:pre-wrap;overflow-wrap:anywhere}
+.rv-opt:disabled{opacity:1;cursor:default}
+.rv-opt.ok{border-color:#2fa47a;background:#f1fbf6;color:#14503a;font-weight:700}
+.rv-opt.no{border-color:#d0382b;background:#fff4f2;color:#8d2419}
+.rv-write{margin-top:14px}.rv-write textarea{width:100%;min-height:92px;margin:8px 0 12px}
+.rv-sub{margin:6px 0;font-size:13px;line-height:1.6;color:#505c6f}
+.rv-result{margin-top:16px}
+.rv-good{margin:0 0 10px;font-weight:800;color:#0f7a55}.rv-bad{margin:0 0 10px;font-weight:800;color:#bf2318}
+.rv-label{margin:0 0 4px;font-size:12px;font-weight:800;color:#4458c4}
+.rv-ans{margin:0 0 8px;font-size:17px;font-weight:800;color:#14503a;white-space:pre-wrap;overflow-wrap:anywhere}
+.rv-expl{margin:12px 0 14px;padding:12px 14px;background:#f5f6fb;border-radius:12px}.rv-expl p{margin:0;font-size:14px;line-height:1.7;color:#344257;white-space:pre-wrap}
+.rv-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.rv-actions button{flex:1;min-width:120px;min-height:48px}
+.rv-done{text-align:center}.rv-done h2{margin:4px 0 8px}.rv-big{margin:6px 0;font-size:22px;font-weight:800;color:#3449b2}
+
+/* 암기 카드 */
+.fc-face{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;width:100%;min-height:240px;padding:24px 20px;border:1.5px solid #cdd6f6;border-radius:20px;background:#fff;color:#18202f;text-align:center;box-shadow:0 8px 26px rgba(24,32,47,.05)}
+.fc-face.back{background:#f2f5ff;border-color:#4c63df}
+.fc-side{font-size:12px;font-weight:800;letter-spacing:.04em;color:#4458c4}
+.fc-text{font-size:20px;font-weight:700;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.fc-hint{font-size:12px;color:#596579}
+.fc-reveal{margin-top:14px}.fc-actions{margin-top:14px}
+.fc-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.fc-tools button{flex:1;min-width:140px;min-height:46px;font-size:14px}
+.fc-deck-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.fc-deck h2{margin:0 0 2px;font-size:18px}.fc-deck .muted{margin:0}
+.fc-stats{margin:10px 0 0;font-size:13px;color:#3d4a60;font-weight:600}
+.fc-del{flex:none;width:40px;height:40px;min-height:40px;border:0;background:none;font-size:22px;color:#68758a;border-radius:10px}
+.fc-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.fc-list li{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:12px 14px;background:#f6f7fb;border-radius:12px}
+.fc-list b{display:block;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.fc-list span{display:block;margin-top:3px;font-size:13px;color:#465267;white-space:pre-wrap;overflow-wrap:anywhere}.fc-list em{display:block;margin-top:4px;font-size:12px;font-style:normal;color:#3449b2;font-weight:700}
+.fc-root textarea{width:100%;min-height:76px}
+
+/* 힌트 한 단계씩 */
+.ladder-list{list-style:none;margin:12px 0 14px;padding:0;display:grid;gap:10px}
+.ladder-list li{padding:12px 14px;background:#f2f5ff;border-left:4px solid #4c63df;border-radius:10px}
+.ladder-list b{font-size:13px;color:#3449b2}.ladder-list p{margin:5px 0 0;font-size:15px;line-height:1.7;color:#18202f;overflow-wrap:anywhere}
