@@ -26,6 +26,12 @@ test('문제를 카드로 바꿀 때 보기는 빼고 질문과 정답·해설�
   assert.notEqual(cards[0].id, cards[1].id);
 });
 
+test('출처만 설명하는 해설은 카드 뒷면에 넣지 않는다', () => {
+  const cards = f.cardsFromQuestions([{ question: '광합성이 일어나는 곳은?', answer: '엽록체', explanation: '원문에 광합성은 엽록체에서 일어난다고 나와 있습니다.' }, { question: '기공의 역할은?', answer: '기체 출입', explanation: '잎 뒷면에 많아 기체가 드나든다.' }]);
+  assert.equal(cards[0].back, '엽록체');
+  assert.equal(cards[1].back, '기체 출입\n\n잎 뒷면에 많아 기체가 드나든다.');
+});
+
 test('오답노트도 같은 방식으로 카드가 된다', () => {
   const cards = f.wrongNotesToCards([{ question: '문제', answer: '답', explanation: '풀이', myAnswer: '내 답' }, { question: '', answer: 'x' }, 'bad']);
   assert.equal(cards.length, 1);
