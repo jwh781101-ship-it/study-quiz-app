@@ -53,6 +53,10 @@ test('답변 끝의 확인불가 표시에서 번호를 뽑고 화면용 글에�
   assert.deepEqual(hints.parseUnreadable('[확인불가: 3, 3, 4]').numbers, ['3', '4']);
   assert.equal(hints.parseUnreadable('[확인불가: 1,2,3,4,5,6,7,8,9,10]').numbers.length, 8);
   assert.deepEqual(hints.parseUnreadable(undefined), { numbers: [], text: '' });
+  // 못 읽은 문제와 읽었지만 의심스러운 문제 표시를 함께 모은다.
+  const both = hints.parseUnreadable('풀이\n[확인불가: 3]\n[불확실: 6, 8]');
+  assert.deepEqual(both.numbers, ['3', '6', '8']);
+  assert.equal(both.text, '풀이');
   assert.deepEqual(hints.parseUnreadable('[확인불가: 문제가 아주아주 길게 적혀 있는 문장입니다]').numbers, []);
 });
 
@@ -60,6 +64,8 @@ test('풀이 요청 문장은 판독 불가 표시 지시를 붙이고 서버 �
   const plain = hints.solveSupplement('3번만', { brief: false });
   assert.ok(plain.startsWith('3번만\n\n'));
   assert.ok(plain.endsWith(hints.UNREADABLE_INSTRUCTION));
+  assert.match(hints.UNREADABLE_INSTRUCTION, /\[확인불가: 3, 7\]/);
+  assert.match(hints.UNREADABLE_INSTRUCTION, /\[불확실: 6, 8\]/);
   assert.ok(!plain.includes(hints.BRIEF_INSTRUCTION));
   const brief = hints.solveSupplement('', { brief: true });
   assert.ok(brief.includes(hints.BRIEF_INSTRUCTION) && brief.endsWith(hints.UNREADABLE_INSTRUCTION));
@@ -78,7 +84,7 @@ test('확대 재시도 문장은 번호와 구역 설명을 담고 판독 불가
 });
 
 test('풀이 화면은 판독 불가 번호가 있을 때만 자동으로 확대해 다시 풀고 결과를 따로 보여 준다', () => {
-  assert.match(solver, /if\(photo&&!hintOnly\)runZoom\(data\.response,images,text,brief\)/);
+  assert.match(solver, /if\(photo&&!hintOnly\)runZoom\(data\.response,images,'',brief\)/);
   assert.match(solver, /const numbers=parseUnreadable\(response\)\.numbers;\s*if\(!numbers\.length\)return;/);
   assert.match(solver, /sources\.length>MAX_ZOOM_SOURCES/);
   assert.match(solver, /zoomSupplement\(userText,numbers,\{grid:grid\.label,brief:briefOn\}\)/);
