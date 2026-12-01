@@ -293,7 +293,7 @@ export async function askTextAI(args){
   for(const model of g.models){
    let usage=emptyUsage();
    try{
-    const result=await askGeminiText({apiKey:g.apiKey,model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal,thinkingLevel:args.thinkingLevel,onUsage:u=>{usage=u;}});
+    const result=await askGeminiText({apiKey:g.apiKey,model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal,onUsage:u=>{usage=u;}});
     await logAIUsage({provider:'gemini',model,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
     return {...result,engine:{provider:'gemini',model}};
    }catch(e){
