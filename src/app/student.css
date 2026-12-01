@@ -72,3 +72,23 @@ html{scroll-padding-bottom:100px;color-scheme:light}body,button,input,textarea,s
 .solution-solo.solution-neutral .solution-body{color:#3d4759}
 .solution-solo.solution-neutral .solution-source{border-top-color:#dde3ec;color:#586477}
 @media(max-width:380px){.q-card .option{gap:8px}.option .opt-badge{font-size:10px;padding:2px 8px}}
+
+/* 휴대폰 줄바꿈: 한글은 단어 단위로 줄을 바꾸고, 제목은 줄 길이를 고르게 맞춘다 (아이폰 사파리·안드로이드 크롬 공통) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+h1,h2,h3,.tile b,.section-title,.mission-copy b{text-wrap:balance}
+p,.tile span,.mate-bubble,.mission-copy span,.local-note{text-wrap:pretty}
+.hero-index span,.date-pill,.level-pill,.mission-state,.navbtn,.eyebrow,.section-kicker{white-space:nowrap}
+.section-head>span{text-align:right;text-wrap:balance}
+@media(max-width:560px){
+.hero-index{display:none}
+.grid{gap:10px}
+.tile{flex-direction:column;align-items:flex-start;gap:10px;min-height:0;padding:16px 14px 18px}
+.tile b{margin:0 0 4px;line-height:1.35;padding-right:14px}
+.tile span{font-size:13px;line-height:1.5}
+.tile .tile-arrow{top:14px;bottom:auto;right:13px}
+.grid .tile:last-child:nth-child(odd){grid-column:1/-1}
+.section-head{align-items:flex-end}
+.section-head>span{font-size:12px;max-width:9em}
+}
+@media(max-width:380px){.tile span{font-size:12.5px}.tile{padding:14px 12px 16px}}
