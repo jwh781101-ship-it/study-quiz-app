@@ -26,6 +26,7 @@ export default function LegalLayout({ title, updated, children }) {
       <div style={styles.top}>
         <a href="/" style={{ color: '#334e7d', fontWeight: 800, textDecoration: 'none' }}>← AI시험도우미 홈</a>
         <div style={styles.links}>
+          <a href="/company" style={{ color: '#334e7d', textDecoration: 'none' }}>회사 소개</a>
           <a href="/privacy" style={{ color: '#334e7d', textDecoration: 'none' }}>개인정보처리방침</a>
           <a href="/terms" style={{ color: '#334e7d', textDecoration: 'none' }}>이용약관</a>
         </div>
