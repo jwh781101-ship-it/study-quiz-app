@@ -27,7 +27,7 @@ test('회원탈퇴는 본인 토큰으로 DELETE /api/account 를 호출하고 �
 
 test('로그인하면 학습 기록을 받아 병합하고 이후 변경을 서버에 올린다', () => {
   assert.match(page, /syncStudyData\(\)/);
-  assert.match(page, /normalizeMate\(r\.data\.mate_state\)/);
+  assert.match(page, /normalizeMate\(d\.mate_state\)/);
   assert.match(page, /if\(gain\.earned>0&&saveMate\(gain\.state\)\)setReward\(gain\);queueStudyPush\(\)/);
   assert.match(page, /queueStudyPush\(\)\}/);
 });
@@ -46,7 +46,7 @@ test('메이트 꾸미기 저장도 동기화를 유발한다', () => {
 
 test('동기화 클라이언트는 비회원이면 아무것도 올리지 않는다', () => {
   assert.match(client, /if \(!token\) return remember\(\{ state: 'guest'/);
-  assert.match(client, /mergeStudyData\(readLocalStudyData\(\), body\?\.data\)/);
+  assert.match(client, /mergeStudyData\(local, serverRev \? body\.data : null\)/);
   assert.match(client, /available === false/);
 });
 

@@ -4,7 +4,10 @@ import fs from 'node:fs';
 const root = new URL('../', import.meta.url);
 
 const mateURL = 'data:text/javascript;base64,' + Buffer.from(fs.readFileSync(new URL('src/app/lib/mate.js', root), 'utf8')).toString('base64');
-const syncCode = fs.readFileSync(new URL('src/app/lib/study-sync.js', root), 'utf8').replace("'./mate'", JSON.stringify(mateURL));
+const toDataURL = code => 'data:text/javascript;base64,' + Buffer.from(code).toString('base64');
+const syncReviewURL = toDataURL(fs.readFileSync(new URL('src/app/lib/review.js', root), 'utf8'));
+const syncFlashURL = toDataURL(fs.readFileSync(new URL('src/app/lib/flashcards.js', root), 'utf8').replace("'./review'", JSON.stringify(syncReviewURL)));
+const syncCode = fs.readFileSync(new URL('src/app/lib/study-sync.js', root), 'utf8').replace("'./mate'", JSON.stringify(mateURL)).replace("'./flashcards'", JSON.stringify(syncFlashURL)).replace("'./review'", JSON.stringify(syncReviewURL));
 const syncURL = 'data:text/javascript;base64,' + Buffer.from(syncCode).toString('base64');
 const storeCode = fs.readFileSync(new URL('src/app/lib/study-store.js', root), 'utf8').replace("import { createClient } from '@supabase/supabase-js';", 'const createClient=(...a)=>globalThis.__client(...a);');
 const storeURL = 'data:text/javascript;base64,' + Buffer.from(storeCode).toString('base64');
@@ -45,9 +48,10 @@ function client() {
           return this;
         },
         maybeSingle: async () => ({ data: options.row ?? null, error: options.selectError || null }),
-        upsert: async (values, config) => {
+        upsert: (values, config) => {
           calls.push(['upsert', table, values, config]);
-          return { error: options.upsertError || null };
+          const result = { error: options.upsertError || null };
+          return Object.assign(Promise.resolve(result), { select: () => ({ single: async () => ({ data: { updated_at: '2026-12-03T00:00:00Z' }, error: options.upsertError || null }) }) });
         },
         delete: () => ({
           eq: async (column, value) => {
@@ -210,4 +214,43 @@ test('회원탈퇴 중 다른 DB 오류는 계정을 지우지 않고 실패한�
   const response = await accountRoute.DELETE(new Request('https://app.test/api/account', { method: 'DELETE', headers: authed }));
   assert.equal(response.status, 500);
   assert.ok(!calls.some(c => c[0] === 'deleteUser'));
+});
+
+test('PUT 은 암기 카드·단어장·설정(extras)을 정규화해 저장한다', async () => {
+  const response = await studyRoute.PUT(request('PUT', {
+    data: { wrong_notes: [], extras: { flash_decks: [{ id: 'd1', title: '덱', cards: [{ id: 'c1', front: '앞', back: '뒤' }, { front: '', back: 'x' }] }], bookmarks: [{ word: 'apple', meaning: '사과' }, { word: '' }], prefs: { character: 'cat', hideMate: 'x' } } },
+    baseRev: null,
+  }, authed));
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.updated_at, '2026-12-03T00:00:00Z');
+  const upsert = calls.find(c => c[0] === 'upsert');
+  assert.equal(upsert[2].extras.flash_decks[0].cards.length, 1);
+  assert.deepEqual(upsert[2].extras.bookmarks, [{ word: 'apple', meaning: '사과' }]);
+  assert.deepEqual(upsert[2].extras.prefs, { character: 'cat', hideMate: '' });
+});
+
+test('PUT 은 다른 기기가 먼저 저장했다면 덮어쓰지 않고 409 와 서버 기록을 돌려준다', async () => {
+  options.row = { wrong_notes: [{ id: 7, question: '서버 문제', answer: '정답' }], study_stats: {}, mate_state: {}, dday: {}, extras: {}, updated_at: '2026-12-03T00:00:09Z' };
+  const response = await studyRoute.PUT(request('PUT', { data: { wrong_notes: [] }, baseRev: '2026-12-03T00:00:01Z' }, authed));
+  assert.equal(response.status, 409);
+  const body = await response.json();
+  assert.equal(body.conflict, true);
+  assert.equal(body.data.wrong_notes[0].id, 7);
+  assert.equal(body.updated_at, '2026-12-03T00:00:09Z');
+  assert.ok(!calls.some(c => c[0] === 'upsert'));
+});
+
+test('PUT 은 마지막으로 받은 서버 버전과 같으면 저장한다', async () => {
+  options.row = { wrong_notes: [], study_stats: {}, mate_state: {}, dday: {}, extras: {}, updated_at: '2026-12-03T00:00:09Z' };
+  const response = await studyRoute.PUT(request('PUT', { data: { wrong_notes: [] }, baseRev: '2026-12-03T00:00:09Z' }, authed));
+  assert.equal(response.status, 200);
+  assert.ok(calls.some(c => c[0] === 'upsert'));
+});
+
+test('PUT 은 extras 가 없는 예전 요청이면 서버의 extras 를 건드리지 않는다', async () => {
+  const response = await studyRoute.PUT(request('PUT', { wrong_notes: [] }, authed));
+  assert.equal(response.status, 200);
+  const upsert = calls.find(c => c[0] === 'upsert');
+  assert.ok(!('extras' in upsert[2]));
 });
