@@ -133,3 +133,43 @@ test('일반 계정이 plan 값을 마스터로 바꿀 수 없다(등급은 서�
   assert.doesNotMatch(source, /body\.plan|request\.headers\.get\('x-plan/);
   assert.match(source, /row\?\.plan&&Object\.hasOwn\(LIMITS,row\.plan\)/);
 });
+
+test('master_emails 에 있는 확인된 이메일은 마스터로 본다', async () => {
+  const base = globalThis.__client;
+  const memberWithEmail = (email, confirmed = '2026-01-01T00:00:00Z') => {
+    globalThis.__client = () => {
+      const client = base();
+      client.auth.getUser = async () => ({ data: { user: { id: 'u-1', email, email_confirmed_at: confirmed } } });
+      const from = client.from;
+      client.from = table => (table === 'master_emails'
+        ? { select() { return this; }, eq(_column, value) { this.value = value; return this; }, async maybeSingle() { return { data: this.value === 'suyeon120424@gmail.com' ? { email: this.value } : null, error: null }; } }
+        : from(table));
+      return client;
+    };
+    return new Request('https://app.test/api/generate', { method: 'POST', headers: { authorization: 'Bearer token-2' } });
+  };
+  const daughter = await server.usage(memberWithEmail('Suyeon120424@Gmail.com'));
+  assert.equal(daughter.plan, 'master');
+  assert.equal(daughter.unlimited, true);
+  row.daily_count = 5000;
+  await server.usage(memberWithEmail('suyeon120424@gmail.com'), true);
+  const other = await server.usage(memberWithEmail('other@gmail.com'));
+  assert.equal(other.plan, 'free');
+  const unconfirmed = await server.usage(memberWithEmail('suyeon120424@gmail.com', null));
+  assert.equal(unconfirmed.plan, 'free');
+  const synthetic = await server.usage(memberWithEmail('suyeon120424@id.aistudy.invalid'));
+  assert.equal(synthetic.plan, 'free');
+});
+
+test('master_emails 표가 없거나 오류가 나도 일반 등급으로 계속된다', async () => {
+  const base = globalThis.__client;
+  globalThis.__client = () => {
+    const client = base();
+    client.auth.getUser = async () => ({ data: { user: { id: 'u-1', email: 'suyeon120424@gmail.com', email_confirmed_at: '2026-01-01T00:00:00Z' } } });
+    const from = client.from;
+    client.from = table => (table === 'master_emails' ? { select() { return this; }, eq() { return this; }, maybeSingle: async () => ({ data: null, error: { code: '42P01' } }) } : from(table));
+    return client;
+  };
+  const info = await server.usage(new Request('https://app.test/api/generate', { method: 'POST', headers: { authorization: 'Bearer token-3' } }));
+  assert.equal(info.plan, 'free');
+});
