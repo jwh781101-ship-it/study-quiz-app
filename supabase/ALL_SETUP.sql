@@ -134,3 +134,17 @@ comment on function public.cleanup_ai_jobs() is '오래된 ai_jobs 행을 정리
 -- 여러 번 실행해도 안전합니다. 적용 전에도 앱은 동작하지만 이 항목들은 서버에 저장되지 않습니다.
 alter table public.user_study_data add column if not exists extras jsonb not null default '{}'::jsonb;
 comment on column public.user_study_data.extras is '암기 카드 덱(flash_decks), 영어 단어장(bookmarks), 기기 설정(prefs)';
+
+-- ============================================================
+-- 004_master_emails.sql
+-- ============================================================
+-- 운영자·가족 계정을 무제한(마스터)으로 지정하는 이메일 목록.
+-- 서버(service role)만 읽는다: RLS 를 켜고 정책을 만들지 않았으므로 앱 사용자는 접근할 수 없다.
+-- 목록의 이메일로 확인된(구글 등) 계정은 가입 여부와 상관없이 AI 사용 한도가 없다.
+create table if not exists public.master_emails (
+  email text primary key check (email = lower(email)),
+  note text,
+  created_at timestamptz not null default now()
+);
+alter table public.master_emails enable row level security;
+-- 예: insert into public.master_emails (email, note) values ('someone@gmail.com', '설명') on conflict (email) do nothing;
