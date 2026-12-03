@@ -114,3 +114,22 @@ test('사진 채점에서 베타 표시를 없앴다', () => {
   assert.doesNotMatch(read('src/app/page.js'), /사진 채점 · 베타/);
   assert.doesNotMatch(read('src/app/terms/page.js'), /채점\(베타\)/);
 });
+
+test('마스터 등급 계정은 횟수 제한 없이 쓰고 화면에는 무제한으로 보인다', async () => {
+  row = { daily_count: 4000, last_used_date: today(), plan: 'master' };
+  const info = await server.usage(member());
+  assert.equal(info.plan, 'master');
+  assert.equal(info.unlimited, true);
+  assert.equal(info.total, null);
+  assert.equal(info.canUse, true);
+  await server.usage(member(), true);
+  await server.usage(member(), true, 1);
+  assert.equal(row.daily_count, 4005);
+  assert.equal(usageClient.usageText(usageClient.describeUsage(JSON.parse(JSON.stringify(info)))), '마스터 AI 무제한');
+});
+
+test('일반 계정이 plan 값을 마스터로 바꿀 수 없다(등급은 서버 DB 값만 쓴다)', () => {
+  const source = read('src/app/lib/ai-server.js');
+  assert.doesNotMatch(source, /body\.plan|request\.headers\.get\('x-plan/);
+  assert.match(source, /row\?\.plan&&Object\.hasOwn\(LIMITS,row\.plan\)/);
+});
