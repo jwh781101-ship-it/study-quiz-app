@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const root = new URL('../', import.meta.url);
 const mateURL = 'data:text/javascript;base64,' + Buffer.from(fs.readFileSync(new URL('src/app/lib/mate.js', root), 'utf8')).toString('base64');
-const syncCode = fs.readFileSync(new URL('src/app/lib/study-sync.js', root), 'utf8').replace("'./mate'", JSON.stringify(mateURL));
+const toDataURL = code => 'data:text/javascript;base64,' + Buffer.from(code).toString('base64');
+const syncReviewURL = toDataURL(fs.readFileSync(new URL('src/app/lib/review.js', root), 'utf8'));
+const syncFlashURL = toDataURL(fs.readFileSync(new URL('src/app/lib/flashcards.js', root), 'utf8').replace("'./review'", JSON.stringify(syncReviewURL)));
+const syncCode = fs.readFileSync(new URL('src/app/lib/study-sync.js', root), 'utf8').replace("'./mate'", JSON.stringify(mateURL)).replace("'./flashcards'", JSON.stringify(syncFlashURL)).replace("'./review'", JSON.stringify(syncReviewURL));
 const sync = await import('data:text/javascript;base64,' + Buffer.from(syncCode).toString('base64'));
 
 const note = (id, extra = {}) => ({ id, date: '2026. 11. 29.', subject: '과학', grade: '중2', question: '문제 ' + id, options: ['① 하나', '② 둘'], answer: '① 하나', myAnswer: '② 둘', explanation: '해설', ...extra });
@@ -91,7 +94,7 @@ test('전체 병합은 네 영역을 모두 돌려주고 반복 실행에 안전
   const local = { wrong_notes: [note(1)], study_stats: { totalQuiz: 1, totalCorrect: 1, totalQuestions: 2, subjectStats: { 과학: { total: 2, correct: 1 } }, recentDates: [] }, mate_state: { xp: 10 }, dday: { date: '', label: '' } };
   const remote = { wrong_notes: [note(2)], study_stats: { totalQuiz: 2, totalCorrect: 2, totalQuestions: 4, subjectStats: { 수학: { total: 2, correct: 1 } }, recentDates: [] }, mate_state: { xp: 20 }, dday: { date: '2026-12-01', label: '기말' } };
   const merged = sync.mergeStudyData(local, remote);
-  assert.deepEqual(Object.keys(merged).sort(), ['dday', 'mate_state', 'study_stats', 'wrong_notes']);
+  assert.deepEqual(Object.keys(merged).sort(), ['dday', 'extras', 'mate_state', 'study_stats', 'wrong_notes']);
   assert.equal(merged.wrong_notes.length, 2);
   assert.equal(merged.mate_state.xp, 20);
   assert.equal(merged.dday.date, '2026-12-01');
@@ -100,7 +103,7 @@ test('전체 병합은 네 영역을 모두 돌려주고 반복 실행에 안전
 
 test('서버 입력 정규화는 알 수 없는 필드를 버린다', () => {
   const record = sync.normalizeStudyRecord({ wrong_notes: [note(1)], study_stats: { totalQuiz: 'x' }, mate_state: null, dday: null, injected: 'drop' });
-  assert.deepEqual(Object.keys(record).sort(), ['dday', 'mate_state', 'study_stats', 'wrong_notes']);
+  assert.deepEqual(Object.keys(record).sort(), ['dday', 'extras', 'mate_state', 'study_stats', 'wrong_notes']);
   assert.equal(record.study_stats.totalQuiz, 0);
   assert.equal(record.mate_state.xp, 0);
 });
