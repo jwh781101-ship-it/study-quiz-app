@@ -1,6 +1,6 @@
 'use client';
 // 로그인 방법 선택: 구글 또는 '아이디 + 비밀번호'(이메일이 없는 학생·일반 사용자용).
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from './supabase';
 import { checkUsername, checkPassword, normalizeUsername, usernameToEmail, isIdAccountEmail } from './lib/account-id';
 
@@ -115,4 +115,45 @@ export function PasswordChange({ user, onMessage }) {
     {error && <p className="error" role="alert">{error}</p>}
     <div className="row" style={{ marginTop: 10 }}><button className="primary" type="submit" disabled={busy}>{busy ? '바꾸는 중...' : '비밀번호 바꾸기'}</button><button className="secondary" type="button" disabled={busy} onClick={() => { setOpen(false); setError(''); }}>취소</button></div>
   </form>;
+}
+
+// 아이디 계정에 구글 계정을 연결해 둔다. 비밀번호를 잊어도 구글로 같은 계정에 들어올 수 있고,
+// 유료 결제 전에 필요한 '복구 수단'이 된다. 이미 다른 계정으로 쓰이는 구글 계정은 연결할 수 없다.
+export function LinkGoogle({ user, onMessage }) {
+  const [identities, setIdentities] = useState(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!user || !isIdAccountEmail(user.email)) return;
+    let live = true;
+    supabase.auth.getUserIdentities()
+      .then(({ data }) => { if (live) setIdentities(Array.isArray(data?.identities) ? data.identities : []); })
+      .catch(() => { if (live) setIdentities([]); });
+    return () => { live = false; };
+  }, [user?.id]);
+  if (!user || !isIdAccountEmail(user.email) || identities === null) return null;
+  const google = identities.find(item => item.provider === 'google');
+
+  const link = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.linkIdentity({ provider: 'google', options: { redirectTo: window.location.origin + '/auth/callback' } });
+      if (error) {
+        onMessage(/already|exists/i.test(error.message || '') ? '이 구글 계정은 이미 다른 계정으로 쓰이고 있어서 연결할 수 없어요.' : '구글 계정을 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+        setBusy(false);
+      }
+    } catch {
+      onMessage('구글 계정을 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      setBusy(false);
+    }
+  };
+
+  if (google) {
+    const mail = google.identity_data?.email;
+    return <p className="muted" style={{ marginTop: 12 }}>복구용 구글 계정이 연결돼 있어요{mail ? ' (' + mail + ')' : ''}. 비밀번호를 잊으면 Google로 로그인하면 같은 기록으로 들어와요.</p>;
+  }
+  return <div style={{ marginTop: 12 }}>
+    <p className="muted" style={{ margin: '0 0 8px' }}>복구용 계정이 없어요. 구글 계정을 연결해 두면 비밀번호를 잊어도 같은 기록으로 로그인할 수 있어요.</p>
+    <button className="secondary" onClick={link} disabled={busy}>{busy ? '구글로 이동하는 중...' : 'Google 계정 연결하기'}</button>
+  </div>;
 }
