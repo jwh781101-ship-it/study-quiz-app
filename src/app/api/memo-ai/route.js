@@ -67,9 +67,9 @@ function build(task,b){
  }
  throw new AppError('지원하지 않는 작업이에요.');
 }
-function clean(task,r){
+function clean(task,r,lines){
  if(task==='organize')return {title:clip(r.title,40).trim(),body:clip(r.body,7000)};
- if(task==='summarize')return {lines:(r.lines||[]).map(x=>clip(x,80).trim()).filter(Boolean).slice(0,3)};
+ if(task==='summarize')return {lines:(r.lines||[]).map(x=>clip(x,80).trim()).filter(Boolean).slice(0,lines===1?1:3)};
  if(task==='classify')return {folder:FOLDERS.includes(r.folder)?r.folder:'기타',tags:(r.tags||[]).map(x=>clip(x,12).replace(/^#/,'').trim()).filter(Boolean).slice(0,3)};
  if(task==='search')return {ids:(r.ids||[]).map(x=>clip(x,24)).slice(0,8)};
  return {text:clip(r.text,6000)};
@@ -89,7 +89,7 @@ export async function POST(request){
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),45000);
   try{
    const out=await askAI({schema:SCHEMAS[task],model:FAST_MODEL,maxTokens:spec.maxTokens,effort:'low',signal:controller.signal,system:SYSTEM,content:spec.content});
-   return Response.json({...clean(task,out.data),left},{headers});
+   return Response.json({...clean(task,out.data,b.lines),left},{headers});
   }finally{clearTimeout(timer);}
  }catch(e){
   const known=e instanceof AppError;
