@@ -2,6 +2,8 @@
 // 브라우저와 서버가 같은 규칙을 쓰도록 의존성 없는 순수 함수로만 둔다.
 // 병합은 반복 실행해도 값이 불어나지 않아야 한다(로그인할 때마다 병합하므로).
 import { createMate, normalizeMate } from './mate';
+import { normalizeDecks, MAX_DECKS, MAX_CARDS } from './flashcards';
+import { srsOf } from './review';
 
 export const MAX_WRONG_NOTES = 100;
 export const MAX_RECENT_DATES = 30;
@@ -190,6 +192,107 @@ export function mergeDday(local, remote) {
   return normalizeDday(remote);
 }
 
+// ---- 암기 카드·영어 단어장·기기 설정(extras) ----
+export const MAX_BOOKMARKS = 500;
+export const CHARACTER_IDS = ['dog', 'cat', 'bear', 'penguin'];
+
+export function normalizeBookmark(raw) {
+  if (!isPlainObject(raw)) return null;
+  const word = text(raw.word, 100).trim();
+  if (!word) return null;
+  const item = { word };
+  // 단어장 항목에 앞으로 필드가 늘어도 잃지 않도록 짧은 문자열·숫자 필드는 그대로 둔다.
+  for (const [field, value] of Object.entries(raw).slice(0, 20)) {
+    if (field === 'word' || field.length > 30) continue;
+    if (typeof value === 'string') item[field] = value.slice(0, 1500);
+    else if (typeof value === 'number' && Number.isFinite(value)) item[field] = value;
+  }
+  return item;
+}
+
+export function normalizeBookmarks(raw) {
+  const seen = new Set();
+  const list = [];
+  for (const entry of Array.isArray(raw) ? raw : []) {
+    const item = normalizeBookmark(entry);
+    if (!item || seen.has(item.word)) continue;
+    seen.add(item.word);
+    list.push(item);
+    if (list.length >= MAX_BOOKMARKS) break;
+  }
+  return list;
+}
+
+export function normalizePrefs(raw) {
+  const source = isPlainObject(raw) ? raw : {};
+  return {
+    character: CHARACTER_IDS.includes(source.character) ? source.character : '',
+    hideMate: source.hideMate === '1' || source.hideMate === '0' ? source.hideMate : '',
+  };
+}
+
+export function normalizeExtras(raw) {
+  const source = isPlainObject(raw) ? raw : {};
+  return {
+    flash_decks: normalizeDecks(source.flash_decks),
+    bookmarks: normalizeBookmarks(source.bookmarks),
+    prefs: normalizePrefs(source.prefs),
+  };
+}
+
+// 같은 카드가 두 기기에 있으면 복습을 더 많이 한 쪽의 일정을 쓴다(반복 병합해도 값이 불어나지 않는다).
+function mergeDeck(a, b) {
+  const cards = [];
+  const index = new Map();
+  for (const card of [...a.cards, ...b.cards]) {
+    if (index.has(card.id)) {
+      const at = index.get(card.id);
+      if (srsOf(card).reviews > srsOf(cards[at]).reviews) cards[at] = { ...cards[at], ...srsOf(card) };
+      continue;
+    }
+    index.set(card.id, cards.length);
+    cards.push(card);
+  }
+  return { ...a, cards: cards.slice(0, MAX_CARDS) };
+}
+
+export function mergeDecks(local, remote) {
+  const decks = [];
+  const index = new Map();
+  for (const deck of [...normalizeDecks(local), ...normalizeDecks(remote)]) {
+    if (index.has(deck.id)) {
+      const at = index.get(deck.id);
+      decks[at] = mergeDeck(decks[at], deck);
+      continue;
+    }
+    index.set(deck.id, decks.length);
+    decks.push(deck);
+  }
+  decks.sort((x, y) => y.createdAt - x.createdAt);
+  return decks.slice(0, MAX_DECKS);
+}
+
+export function mergeBookmarks(local, remote) {
+  return normalizeBookmarks([...normalizeBookmarks(local), ...normalizeBookmarks(remote)]);
+}
+
+// 기기 설정은 이 기기에 값이 있으면 그 값을, 없으면 계정 값을 쓴다.
+export function mergePrefs(local, remote) {
+  const a = normalizePrefs(local);
+  const b = normalizePrefs(remote);
+  return { character: a.character || b.character, hideMate: a.hideMate || b.hideMate };
+}
+
+export function mergeExtras(local, remote) {
+  const mine = isPlainObject(local) ? local : {};
+  const theirs = isPlainObject(remote) ? remote : {};
+  return {
+    flash_decks: mergeDecks(mine.flash_decks, theirs.flash_decks),
+    bookmarks: mergeBookmarks(mine.bookmarks, theirs.bookmarks),
+    prefs: mergePrefs(mine.prefs, theirs.prefs),
+  };
+}
+
 export function normalizeStudyRecord(raw) {
   const source = isPlainObject(raw) ? raw : {};
   return {
@@ -197,9 +300,11 @@ export function normalizeStudyRecord(raw) {
     study_stats: normalizeStudyStats(source.study_stats),
     mate_state: normalizeMate(source.mate_state),
     dday: normalizeDday(source.dday),
+    extras: normalizeExtras(source.extras),
   };
 }
 
+// 두 기기에서 동시에 바뀐 경우에만 쓰는 합집합 병합. 한쪽만 바뀐 경우에는 삭제가 그대로 전해지도록 병합하지 않고 덮어쓴다.
 export function mergeStudyData(local, remote) {
   const mine = isPlainObject(local) ? local : {};
   const theirs = isPlainObject(remote) ? remote : {};
@@ -208,5 +313,6 @@ export function mergeStudyData(local, remote) {
     study_stats: mergeStudyStats(mine.study_stats, theirs.study_stats),
     mate_state: mergeMateState(mine.mate_state, theirs.mate_state),
     dday: mergeDday(mine.dday, theirs.dday),
+    extras: mergeExtras(mine.extras, theirs.extras),
   };
 }
