@@ -219,3 +219,9 @@ test('아이디 계정에는 구글 연결 버튼이 있고 이미 쓰는 구글
   assert.match(panel, /이미 다른 계정으로 쓰이고 있어서/);
   assert.match(read('src/app/page.js'), /<LinkGoogle user=\{user\} onMessage=\{setStorageWarning\}\/>/);
 });
+
+test('이미 다른 계정에 연결된 구글 계정으로 돌아오면 설정 화면에서 이유를 알려 준다', () => {
+  const page = read('src/app/page.js');
+  assert.match(page, /error_code'\)==='identity_already_exists'/);
+  assert.match(page, /setScreen\('settings'\)/);
+});
