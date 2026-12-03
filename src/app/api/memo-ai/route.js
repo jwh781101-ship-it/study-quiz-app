@@ -16,14 +16,21 @@ const SCHEMAS={
  search:obj({ids:arr(str)}),
  ocr:obj({text:str}),
 };
-const cors=origin=>({'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'86400','Vary':'Origin','Cache-Control':'no-store'});
+const cors=origin=>({'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Max-Age':'86400','Vary':'Origin','Cache-Control':'no-store'});
 const allowed=request=>{const o=request.headers.get('origin');return ORIGINS.includes(o)?o:null;};
 export async function OPTIONS(request){const o=allowed(request);return new Response(null,{status:o?204:403,headers:o?cors(o):{}});}
 
-async function reserve(request,cost){
+async function who(request){
  const s=serviceDb();if(!s)throw new AppError('AI 사용량 보호 설정이 필요합니다.',503);
- const ip=request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim()||request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()||request.headers.get('x-real-ip')||'unknown';
- const identity='memo:'+ip;const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+ const auth=request.headers.get('authorization')||'';
+ if(!/^Bearer \S+$/.test(auth))throw new AppError('AI 기능은 로그인 후 쓸 수 있어요.',401);
+ const {data,error}=await s.auth.getUser(auth.slice(7));
+ if(error||!data?.user)throw new AppError('로그인이 만료되었어요. 다시 로그인해 주세요.',401);
+ return data.user.id;
+}
+async function reserve(request,cost,userId){
+ const s=serviceDb();if(!s)throw new AppError('AI 사용량 보호 설정이 필요합니다.',503);
+ const identity='memo:'+userId;const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
  for(let i=0;i<5;i++){
   const {data:row,error}=await s.from('guest_usage').select('daily_count,last_used_date').eq('ip',identity).maybeSingle();
   if(error)throw new AppError('사용량을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.',503);
@@ -83,9 +90,10 @@ export async function POST(request){
   let b;try{b=await request.json();}catch{throw new AppError('올바른 요청이 아니에요.');}
   if(!b||typeof b!=='object'||Array.isArray(b))throw new AppError('요청 형식이 올바르지 않아요.');
   const task=String(b.task||'');if(!Object.hasOwn(COST,task))throw new AppError('지원하지 않는 작업이에요.');
+  const userId=await who(request);
   const spec=build(task,b);
   if(spec.empty)return Response.json({ids:[],left:null},{headers});
-  const left=await reserve(request,COST[task]);
+  const left=await reserve(request,COST[task],userId);
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),45000);
   try{
    const out=await askAI({schema:SCHEMAS[task],model:FAST_MODEL,maxTokens:spec.maxTokens,effort:'low',signal:controller.signal,system:SYSTEM,content:spec.content});
