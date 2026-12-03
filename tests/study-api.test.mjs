@@ -247,3 +247,10 @@ test('PUT 은 마지막으로 받은 서버 버전과 같으면 저장한다', a
   assert.equal(response.status, 200);
   assert.ok(calls.some(c => c[0] === 'upsert'));
 });
+
+test('PUT 은 extras 가 없는 예전 요청이면 서버의 extras 를 건드리지 않는다', async () => {
+  const response = await studyRoute.PUT(request('PUT', { wrong_notes: [] }, authed));
+  assert.equal(response.status, 200);
+  const upsert = calls.find(c => c[0] === 'upsert');
+  assert.ok(!('extras' in upsert[2]));
+});
