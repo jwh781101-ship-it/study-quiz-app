@@ -32,7 +32,7 @@ export default function TermsPage() {
       <ul style={styles.ul}>
         <li style={styles.li}>학습 사진·텍스트를 이용한 맞춤 문제 생성</li>
         <li style={styles.li}>문제 풀이와 단계별 해설 제공</li>
-        <li style={styles.li}>사진 속 답안 채점(베타) 및 문항별 결과 제공</li>
+        <li style={styles.li}>사진 속 답안 채점 및 문항별 결과 제공</li>
         <li style={styles.li}>오답노트, 학습 통계, 학습 메이트, 목표일 관리</li>
         <li style={styles.li}>영어 단어·회화·문법 학습 자료 제공</li>
         <li style={styles.li}>회원의 학습 기록 기기 간 동기화</li>

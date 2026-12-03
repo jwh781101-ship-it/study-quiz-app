@@ -209,7 +209,7 @@ test('출제 요청은 202 와 jobToken 을 돌려주고 after() 에서 결과�
   assert.equal(saved.status, 'pending');
   assert.equal(saved.token_hash, jobs.hashJobToken(accepted.jobToken));
   assert.notEqual(saved.token_hash, accepted.jobToken);
-  assert.equal(row.daily_count, 1, '사용량은 접수 시점에 한 번만 예약한다');
+  assert.equal(row.daily_count, 4, '사용량은 접수 시점에 한 번만 예약한다');
   assert.equal(afterTasks.length, 1);
   // 아직 결과는 없다.
   const pending = await jobRoute.GET(new Request('https://app.test/api/jobs/' + accepted.jobId, { headers: { 'x-job-token': accepted.jobToken } }), { params: Promise.resolve({ id: accepted.jobId }) });
@@ -223,7 +223,7 @@ test('출제 요청은 202 와 jobToken 을 돌려주고 after() 에서 결과�
   const body = await done.json();
   assert.equal(body.status, 'done');
   assert.equal(body.result.questions.length, 3);
-  assert.equal(row.daily_count, 1, '백그라운드 처리에서 사용량을 다시 차감하지 않는다');
+  assert.equal(row.daily_count, 4, '백그라운드 처리에서 사용량을 다시 차감하지 않는다');
 });
 
 test('잘못된 토큰으로는 작업 내용을 볼 수 없다', async () => {
@@ -257,7 +257,7 @@ test('ai_jobs 테이블이 없으면 200 동기 응답으로 자동 폴백한다
   assert.equal(data.questions.length, 3);
   assert.equal(data.meta.verified, true);
   assert.equal(afterTasks.length, 0);
-  assert.equal(row.daily_count, 1);
+  assert.equal(row.daily_count,4);
 });
 
 test('스키마 캐시 오류(PGRST205)와 일반 저장 오류도 동기 처리로 폴백한다', async () => {

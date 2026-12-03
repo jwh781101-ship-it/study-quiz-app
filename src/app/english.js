@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { supabase } from "./supabase";
 import { scrollToProgress } from "./lib/progress-focus";
 import { queueStudyPush } from "./lib/study-sync-client";
+import UsageBadge from "./UsageBadge";
 
 const LEVELS = [
   { id:"low", label:"하", emoji:"🌱", desc:"초급", color:"#10b981", bg:"#ecfdf5" },
@@ -148,6 +149,7 @@ export default function EnglishLearning({ onBack }) {
       method:"POST", headers,
       body: JSON.stringify({ prompt }), signal
     });
+    try { window.dispatchEvent(new Event("ai-usage-changed")); } catch {}
     let result;try {result=await resp.json();} catch {throw new Error("서버 응답을 읽을 수 없어요. 다시 시도해 주세요.");}
     if (!resp.ok || result.error) throw new Error(result.error || "영어 학습 내용을 불러오지 못했어요. 잠시 후 다시 시도해주세요.");
     return result;
@@ -333,6 +335,7 @@ ${wordList}
           <div>
             <h1 style={{ margin:0, fontSize:17, fontWeight:800, color:"#1e293b" }}>영어 학습</h1>
             <p style={{ margin:0, fontSize:11, color:"#64748b" }}>{today}</p>
+            <UsageBadge style={{ marginTop:4 }} />
           </div>
           {quizTotal>0 && (
             <div style={{ marginLeft:"auto", background:"#eef2ff", borderRadius:12, padding:"4px 12px", display:"flex", alignItems:"center", gap:4 }}>

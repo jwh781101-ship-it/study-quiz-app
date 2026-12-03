@@ -215,7 +215,7 @@ export async function aiRequest(body, signal, options = {}) {
     if (!response.ok || result?.error) throw new Error(typeof result?.error === 'string' ? result.error : '요청을 처리하지 못했어요. 다시 시도해 주세요.');
     return result;
   } catch (err) { if (timedOut) { const timeoutError = new Error('요청 시간이 초과됐어요. 입력은 유지되니 다시 시도해 주세요.'); if (typeof err?.partialResponse === 'string') timeoutError.partialResponse = err.partialResponse; throw timeoutError; } throw err; }
-  finally { clearTimeout(timeout); signal?.removeEventListener('abort', abort); }
+  finally { clearTimeout(timeout); signal?.removeEventListener('abort', abort); try { window.dispatchEvent(new Event('ai-usage-changed')); } catch {} }
 }
 export function readStored(key, fallback) { try { const value = localStorage.getItem(key); return value === null ? fallback : JSON.parse(value); } catch { return fallback; } }
 export function writeStored(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } }

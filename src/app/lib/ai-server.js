@@ -44,7 +44,10 @@ export async function readBody(request,maxBytes=14*1024*1024){
   if(!body||typeof body!=='object'||Array.isArray(body))throw new AppError('요청 형식이 올바르지 않습니다.');return body;
 }
 
-const LIMITS={guest:60,free:120,premium:300};
+// 한도는 '회' 단위로 안내하고, 서버에는 4분의 1회 단위(포인트)로 기록한다. 문제 만들기·풀이·사진 채점·영어 학습은 1회(4),
+// 주관식 채점은 가벼워서 4분의 1회(1)로 센다. 그래서 하루 5회에도 세트 하나를 만들고 채점까지 마칠 수 있다.
+export const USAGE_UNIT=4;
+const LIMITS={guest:3,free:5,premium:300};
 // 서버 전용 Supabase 클라이언트. 설정이 없으면 예외 대신 null 을 돌려주어 호출한 쪽이 폴백할 수 있게 한다.
 export function serviceDb(){
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -53,7 +56,7 @@ export function serviceDb(){
 }
 const db=()=>{const client=serviceDb();if(!client)throw new AppError('사용량 보호 설정이 필요합니다. 관리자에게 문의해 주세요.',503);return client;};
 // Persistent compare-and-swap reservation. No client increment and no read-then-upsert race.
-export async function usage(request,reserve=false){
+export async function usage(request,reserve=false,cost=USAGE_UNIT){
  const s=db(); const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);let table='guest_usage',key='ip',identity,plan='guest';
  const auth=request.headers.get('authorization');
  if(auth){if(!/^Bearer \S+$/.test(auth))throw new AppError('로그인이 만료되었습니다. 다시 로그인해 주세요.',401);const {data,error}=await s.auth.getUser(auth.slice(7));if(error||!data?.user)throw new AppError('로그인이 만료되었습니다. 다시 로그인해 주세요.',401);table='profiles';key='id';identity=data.user.id;plan='free';}
@@ -62,16 +65,16 @@ export async function usage(request,reserve=false){
   const {data:row,error}=await s.from(table).select('daily_count,last_used_date'+(table==='profiles'?',plan':'')).eq(key,identity).maybeSingle();
   if(error)throw new AppError('사용량을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.',503);
   if(row?.plan&&Object.hasOwn(LIMITS,row.plan))plan=row.plan;
-  const limit=LIMITS[plan];const used=row?.last_used_date===today?Math.max(0,Number(row.daily_count)||0):0;
-  if(!reserve)return {plan,used,limit,canUse:used<limit};
-  if(used>=limit)throw new AppError('오늘의 AI 사용 한도('+limit+'회)에 도달했습니다. 내일 다시 이용해 주세요.',429);
-  if(!row){const {error:insertError}=await s.from(table).insert({[key]:identity,daily_count:1,last_used_date:today,...(table==='profiles'?{plan:'free'}:{})});if(!insertError)return {plan,used:1,limit,canUse:1<limit};if(insertError.code==='23505')continue;throw new AppError('사용량을 기록하지 못했습니다. 잠시 후 다시 시도해 주세요.',503);}
-  let update=s.from(table).update({daily_count:used+1,last_used_date:today}).eq(key,identity);
+  const total=LIMITS[plan],limit=total*USAGE_UNIT;const used=row?.last_used_date===today?Math.max(0,Number(row.daily_count)||0):0;
+  const info=u=>({plan,used:u,limit,unit:USAGE_UNIT,total,remaining:Math.max(0,Math.floor((limit-u)/USAGE_UNIT)),canUse:limit-u>=USAGE_UNIT});if(!reserve)return info(used);
+  if(used+cost>limit)throw new AppError('오늘의 AI 사용 한도('+total+'회)에 도달했습니다. '+(plan==='guest'?'로그인하면 하루 '+LIMITS.free+'회까지 쓸 수 있어요. ':'')+'내일 다시 이용해 주세요.',429);
+  if(!row){const {error:insertError}=await s.from(table).insert({[key]:identity,daily_count:cost,last_used_date:today,...(table==='profiles'?{plan:'free'}:{})});if(!insertError)return info(cost);if(insertError.code==='23505')continue;throw new AppError('사용량을 기록하지 못했습니다. 잠시 후 다시 시도해 주세요.',503);}
+  let update=s.from(table).update({daily_count:used+cost,last_used_date:today}).eq(key,identity);
   update=row.daily_count===null?update.is('daily_count',null):update.eq('daily_count',row.daily_count);
   update=row.last_used_date===null?update.is('last_used_date',null):update.eq('last_used_date',row.last_used_date);
   const {data:changed,error:writeError}=await update.select(key);
   if(writeError)throw new AppError('사용량을 기록하지 못했습니다. 잠시 후 다시 시도해 주세요.',503);
-  if(changed?.length)return {plan,used:used+1,limit,canUse:used+1<limit};
+  if(changed?.length)return info(used+cost);
  }
  throw new AppError('동시에 진행 중인 요청이 많습니다. 잠시 후 다시 시도해 주세요.',429);
 }

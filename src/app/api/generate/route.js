@@ -369,7 +369,7 @@ export async function POST(request){
  else if(operation==='grade'){if(!b.question||![b.question.question,b.question.answer,b.question.explanation].every(text)||!text(b.studentAnswer)||b.studentAnswer.length>5000||JSON.stringify(b.question).length>12000)throw new AppError('채점할 문제와 답안을 확인해 주세요.');payload={question:b.question,studentAnswer:b.studentAnswer};}
  else throw new AppError('앱이 업데이트되었습니다. 새로고침 후 다시 이용해 주세요.');
  if(controller.signal.aborted)throw new AppError('요청이 취소되었거나 처리 시간이 초과되었습니다.',504);
- await usage(request,true);
+ await usage(request,true,operation==='grade'?1:undefined);
  if(controller.signal.aborted)throw new AppError('요청이 취소되었거나 처리 시간이 초과되었습니다.',504);
  if(isPhotos&&wantsStream){
   const encoder=new TextEncoder();let cancelled=false;

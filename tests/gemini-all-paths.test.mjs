@@ -81,7 +81,7 @@ test('every structured path asks Gemini first, with the key in a header and a JS
  assert.equal(ask.settings.grade,'중2');
  assert.match(ask.task,/연습 문제를 출제/);
  assert.equal(audit.body.generationConfig.responseJsonSchema.properties.ok.type,'boolean');
- assert.equal(row.daily_count,1);
+ assert.equal(row.daily_count,4);
  assert.ok(!JSON.stringify(out).includes(KEY));
 });
 
@@ -143,7 +143,7 @@ test('a Gemini timeout ends the request without charging a second engine',async(
  assert.equal(r.status,504);
  assert.equal(geminiCalls().length,1);
  assert.equal(claudeCalls().length,0);
- assert.equal(row.daily_count,1);
+ assert.equal(row.daily_count,4);
 });
 
 test('short-answer and essay quizzes keep options null through Gemini',async()=>{
