@@ -16,7 +16,7 @@ export function LoginPanel({ onMessage }) {
   const [error, setError] = useState('');
 
   const google = () => {
-    supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + '/auth/callback' } })
+    supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + '/auth/callback', queryParams: { prompt: 'select_account' } } })
       .then(({ error: failed }) => { if (failed) onMessage('로그인하지 못했어요. 다시 시도해 주세요.'); })
       .catch(() => onMessage('로그인하지 못했어요. 다시 시도해 주세요.'));
   };
@@ -137,7 +137,7 @@ export function LinkGoogle({ user, onMessage }) {
     if (busy) return;
     setBusy(true);
     try {
-      const { error } = await supabase.auth.linkIdentity({ provider: 'google', options: { redirectTo: window.location.origin + '/auth/callback' } });
+      const { error } = await supabase.auth.linkIdentity({ provider: 'google', options: { redirectTo: window.location.origin + '/auth/callback', queryParams: { prompt: 'select_account' } } });
       if (error) {
         onMessage(/already|exists/i.test(error.message || '') ? '이 구글 계정은 이미 다른 계정으로 쓰이고 있어서 연결할 수 없어요.' : '구글 계정을 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
         setBusy(false);
