@@ -22,6 +22,7 @@ export function subscribeUsage(listener) {
 
 // 서버 응답을 화면용 값으로 바꾼다. 서버는 4분의 1회 단위로 세고, 화면은 '회'로 보여 준다.
 export function describeUsage(raw) {
+  if (raw && typeof raw === 'object' && raw.unlimited === true) return { plan: 'master', unlimited: true, total: null, remaining: null, exhausted: false };
   if (!raw || typeof raw !== 'object' || !Number.isFinite(raw.total) || !Number.isFinite(raw.remaining)) return null;
   const plan = raw.plan === 'guest' || raw.plan === 'premium' ? raw.plan : 'free';
   const remaining = Math.max(0, Math.min(raw.total, Math.floor(raw.remaining)));
@@ -30,6 +31,7 @@ export function describeUsage(raw) {
 
 export function usageText(info) {
   if (!info) return '';
+  if (info.unlimited) return '마스터 AI 무제한';
   const label = info.plan === 'guest' ? '체험 AI' : '오늘 AI';
   if (info.exhausted) return label + ' 오늘 한도 도달';
   return label + ' ' + info.remaining + '/' + info.total + '회 남음';
