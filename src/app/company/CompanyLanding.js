@@ -962,7 +962,7 @@ const CSS = `
 
 /* ---------- contact ---------- */
 .wm-sec-contact{padding-bottom:120px}
-.wm-contact{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;padding:52px 54px;border-radius:26px;border:1px solid rgba(255,255,255,.12);overflow:hidden;background:radial-gradient(120% 150% at 0% 0%,rgba(110,125,255,.22),transparent 58%),radial-gradient(110% 130% at 100% 110%,rgba(60,224,192,.16),transparent 58%),#080b14}
+.wm-contact{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:52px 54px;border-radius:26px;border:1px solid rgba(255,255,255,.12);overflow:hidden;background:radial-gradient(120% 150% at 0% 0%,rgba(110,125,255,.22),transparent 58%),radial-gradient(110% 130% at 100% 110%,rgba(60,224,192,.16),transparent 58%),#080b14}
 .wm-contact-glow{position:absolute;top:-120px;left:-80px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(123,139,255,.35),transparent 66%);filter:blur(60px);pointer-events:none}
 .wm-contact-main{position:relative;z-index:1}
 .wm-contact .wm-h2{margin-top:16px!important}
