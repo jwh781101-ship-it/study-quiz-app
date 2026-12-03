@@ -58,14 +58,16 @@ export function serviceDb(){
 const db=()=>{const client=serviceDb();if(!client)throw new AppError('사용량 보호 설정이 필요합니다. 관리자에게 문의해 주세요.',503);return client;};
 // Persistent compare-and-swap reservation. No client increment and no read-then-upsert race.
 export async function usage(request,reserve=false,cost=USAGE_UNIT){
- const s=db(); const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);let table='guest_usage',key='ip',identity,plan='guest';
+ const s=db(); const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);let table='guest_usage',key='ip',identity,plan='guest',masterEmail='';
  const auth=request.headers.get('authorization');
- if(auth){if(!/^Bearer \S+$/.test(auth))throw new AppError('로그인이 만료되었습니다. 다시 로그인해 주세요.',401);const {data,error}=await s.auth.getUser(auth.slice(7));if(error||!data?.user)throw new AppError('로그인이 만료되었습니다. 다시 로그인해 주세요.',401);table='profiles';key='id';identity=data.user.id;plan='free';}
+ if(auth){if(!/^Bearer \S+$/.test(auth))throw new AppError('로그인이 만료되었습니다. 다시 로그인해 주세요.',401);const {data,error}=await s.auth.getUser(auth.slice(7));if(error||!data?.user)throw new AppError('로그인이 만료되었습니다. 다시 로그인해 주세요.',401);table='profiles';key='id';identity=data.user.id;plan='free';if(data.user.email&&data.user.email_confirmed_at)masterEmail=String(data.user.email).trim().toLowerCase();}
  else{identity=request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim()||request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()||request.headers.get('x-real-ip')||'unknown';}
+ // 확인된 이메일이 master_emails 에 있으면 가입 여부와 상관없이 마스터(무제한)로 본다. 표가 없거나 오류가 나면 일반 등급으로 계속한다.
+ let isMaster=false;if(masterEmail){const {data:m,error:masterError}=await s.from('master_emails').select('email').eq('email',masterEmail).maybeSingle();isMaster=!masterError&&m?.email===masterEmail;}
  for(let attempt=0;attempt<5;attempt++){
   const {data:row,error}=await s.from(table).select('daily_count,last_used_date'+(table==='profiles'?',plan':'')).eq(key,identity).maybeSingle();
   if(error)throw new AppError('사용량을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.',503);
-  if(row?.plan&&Object.hasOwn(LIMITS,row.plan))plan=row.plan;
+  if(row?.plan&&Object.hasOwn(LIMITS,row.plan))plan=row.plan;if(isMaster)plan='master';
   const total=LIMITS[plan],limit=total*USAGE_UNIT;const used=row?.last_used_date===today?Math.max(0,Number(row.daily_count)||0):0;
   const unlimited=!Number.isFinite(total);const info=u=>({plan,used:u,limit:unlimited?null:limit,unit:USAGE_UNIT,total:unlimited?null:total,unlimited,remaining:unlimited?null:Math.max(0,Math.floor((limit-u)/USAGE_UNIT)),canUse:limit-u>=USAGE_UNIT});if(!reserve)return info(used);
   if(used+cost>limit)throw new AppError('오늘의 AI 사용 한도('+total+'회)에 도달했습니다. '+(plan==='guest'?'로그인하면 하루 '+LIMITS.free+'회까지 쓸 수 있어요. ':'')+'내일 다시 이용해 주세요.',429);
