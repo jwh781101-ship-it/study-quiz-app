@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import UsageBadge from './UsageBadge';
 import { processImages, aiRequest } from './lib/client';
 import { requestWithJob, resumeJob, clearActiveJob, saveJobPhoto, readJobPhoto, clearJobPhoto } from './lib/job-client';
 import { buildMarks, gradeCounts, marksSummary, MARK_COLOR, numberMarkKind, hasChoiceMark, answerText } from './lib/photo-marks';
@@ -183,7 +184,7 @@ export default function PhotoGrader({ onBack }) {
       .grade-hint { font-size: 12px; color: #7a4b50; font-weight: 600; }
       .grade-notice { font-size: 12px; color: #7a4b50; line-height: 1.5; }
     `}</style>
-    <div className="screenhead">{onBack && <button className="back" aria-label="이전으로" onClick={() => {sequence.current++;request.current?.abort();onBack();}}>‹</button>}<h1>사진 답안 채점 <small>베타</small></h1></div>
+    <div className="screenhead">{onBack && <button className="back" aria-label="이전으로" onClick={() => {sequence.current++;request.current?.abort();onBack();}}>‹</button>}<h1>사진 답안 채점</h1><span style={{marginLeft:'auto'}}><UsageBadge/></span></div>
     <div className="notice">AI 채점은 틀릴 수 있어요. 결과와 원본 답안을 꼭 확인해 주세요.</div>
     {error && <div className="error" role="alert">{error}</div>}
     {notice && <p role="status">{notice}</p>}
