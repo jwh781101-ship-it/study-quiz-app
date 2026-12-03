@@ -40,7 +40,10 @@ export async function PUT(request) {
     checkOrigin(request);
     const { supabase, user } = await requireUser(request);
     const body = await readJson(request, 3 * 1024 * 1024);
-    const record = normalizeStudyRecord(body.data && typeof body.data === 'object' && !Array.isArray(body.data) ? body.data : body);
+    const incoming = body.data && typeof body.data === 'object' && !Array.isArray(body.data) ? body.data : body;
+    const record = normalizeStudyRecord(incoming);
+    // extras 를 모르는 예전 화면이 보낸 요청은 서버의 카드·단어장·설정을 비우지 않도록 그 열을 건드리지 않는다.
+    const hasExtras = !!incoming.extras && typeof incoming.extras === 'object' && !Array.isArray(incoming.extras);
     if (Object.prototype.hasOwnProperty.call(body, 'baseRev')) {
       const { data: current, error: currentError } = await supabase.from('user_study_data').select(COLUMNS).eq('user_id', user.id).maybeSingle();
       if (currentError) {
@@ -57,7 +60,7 @@ export async function PUT(request) {
       study_stats: record.study_stats,
       mate_state: record.mate_state,
       dday: record.dday,
-      extras: record.extras,
+      ...(hasExtras ? { extras: record.extras } : {}),
       updated_at: new Date().toISOString(),
     }, { onConflict: 'user_id' }).select('updated_at').single();
     if (error) {
