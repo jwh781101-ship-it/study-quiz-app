@@ -1033,11 +1033,18 @@ const CSS = `
   .wm-biz > div{grid-template-columns:88px 1fr;gap:10px;font-size:13px}
   .wm-footer-links{gap:14px}
 }
-@media (max-width:420px){
+@media (max-width:360px){
   .wm-stats{grid-template-columns:1fr}
   .wm-stat{border-right:0!important;border-bottom:1px solid var(--line)!important}
   .wm-stat:last-child{border-bottom:0!important}
   .wm-btn{padding:13px 18px;font-size:14px}
+}
+@media (max-width:430px){
+  .wm-btn{padding:13px 18px;font-size:14px}
+  .wm-stat{padding:22px 20px 20px}
+  .wm-stat-n{font-size:34px}
+  .wm-stat-text{font-size:26px}
+  .wm-stat p{font-size:12.5px}
 }
 @media (prefers-reduced-motion:reduce){
   .wm-root *,.wm-root *::before,.wm-root *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0ms!important}
