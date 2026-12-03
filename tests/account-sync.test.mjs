@@ -225,3 +225,8 @@ test('이미 다른 계정에 연결된 구글 계정으로 돌아오면 설정 
   assert.match(page, /error_code'\)==='identity_already_exists'/);
   assert.match(page, /setScreen\('settings'\)/);
 });
+
+test('구글 로그인과 연결은 매번 계정 선택 화면을 보여 준다', () => {
+  const panel = read('src/app/LoginPanel.js');
+  assert.equal((panel.match(/prompt: 'select_account'/g) || []).length, 2);
+});
