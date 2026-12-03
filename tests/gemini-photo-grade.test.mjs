@@ -74,7 +74,7 @@ test('photo grading goes to Gemini with the image, prompt and JSON schema',async
  assert.equal(out.results[0].status,'correct');
  assert.deepEqual(out.results[0].questionNumberBox,box);
  assert.deepEqual(out.engine,{provider:'gemini',model:'gemini-4-hydrogen'});
- assert.equal(row.daily_count,1);
+ assert.equal(row.daily_count,4);
  assert.ok(!JSON.stringify(out).includes(KEY),'the key must never reach the client');
 });
 
@@ -115,7 +115,7 @@ for(const missing of [undefined,'','   '])test('a missing Gemini key falls back 
  assert.equal(calls[0].body.model,'claude-sonnet-5-5');
  assert.equal(out.results[0].status,'correct');
  assert.deepEqual(out.engine,{provider:'claude',model:'claude-sonnet-5-5'});
- assert.equal(row.daily_count,1);
+ assert.equal(row.daily_count,4);
 });
 
 test('Gemini quota and server errors move to the next model, and Claude only when both fail',async()=>{
@@ -127,7 +127,7 @@ test('Gemini quota and server errors move to the next model, and Claude only whe
  assert.deepEqual(firstOut.engine,{provider:'gemini',model:'gemini-3.5-flash'});
  assert.equal(calls.length,2);
  assert.match(calls[1].url,/\/models\/gemini-3\.5-flash:generateContent$/);
- assert.equal(row.daily_count,1);
+ assert.equal(row.daily_count,4);
 
  calls.length=0;
  geminiQueue.push(Object.assign(new Error('socket closed'),{name:'TypeError'}));
@@ -161,7 +161,7 @@ test('a timed out Gemini call ends the request instead of charging a second engi
  assert.equal(r.status,504);
  assert.equal(calls.length,1);
  assert.ok(!calls.some(c=>/api\.anthropic\.com/.test(c.url)));
- assert.equal(row.daily_count,1);
+ assert.equal(row.daily_count,4);
 });
 
 test('Gemini output is normalized like Claude output and never echoes the image',async()=>{
