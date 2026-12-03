@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "./supabase";
 import { scrollToProgress } from "./lib/progress-focus";
+import { queueStudyPush } from "./lib/study-sync-client";
 
 const LEVELS = [
   { id:"low", label:"하", emoji:"🌱", desc:"초급", color:"#10b981", bg:"#ecfdf5" },
@@ -93,7 +94,7 @@ export default function EnglishLearning({ onBack }) {
   const saveBookmark = (word) => {
     if (!bookmarkReadable.current) { setBookmarkWarning("기존 단어장을 읽을 수 없어 덮어쓰지 않았어요."); return; }
     const next = bookmarks.some(w => w.word === word.word) ? bookmarks.filter(w => w.word !== word.word) : [...bookmarks, word];
-    try { localStorage.setItem("englishBookmarks.v1", JSON.stringify({version:1, items:next})); setBookmarks(next); setBookmarkWarning(""); }
+    try { localStorage.setItem("englishBookmarks.v1", JSON.stringify({version:1, items:next})); setBookmarks(next); setBookmarkWarning(""); queueStudyPush(); }
     catch { setBookmarkWarning("단어장을 저장하지 못했어요. 브라우저 저장 공간을 확인해주세요."); }
   };
   const startRequest = (key) => {

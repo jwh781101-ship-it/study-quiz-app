@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import { readStored, writeStored } from './lib/client';
+import { queueStudyPush } from './lib/study-sync-client';
 import { dateKey, daysBetween, dueLabel } from './lib/review';
 import { DECK_KEY, MAX_CARDS, WRONG_DECK_ID, addCards, allCards, dueCards, deckSummary, makeDeck, newId, normalizeDecks, reviewCard, upsertDeck, wrongNotesToCards } from './lib/flashcards';
 
@@ -99,6 +100,7 @@ export default function Flashcards({ onBack, openDeckId = '', onOpened, onMakeCa
     ref.current = next;
     setDecks(next);
     setWarning('');
+    queueStudyPush();
     return true;
   };
 
