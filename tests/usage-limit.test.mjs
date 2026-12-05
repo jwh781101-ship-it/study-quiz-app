@@ -95,8 +95,8 @@ test('화면용 남은 횟수 문구', () => {
   assert.equal(usageClient.describeUsage({ plan: 'free', total: 5, remaining: 99 }).remaining, 5);
 });
 
-test('주관식 채점만 4분의 1회로 세고 영어·사진 채점은 1회로 센다', () => {
-  assert.match(read('src/app/api/generate/route.js'), /usage\(request,true,operation==='grade'\?1:undefined\)/);
+test('주관식 채점과 문제 자동 인식만 4분의 1회로 세고 영어·사진 채점은 1회로 센다', () => {
+  assert.match(read('src/app/api/generate/route.js'), /usage\(request,true,operation==='grade'\|\|operation==='locate'\?1:undefined\)/);
   assert.match(read('src/app/api/english/route.js'), /usage\(request,true\)/);
 });
 
