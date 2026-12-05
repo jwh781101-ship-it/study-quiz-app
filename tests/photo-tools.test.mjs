@@ -170,3 +170,8 @@ test('자동 영역은 사진을 올리면 바로 AI로 찾고 실패하면 폰�
   assert.match(pt, /export async function detectBlocks\(blob\)/);
   assert.match(pt, /detectFromGray\(gray, W, H\)/);
 });
+
+test('찾은 영역에는 번호 줄이 잘리지 않게 위아래·좌우 여유를 준다', () => {
+  assert.match(route, /const px=Math\.max\(0,x-0\.01\),py=Math\.max\(0,y-0\.012\);/);
+  assert.match(route, /h:r3\(Math\.min\(1-py,h\+0\.022\+\(y-py\)\)\)/);
+});
