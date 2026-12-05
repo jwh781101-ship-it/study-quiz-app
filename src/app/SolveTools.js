@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { highlightParts, splitSolutions } from './lib/steps';
+import { aiRequest } from './lib/client';
 
 const clamp = v => Math.max(0, Math.min(1, v));
 
@@ -10,14 +11,26 @@ export function Highlight({ text }) {
   return <>{parts.map((p, i) => p.k ? <span key={i} className={'hl hl-' + p.k}>{p.t}</span> : <span key={i}>{p.t}</span>)}</>;
 }
 
-// 문제 영역 고르기: 사진 위에서 손가락(마우스)으로 드래그해 네모를 그린다. 사진은 화면 안에 다 들어오게 맞춘다.
+// 문제 영역 고르기: 사진 위에서 드래그해 네모를 그리고, 그린 뒤에는 빨간 박스를 끌어 옮기거나 모서리를 끌어 크기를 바꾼다.
+// 서버가 찾아 준 문제 번호별 영역은 파란 점선으로 보여 주며, 번호 버튼이나 사진 속 문제를 한 번 누르면 그 영역이 바로 선택된다.
+const LOCATE_CACHE = new Map();
+const cacheKey = img => { const b = img.origBase64 || img.base64 || ''; return b.length + ':' + b.slice(200, 260); };
+const cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const HANDLE_PX = 24;
+
 export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onConfirm, onFull }) {
   const [rect, setRect] = useState(null);
-  const [start, setStart] = useState(null);
   const [full, setFull] = useState(false);
   const [enhance, setEnhance] = useState(true);
+  const [found, setFound] = useState(null);
+  const [picked, setPicked] = useState('');
+  const [dragging, setDragging] = useState(false);
   const box = useRef(null);
-  const ready = !full && !!rect && !start && rect.w > 0.05 && rect.h > 0.03;
+  const drag = useRef(null);
+  const imgRef = useRef(image);
+  imgRef.current = image;
+  const key = cacheKey(image);
+  const ready = !full && !!rect && !dragging && rect.w > 0.05 && rect.h > 0.03;
   useEffect(() => {
     const onKey = e => { if (e.key === 'Escape') onCancel(); };
     window.addEventListener('keydown', onKey);
@@ -25,47 +38,100 @@ export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onC
     document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
   }, [onCancel]);
-  const point = e => {
-    const r = box.current?.getBoundingClientRect();
-    if (!r || !r.width || !r.height) return null;
-    return { x: clamp((e.clientX - r.left) / r.width), y: clamp((e.clientY - r.top) / r.height) };
+  // 문제 영역 자동 인식(한 번 찾은 사진은 다시 부르지 않는다). 실패해도 직접 그리기는 그대로 쓸 수 있다.
+  useEffect(() => {
+    const cached = LOCATE_CACHE.get(key);
+    if (cached) { setFound(cached); return undefined; }
+    const im = imgRef.current;
+    const base64 = im.origBase64 || im.base64;
+    const type = im.origType || im.type;
+    if (!base64 || !type) { setFound('error'); return undefined; }
+    const ctrl = new AbortController();
+    setFound('loading');
+    aiRequest({ operation: 'locate', images: [{ base64, type }] }, ctrl.signal)
+      .then(out => { const list = Array.isArray(out?.problems) ? out.problems : []; LOCATE_CACHE.set(key, list); setFound(list); })
+      .catch(e => { if (e?.name !== 'AbortError') setFound('error'); });
+    return () => ctrl.abort();
+  }, [key]);
+  const list = Array.isArray(found) ? found : [];
+  const selectProblem = p => { setFull(false); setRect({ x: p.x, y: p.y, w: p.w, h: p.h }); setPicked(p.label); };
+  const pickAt = pt => {
+    let best = null;
+    for (const p of list) {
+      if (pt.x >= p.x && pt.x <= p.x + p.w && pt.y >= p.y && pt.y <= p.y + p.h && (!best || p.w * p.h < best.w * best.h)) best = p;
+    }
+    return best;
   };
   const down = e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    const p = point(e);
-    if (!p) return;
+    const r = box.current?.getBoundingClientRect();
+    if (!r || !r.width || !r.height) return;
+    const p = { x: cl((e.clientX - r.left) / r.width, 0, 1), y: cl((e.clientY - r.top) / r.height, 0, 1) };
     try { box.current.setPointerCapture(e.pointerId); } catch {}
-    setFull(false);
-    setStart(p);
-    setRect({ x: p.x, y: p.y, w: 0, h: 0 });
+    const d = { start: { x: e.clientX, y: e.clientY }, moved: false, p0: p };
+    if (rect && !full) {
+      const corners = [[rect.x, rect.y], [rect.x + rect.w, rect.y], [rect.x, rect.y + rect.h], [rect.x + rect.w, rect.y + rect.h]];
+      const hit = corners.findIndex(([cx, cy]) => Math.hypot((cx - p.x) * r.width, (cy - p.y) * r.height) <= HANDLE_PX);
+      if (hit >= 0) { const o = corners[3 - hit]; d.mode = 'resize'; d.anchor = { x: o[0], y: o[1] }; }
+      else if (p.x >= rect.x && p.x <= rect.x + rect.w && p.y >= rect.y && p.y <= rect.y + rect.h) { d.mode = 'move'; d.off = { x: p.x - rect.x, y: p.y - rect.y }; }
+    }
+    if (!d.mode) { d.mode = 'draw'; d.prev = rect; setFull(false); setRect({ x: p.x, y: p.y, w: 0, h: 0 }); }
+    drag.current = d;
+    setDragging(true);
   };
   const move = e => {
-    if (!start) return;
-    const p = point(e);
-    if (!p) return;
-    setRect({ x: Math.min(start.x, p.x), y: Math.min(start.y, p.y), w: Math.abs(p.x - start.x), h: Math.abs(p.y - start.y) });
+    const d = drag.current;
+    if (!d) return;
+    const r = box.current?.getBoundingClientRect();
+    if (!r || !r.width || !r.height) return;
+    const p = { x: cl((e.clientX - r.left) / r.width, 0, 1), y: cl((e.clientY - r.top) / r.height, 0, 1) };
+    if (Math.hypot(e.clientX - d.start.x, e.clientY - d.start.y) > 6) d.moved = true;
+    if (d.mode === 'draw') { setRect({ x: Math.min(d.p0.x, p.x), y: Math.min(d.p0.y, p.y), w: Math.abs(d.p0.x - p.x), h: Math.abs(d.p0.y - p.y) }); setPicked(''); }
+    else if (d.mode === 'resize') { setRect({ x: Math.min(d.anchor.x, p.x), y: Math.min(d.anchor.y, p.y), w: Math.abs(d.anchor.x - p.x), h: Math.abs(d.anchor.y - p.y) }); }
+    else if (d.mode === 'move') setRect(cur => (cur ? { ...cur, x: cl(p.x - d.off.x, 0, 1 - cur.w), y: cl(p.y - d.off.y, 0, 1 - cur.h) } : cur));
   };
   const up = e => {
-    if (!start) return;
-    setStart(null);
+    const d = drag.current;
+    if (!d) return;
+    drag.current = null;
+    setDragging(false);
     try { box.current.releasePointerCapture(e.pointerId); } catch {}
+    // 드래그 없이 한 번만 눌렀다면: 눌린 곳의 인식된 문제를 고른다(없으면 이전 영역 유지).
+    if (d.mode === 'draw' && !d.moved) {
+      const hit = pickAt(d.p0);
+      if (hit) selectProblem(hit); else setRect(d.prev || null);
+    }
   };
   const shown = full ? null : rect;
-  const guide = full ? (multi ? '이 사진은 통째로 풀어요. 아래 버튼으로 정해 주세요.' : '사진 속 문제를 모두 풀어요. 아래 버튼을 눌러 주세요.') : start ? '손을 떼면 영역이 정해져요.' : !rect ? '풀 문제를 손가락으로 드래그해 네모로 감싸 주세요.' : ready ? '영역을 정했어요. 다시 드래그하면 새로 지정해요.' : '영역이 너무 작아요. 다시 드래그해 주세요.';
+  const guide = full ? (multi ? '이 사진은 통째로 풀어요. 아래 버튼으로 정해 주세요.' : '사진 속 문제를 모두 풀어요. 아래 버튼을 눌러 주세요.')
+    : dragging ? '손을 떼면 정해져요.'
+    : ready ? (picked ? picked + '번을 골랐어요. ' : '영역을 정했어요. ') + '빨간 박스를 끌어 옮기고 모서리를 끌어 크기를 바꿀 수 있어요.'
+    : rect ? '영역이 너무 작아요. 다시 드래그해 주세요.'
+    : list.length ? '문제 번호 버튼이나 사진 속 문제를 눌러 고르거나, 직접 드래그해 네모를 그려 주세요.'
+    : '풀 문제를 손가락으로 드래그해 네모로 감싸 주세요.';
   return <div className="crop-overlay" role="dialog" aria-modal="true" aria-label="문제 영역 선택">
     <div className="crop-panel">
       <div className="crop-head"><b>{multi ? '이 사진을 어떻게 풀까요?' : '어떻게 풀까요?'}</b><button className="secondary" onClick={onCancel}>닫기</button></div>
       <p className="muted crop-guide" role="status">{guide}</p>
+      <div className="crop-chips" aria-label="자동 인식된 문제">
+        {found === 'loading' && <span className="muted" role="status"><span className="crop-spin" aria-hidden="true" />문제를 찾고 있어요…</span>}
+        {found === 'error' && <span className="muted">자동 인식을 못 했어요. 직접 드래그해 주세요.</span>}
+        {Array.isArray(found) && !list.length && <span className="muted">문제를 찾지 못했어요. 직접 드래그해 주세요.</span>}
+        {list.length > 0 && <span className="muted">자동 인식</span>}
+        {list.map((p, i) => <button key={p.label + ':' + i} className={'choice ' + (picked === p.label && rect && !full ? 'on' : '')} onClick={() => selectProblem(p)}>{p.label}번</button>)}
+      </div>
       <div className="crop-scroll">
         <div className="crop-box" ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={e => e.preventDefault()}>
           <img src={image.origPreview || image.preview} alt="문제를 고를 사진" draggable={false} />
-          {shown&&shown.w>0&&shown.h>0&&<div className="crop-rect" style={{ left: (shown.x * 100) + '%', top: (shown.y * 100) + '%', width: (shown.w * 100) + '%', height: (shown.h * 100) + '%' }} />}
+          {!full && list.map((p, i) => <div key={'h' + i} className={'crop-hint ' + (picked === p.label && rect ? 'on' : '')} style={{ left: (p.x * 100) + '%', top: (p.y * 100) + '%', width: (p.w * 100) + '%', height: (p.h * 100) + '%' }}><i>{p.label}</i></div>)}
+          {shown && shown.w > 0 && shown.h > 0 && <div className="crop-rect" style={{ left: (shown.x * 100) + '%', top: (shown.y * 100) + '%', width: (shown.w * 100) + '%', height: (shown.h * 100) + '%' }} />}
+          {shown && !dragging && ready && [[shown.x, shown.y], [shown.x + shown.w, shown.y], [shown.x, shown.y + shown.h], [shown.x + shown.w, shown.y + shown.h]].map(([hx, hy], i) => <div key={'c' + i} className="crop-handle" style={{ left: (hx * 100) + '%', top: (hy * 100) + '%' }} />)}
         </div>
       </div>
       <div className="crop-bar">
         <div className="row crop-presets">
-          <button className={'choice ' + (!full ? 'on' : '')} aria-pressed={!full} onClick={() => { setFull(false); setRect(null); setStart(null); }}>영역 지정</button>
-          <button className={'choice ' + (full ? 'on' : '')} aria-pressed={full} onClick={() => { setFull(true); setRect(null); setStart(null); }}>전체 풀이</button>
+          <button className={'choice ' + (!full ? 'on' : '')} aria-pressed={!full} onClick={() => { setFull(false); setRect(null); setPicked(''); }}>영역 지정</button>
+          <button className={'choice ' + (full ? 'on' : '')} aria-pressed={full} onClick={() => { setFull(true); setRect(null); setPicked(''); }}>전체 풀이</button>
         </div>
         {onGrade&&!multi&&<label className="crop-enh">학년 <select value={grade} onChange={e => onGrade(e.target.value)}>{['초4','초5','초6','중1','중2','중3','고1','고2','고3'].map(x => <option key={x}>{x}</option>)}</select></label>}
         {!full&&<label className="crop-enh"><input type="checkbox" checked={enhance} onChange={e => setEnhance(e.target.checked)} /> 스캔처럼 선명하게 보정(그림자 제거)</label>}
