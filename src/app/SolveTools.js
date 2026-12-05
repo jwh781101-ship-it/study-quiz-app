@@ -26,7 +26,8 @@ export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onC
   const full = mode === 'full';
   const [enhance, setEnhance] = useState(true);
   const [found, setFound] = useState(null);   // 폰 안에서 바로 찾은 영역
-  const [ai, setAi] = useState(null);         // AI가 찾은 번호별 영역(버튼을 눌렀을 때만)
+  const [ai, setAi] = useState(null);         // AI가 찾은 번호별 영역
+  const [tick, setTick] = useState(0);
   const [picked, setPicked] = useState('');
   const [dragging, setDragging] = useState(false);
   const box = useRef(null);
@@ -42,37 +43,35 @@ export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onC
     document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
   }, [onCancel]);
-  // 자동 영역: 사진을 올리면 폰 안에서 바로 문제 덩어리를 찾는다(AI·서버 없음). 못 찾아도 직접 그리기는 그대로 쓸 수 있다.
+  // 폰 안에서 바로 찾은 영역: AI가 실패하거나 아무것도 못 찾았을 때만 보여 주는 대비책이다.
   useEffect(() => {
     const cached = LOCAL_CACHE.get(key);
-    if (cached) { setFound(cached); } else {
-      const im = imgRef.current;
-      const blob = imageSourceBlob({ source: im.origSource || im.source, preview: im.origPreview || im.preview });
-      if (!blob) { setFound('error'); } else {
-        let live = true;
-        setFound('loading');
-        detectBlocks(blob).then(list => { LOCAL_CACHE.set(key, list); if (live) setFound(list); }).catch(() => { if (live) setFound('error'); });
-        return () => { live = false; };
-      }
-    }
-    return undefined;
-  }, [key]);
-  useEffect(() => { setAi(LOCATE_CACHE.get(key) || null); }, [key]);
-  // AI로 문제 번호까지 찾기(누를 때만 부르며 하루 한도의 1/4회를 쓴다). 작은 사진으로 보내 전송량을 줄인다.
-  const askAi = () => {
-    if (ai === 'loading') return;
+    if (cached) { setFound(cached); return undefined; }
     const im = imgRef.current;
     const blob = imageSourceBlob({ source: im.origSource || im.source, preview: im.origPreview || im.preview });
-    if (!blob) { setAi('error'); return; }
+    if (!blob) return undefined;
+    let live = true;
+    detectBlocks(blob).then(list => { LOCAL_CACHE.set(key, list); if (live) setFound(list); }).catch(() => {});
+    return () => { live = false; };
+  }, [key]);
+  // 자동 영역: 사진을 올리면 바로 AI가 문제 번호별 영역을 찾는다(작은 사진으로 보내고 하루 한도의 1/4회를 쓴다). 한 번 찾은 사진은 다시 부르지 않는다.
+  useEffect(() => {
+    const cached = LOCATE_CACHE.get(key);
+    if (cached) { setAi(cached); return undefined; }
+    const im = imgRef.current;
+    const blob = imageSourceBlob({ source: im.origSource || im.source, preview: im.origPreview || im.preview });
+    if (!blob) { setAi('error'); return undefined; }
+    const ctrl = new AbortController();
     setAi('loading');
     thumbForLocate(blob)
-      .then(thumb => aiRequest({ operation: 'locate', images: [thumb] }))
-      .then(out => { const list = (Array.isArray(out?.problems) ? out.problems : []).map(p => ({ ...p, ai: true })); LOCATE_CACHE.set(key, list); setAi(list); setPicked(''); })
-      .catch(() => setAi('error'));
-  };
+      .then(thumb => aiRequest({ operation: 'locate', images: [thumb] }, ctrl.signal))
+      .then(out => { const list = (Array.isArray(out?.problems) ? out.problems : []).map(p => ({ ...p, ai: true })); LOCATE_CACHE.set(key, list); setAi(list); })
+      .catch(e => { if (e?.name !== 'AbortError') setAi('error'); });
+    return () => ctrl.abort();
+  }, [key, tick]);
   const auto = mode === 'auto';
   const useAi = Array.isArray(ai) && ai.length > 0;
-  const base = useAi ? ai : (Array.isArray(found) ? found : []);
+  const base = useAi ? ai : (ai === 'loading' ? [] : (Array.isArray(found) ? found : []));
   const list = auto ? base : [];
   const selectProblem = p => { setRect({ x: p.x, y: p.y, w: p.w, h: p.h }); setPicked(p.label); };
   const pickAt = pt => {
@@ -128,17 +127,17 @@ export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onC
     : dragging ? '손을 떼면 정해져요.'
     : ready ? (picked ? picked + (useAi ? '번' : '구역') + '을 골랐어요. ' : '영역을 정했어요. ') + adjust
     : rect ? '영역이 너무 작아요. 다시 드래그해 주세요.'
-    : auto ? (list.length ? '파란 칸의 번호 버튼이나 사진 속 문제를 눌러 고르세요.' : found === 'loading' ? '문제 영역을 찾고 있어요.' : '자동으로 찾지 못했어요. 수동 영역을 눌러 직접 그려 주세요.')
+    : auto ? (ai === 'loading' ? 'AI가 문제를 찾고 있어요. 기다리지 않고 바로 드래그해서 그려도 돼요.' : list.length ? '번호 버튼이나 사진 속 문제를 눌러 고르세요.' : '자동으로 찾지 못했어요. 수동 영역을 눌러 직접 그려 주세요.')
     : '풀 문제를 손가락으로 드래그해 네모로 감싸 주세요. 그린 뒤에는 ' + adjust;
   return <div className="crop-overlay" role="dialog" aria-modal="true" aria-label="문제 영역 선택">
     <div className="crop-panel">
       <div className="crop-head"><b>{multi ? '이 사진을 어떻게 풀까요?' : '어떻게 풀까요?'}</b><button className="secondary" onClick={onCancel}>닫기</button></div>
       <p className="muted crop-guide" role="status">{guide}</p>
       {auto && <div className="crop-chips" aria-label="자동으로 찾은 문제 영역">
-        {found === 'loading' && !useAi && <span className="muted" role="status"><span className="crop-spin" aria-hidden="true" />영역을 찾고 있어요…</span>}
-        {list.length > 0 && <span className="muted">{useAi ? 'AI 인식' : '자동 인식'}</span>}
+        {ai === 'loading' && <span className="muted" role="status"><span className="crop-spin" aria-hidden="true" />AI가 문제를 찾고 있어요…</span>}
+        {ai === 'error' && <><span className="muted">AI 인식을 못 해서 폰이 찾은 영역을 보여 드려요.</span><button className="choice crop-ai" onClick={() => setTick(n => n + 1)}>AI 다시 시도</button></>}
+        {list.length > 0 && <span className="muted">{useAi ? '자동 인식' : '임시 인식'}</span>}
         {list.map((p, i) => <button key={p.label + ':' + i} className={'choice ' + (picked === p.label && rect && !full ? 'on' : '')} onClick={() => selectProblem(p)}>{useAi ? p.label + '번' : p.label + '구역'}</button>)}
-        <button className="choice crop-ai" onClick={askAi} disabled={ai === 'loading'} title="AI가 시험지의 문제 번호를 읽어 영역을 다시 찾아요(하루 한도의 1/4회)">{ai === 'loading' ? 'AI가 찾는 중…' : ai === 'error' ? 'AI 인식 실패 · 다시' : 'AI로 번호 찾기'}</button>
       </div>}
       <div className="crop-scroll">
         <div className="crop-box" ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={e => e.preventDefault()}>
