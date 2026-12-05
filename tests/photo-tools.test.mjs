@@ -160,10 +160,13 @@ test('문제 영역 찾기는 느린 Gemini 대신 Claude를 바로 쓰고 사�
   assert.match(read('src/app/lib/ai-server.js'), /if\(g&&!args\.skipGemini\)\{/);
 });
 
-test('자동 영역은 사진을 올리면 바로 AI로 찾고 실패하면 폰이 찾은 영역을 임시로 보여 준다', () => {
+test('자동 영역은 폰이 바로 찾아 무료로 보여 주고 AI는 버튼을 눌렀을 때만 부른다', () => {
   assert.match(tools2, /thumbForLocate\(blob\)\n\s+\.then\(thumb => aiRequest\(\{ operation: 'locate', images: \[thumb\] \}, ctrl\.signal\)\)/);
   assert.match(tools2, /detectBlocks\(blob\)\.then\(list =>/);
-  assert.match(tools2, /ai === 'loading' \? \[\] : \(Array\.isArray\(found\) \? found : \[\]\)/);
+  assert.match(tools2, /const base = useAi \? ai : \(Array\.isArray\(found\) \? found : \[\]\);/);
+  assert.match(tools2, /if \(!aiOn\) \{ setAi\(null\); return undefined; \}/);
+  assert.match(tools2, /onClick=\{\(\) => setAiOn\(true\)\}>AI로 더 정확히 찾기 \(사용량 1\/4회\)/);
+  assert.match(tools2, /폰 인식\(무료\)/);
   assert.match(tools2, /AI 다시 시도/);
   assert.doesNotMatch(tools2, /AI로 번호 찾기/);
   const pt = read('src/app/lib/photo-tools.js');
