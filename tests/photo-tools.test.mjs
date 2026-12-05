@@ -102,5 +102,11 @@ test('사진을 처음 고르면 영역 선택 창이 바로 열리고 글로 �
   assert.match(solver, /if\(images\.length===0&&arr\.length===1\)setCropFor\(0\);/);
   assert.match(solver, /onFull=\{\(\)=>\{setCropFor\(null\);setCropShot\(null\);start\(\)\}\}/);
   assert.match(solver, /\{canStep&&stepMode\?<StepViewer sections=\{stepSections\}\/>/);
-  assert.match(solver, /function inline\(text\) \{\s*return <Highlight text=\{text\}\/>;/);
+  assert.match(solver, /function inline\(text\) \{\s*return <Highlight text=\{typeof text==='string'\?text\.replace\(\/\\\*\\\*\/g,''\):text\}\/>;/);
+});
+
+test('이어진 식은 하나로 묶어 강조한다', () => {
+  const eq = steps.highlightParts('양변에서 3을 빼면 2x = 11 - 3 = 8 이 됩니다.').filter(p => p.k === 'eq').map(p => p.t);
+  assert.deepEqual(eq, ['2x = 11 - 3 = 8']);
+  assert.deepEqual(steps.highlightParts('x = 8 ÷ 2 = 4 입니다').filter(p => p.k === 'eq').map(p => p.t), ['x = 8 ÷ 2 = 4']);
 });
