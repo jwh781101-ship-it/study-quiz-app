@@ -150,7 +150,7 @@ export async function pollJob(job, { signal, intervalMs = POLL_MS, timeoutMs = P
       const state = await readJobOnce(job, signal);
       failures = 0;
       if (state.status === 'done') return state.result;
-      if (state.status === 'error') throw new Error(state.error);
+      if (state.status === 'error') { const failed = new Error(state.error); failed.fatal = true; throw failed; }
       if (!announced) { announced = true; onPending?.(); }
       if (state.partial) onProgress?.(state.partial);
     } catch (error) {

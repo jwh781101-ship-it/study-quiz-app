@@ -503,3 +503,13 @@ test('화면 복귀 이벤트는 visible 일 때만 콜백을 부른다', () => 
   assert.equal(called, 1);
   off();
 });
+
+test('requestWithJob 은 서버가 작업 실패를 알리면 기다리지 않고 그 오류 문구를 바로 던진다', async () => {
+  const id = uuid(), token = 'j'.repeat(43);
+  globalThis.__aiRequest = async () => ({ __job: { jobId: id, jobToken: token, kind: 'quiz' } });
+  let polls = 0;
+  globalThis.fetch = async () => { polls += 1; return Response.json({ status: 'error', kind: 'quiz', error: '자료가 부족하거나 모호하여 출제하지 않았습니다.' }); };
+  await assert.rejects(() => jobClient.requestWithJob('quiz', { operation: 'quiz' }, { intervalMs: 5 }), /자료가 부족하거나 모호/);
+  assert.equal(polls, 1);
+  assert.equal(jobClient.readActiveJob('quiz'), null);
+});
