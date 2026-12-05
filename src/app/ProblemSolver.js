@@ -11,7 +11,7 @@ import { analyzePhoto, cropFromBlob, enlargeTiles, imageSourceBlob } from './lib
 import { CropDialog, Highlight, StepViewer } from './SolveTools';
 // 문자열만 React 텍스트로 렌더링한다. HTML, URL, 이미지 문법은 실행하지 않는다.
 function inline(text) {
- return <Highlight text={text}/>;
+ return <Highlight text={typeof text==='string'?text.replace(/\*\*/g,''):text}/>;
 }
 // 해석이 모호한 표는 변환하지 않아 텍스트를 그대로 보여준다.
 function tableCells(line) {
