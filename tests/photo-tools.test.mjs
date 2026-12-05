@@ -151,8 +151,8 @@ test('수동 영역에서는 자동 인식 박스와 번호 버튼을 보이지 
   assert.match(read('src/app/lib/photo-tools.js'), /export async function thumbForLocate\(blob, \{ edge = 640, quality = 0\.6 \} = \{\}\)/);
 });
 
-test('문제 영역 찾기는 느린 Gemini 대신 빠른 Claude 모델을 바로 쓰고 사용량 확인과 동시에 시작한다', () => {
-  assert.match(route, /const LOCATE_MODEL=\(process\.env\.LOCATE_CLAUDE_MODEL\|\|'claude-haiku-5-5'\)\.trim\(\);/);
+test('문제 영역 찾기는 느린 Gemini 대신 Claude를 바로 쓰고 사용량 확인과 동시에 시작한다', () => {
+  assert.match(route, /const LOCATE_MODEL=\(process\.env\.LOCATE_CLAUDE_MODEL\|\|'claude-sonnet-5-5'\)\.trim\(\);/);
   assert.match(route, /maxTokens:900,effort:'low',model:LOCATE_MODEL,skipGemini:true/);
   assert.match(route, /if\(operation==='locate'\)\{early=runOperation\(operation,payload,controller,start\);early\.catch\(\(\)=>\{\}\);\}/);
   assert.match(route, /catch\(e\)\{if\(early\)controller\.abort\(\);throw e;\}/);
