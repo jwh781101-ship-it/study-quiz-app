@@ -260,7 +260,7 @@ const reportFallback=(path,model,e)=>console.error('Gemini '+model+' failed on '
 export async function askAI(args){
  const g=geminiConfig();
  let fellBack=false;
- if(g){
+ if(g&&!args.skipGemini){
   for(const model of (Array.isArray(args.geminiModels)&&args.geminiModels.length?args.geminiModels:g.models)){
    let usage=emptyUsage();
    try{
