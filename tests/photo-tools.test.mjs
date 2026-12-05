@@ -151,18 +151,21 @@ test('수동 영역에서는 자동 인식 박스와 번호 버튼을 보이지 
   assert.match(read('src/app/lib/photo-tools.js'), /export async function thumbForLocate\(blob, \{ edge = 640, quality = 0\.6 \} = \{\}\)/);
 });
 
-test('문제 영역 찾기는 추론이 긴 기본 모델 대신 빠른 모델을 먼저 쓰고 출력도 작게 받는다', () => {
-  assert.match(route, /const LOCATE_MODELS=\[\(process\.env\.LOCATE_GEMINI_MODEL\|\|'gemini-3\.5-flash'\)\.trim\(\)\];/);
-  assert.match(route, /maxTokens:1200,effort:'low',geminiModels:LOCATE_MODELS/);
-  assert.match(read('src/app/lib/ai-server.js'), /Array\.isArray\(args\.geminiModels\)&&args\.geminiModels\.length\?args\.geminiModels:g\.models/);
+test('문제 영역 찾기는 느린 Gemini 대신 빠른 Claude 모델을 바로 쓰고 사용량 확인과 동시에 시작한다', () => {
+  assert.match(route, /const LOCATE_MODEL=\(process\.env\.LOCATE_CLAUDE_MODEL\|\|'claude-haiku-5-5'\)\.trim\(\);/);
+  assert.match(route, /maxTokens:900,effort:'low',model:LOCATE_MODEL,skipGemini:true/);
+  assert.match(route, /if\(operation==='locate'\)\{early=runOperation\(operation,payload,controller,start\);early\.catch\(\(\)=>\{\}\);\}/);
+  assert.match(route, /catch\(e\)\{if\(early\)controller\.abort\(\);throw e;\}/);
+  assert.match(route, /const result=early\?await early:await runOperation\(operation,payload,controller,start\);/);
+  assert.match(read('src/app/lib/ai-server.js'), /if\(g&&!args\.skipGemini\)\{/);
 });
 
-test('자동 영역은 폰 안에서 바로 찾고 AI 번호 찾기는 버튼을 눌렀을 때만 작은 사진으로 부른다', () => {
+test('자동 영역은 사진을 올리면 바로 AI로 찾고 실패하면 폰이 찾은 영역을 임시로 보여 준다', () => {
+  assert.match(tools2, /thumbForLocate\(blob\)\n\s+\.then\(thumb => aiRequest\(\{ operation: 'locate', images: \[thumb\] \}, ctrl\.signal\)\)/);
   assert.match(tools2, /detectBlocks\(blob\)\.then\(list =>/);
-  assert.match(tools2, /const askAi = \(\) =>/);
-  assert.match(tools2, /thumbForLocate\(blob\)\n\s+\.then\(thumb => aiRequest\(\{ operation: 'locate', images: \[thumb\] \}\)\)/);
-  assert.match(tools2, /onClick=\{askAi\}/);
-  assert.doesNotMatch(tools2, /useEffect\(\(\) => \{[^}]*aiRequest/);
+  assert.match(tools2, /ai === 'loading' \? \[\] : \(Array\.isArray\(found\) \? found : \[\]\)/);
+  assert.match(tools2, /AI 다시 시도/);
+  assert.doesNotMatch(tools2, /AI로 번호 찾기/);
   const pt = read('src/app/lib/photo-tools.js');
   assert.match(pt, /export async function detectBlocks\(blob\)/);
   assert.match(pt, /detectFromGray\(gray, W, H\)/);
