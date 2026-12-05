@@ -28,6 +28,7 @@ export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onC
   const [found, setFound] = useState(null);   // 폰 안에서 바로 찾은 영역
   const [ai, setAi] = useState(null);         // AI가 찾은 번호별 영역
   const [tick, setTick] = useState(0);
+  const [aiOn, setAiOn] = useState(false);   // 사용자가 눌렀을 때만 AI에게 영역을 묻는다
   const [picked, setPicked] = useState('');
   const [dragging, setDragging] = useState(false);
   const box = useRef(null);
@@ -43,7 +44,7 @@ export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onC
     document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
   }, [onCancel]);
-  // 폰 안에서 바로 찾은 영역: AI가 실패하거나 아무것도 못 찾았을 때만 보여 주는 대비책이다.
+  // 폰 안에서 바로 찾은 영역: AI 없이 사진을 올리면 바로 계산해 보여 준다(무료).
   useEffect(() => {
     const cached = LOCAL_CACHE.get(key);
     if (cached) { setFound(cached); return undefined; }
@@ -54,10 +55,11 @@ export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onC
     detectBlocks(blob).then(list => { LOCAL_CACHE.set(key, list); if (live) setFound(list); }).catch(() => {});
     return () => { live = false; };
   }, [key]);
-  // 자동 영역: 사진을 올리면 바로 AI가 문제 번호별 영역을 찾는다(작은 사진으로 보내고 하루 한도의 1/4회를 쓴다). 한 번 찾은 사진은 다시 부르지 않는다.
+  // AI 영역 찾기: 사용자가 'AI로 더 정확히 찾기'를 눌렀을 때만 부른다(작은 사진으로 보내고 하루 한도의 1/4회를 쓴다). 한 번 찾은 사진은 다시 부르지 않는다.
   useEffect(() => {
     const cached = LOCATE_CACHE.get(key);
     if (cached) { setAi(cached); return undefined; }
+    if (!aiOn) { setAi(null); return undefined; }
     const im = imgRef.current;
     const blob = imageSourceBlob({ source: im.origSource || im.source, preview: im.origPreview || im.preview });
     if (!blob) { setAi('error'); return undefined; }
@@ -68,10 +70,10 @@ export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onC
       .then(out => { const list = (Array.isArray(out?.problems) ? out.problems : []).map(p => ({ ...p, ai: true })); LOCATE_CACHE.set(key, list); setAi(list); })
       .catch(e => { if (e?.name !== 'AbortError') setAi('error'); });
     return () => ctrl.abort();
-  }, [key, tick]);
+  }, [key, tick, aiOn]);
   const auto = mode === 'auto';
   const useAi = Array.isArray(ai) && ai.length > 0;
-  const base = useAi ? ai : (ai === 'loading' ? [] : (Array.isArray(found) ? found : []));
+  const base = useAi ? ai : (Array.isArray(found) ? found : []);
   const list = auto ? base : [];
   const selectProblem = p => { setRect({ x: p.x, y: p.y, w: p.w, h: p.h }); setPicked(p.label); };
   const pickAt = pt => {
@@ -127,7 +129,7 @@ export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onC
     : dragging ? '손을 떼면 정해져요.'
     : ready ? (picked ? picked + (useAi ? '번' : '구역') + '을 골랐어요. ' : '영역을 정했어요. ') + adjust
     : rect ? '영역이 너무 작아요. 다시 드래그해 주세요.'
-    : auto ? (ai === 'loading' ? 'AI가 문제를 찾고 있어요. 기다리지 않고 바로 드래그해서 그려도 돼요.' : list.length ? '번호 버튼이나 사진 속 문제를 눌러 고르세요.' : '자동으로 찾지 못했어요. 수동 영역을 눌러 직접 그려 주세요.')
+    : auto ? (ai === 'loading' ? 'AI가 더 정확히 찾고 있어요. 그동안 폰이 찾은 영역을 눌러 골라도 돼요.' : list.length ? '구역 버튼이나 사진 속 문제를 눌러 고르세요. 틀리면 수동 영역으로 그려도 돼요.' : found === null ? '폰이 문제를 찾고 있어요…' : '자동으로 찾지 못했어요. 수동 영역을 눌러 직접 그려 주세요.')
     : '풀 문제를 손가락으로 드래그해 네모로 감싸 주세요. 그린 뒤에는 ' + adjust;
   return <div className="crop-overlay" role="dialog" aria-modal="true" aria-label="문제 영역 선택">
     <div className="crop-panel">
@@ -136,7 +138,8 @@ export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onC
       {auto && <div className="crop-chips" aria-label="자동으로 찾은 문제 영역">
         {ai === 'loading' && <span className="muted" role="status"><span className="crop-spin" aria-hidden="true" />AI가 문제를 찾고 있어요…</span>}
         {ai === 'error' && <><span className="muted">AI 인식을 못 해서 폰이 찾은 영역을 보여 드려요.</span><button className="choice crop-ai" onClick={() => setTick(n => n + 1)}>AI 다시 시도</button></>}
-        {list.length > 0 && <span className="muted">{useAi ? '자동 인식' : '임시 인식'}</span>}
+        {ai === null && <button className="choice crop-ai" onClick={() => setAiOn(true)}>AI로 더 정확히 찾기 (사용량 1/4회)</button>}
+        {list.length > 0 && <span className="muted">{useAi ? 'AI 인식' : '폰 인식(무료)'}</span>}
         {list.map((p, i) => <button key={p.label + ':' + i} className={'choice ' + (picked === p.label && rect && !full ? 'on' : '')} onClick={() => selectProblem(p)}>{useAi ? p.label + '번' : p.label + '구역'}</button>)}
       </div>}
       <div className="crop-scroll">
