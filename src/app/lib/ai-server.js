@@ -261,7 +261,7 @@ export async function askAI(args){
  const g=geminiConfig();
  let fellBack=false;
  if(g){
-  for(const model of g.models){
+  for(const model of (Array.isArray(args.geminiModels)&&args.geminiModels.length?args.geminiModels:g.models)){
    let usage=emptyUsage();
    try{
     const result=await askGemini({apiKey:g.apiKey,model,system:args.system||SYSTEM,content:args.content,maxTokens:args.maxTokens,schema:args.geminiSchema||args.schema,signal:args.signal,validate:!args.acceptPartialSchema,onUsage:u=>{usage=u;}});

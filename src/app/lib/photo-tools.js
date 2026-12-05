@@ -1,4 +1,5 @@
 'use client';
+import { detectFromGray } from './layout';
 // 사진 도구(브라우저 전용): 촬영 상태 점검, 스캔처럼 선명하게 보정, 문제 영역 자르기, 작은 사진 구역 확대.
 // 모두 폰 안에서 처리하며 서버로는 사용자가 풀이를 요청한 사진만 보낸다.
 
@@ -230,6 +231,50 @@ export async function enlargeTiles(file, { cols = 2, rows = 2, overlap = 0.12, e
       }
     }
     return { tiles, width: W, height: H, enlarged: true };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+// 문제 영역 인식에는 작은 사진이면 충분하다. 긴 변 640px·JPEG로 줄여 전송량과 인식 비용을 줄인다.
+export async function thumbForLocate(blob, { edge = 640, quality = 0.6 } = {}) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await loadImage(url);
+    const s = Math.min(1, edge / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(8, Math.round(img.naturalWidth * s));
+    canvas.height = Math.max(8, Math.round(img.naturalHeight * s));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('사진을 처리할 수 없어요.');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const data = await canvasJpeg(canvas, quality);
+    return { base64: data.split(',')[1], type: 'image/jpeg' };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+// 문제 영역을 폰 안에서 바로 찾는다(AI·서버 없음, 보통 0.1초 안). 읽는 순서대로 1부터 번호를 붙인다.
+export async function detectBlocks(blob) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await loadImage(url);
+    const s = Math.min(1, 800 / Math.max(img.naturalWidth, img.naturalHeight));
+    const W = Math.max(40, Math.round(img.naturalWidth * s)), H = Math.max(40, Math.round(img.naturalHeight * s));
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) throw new Error('사진을 처리할 수 없어요.');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(img, 0, 0, W, H);
+    const d = ctx.getImageData(0, 0, W, H).data;
+    const gray = new Float32Array(W * H);
+    for (let i = 0, p = 0; i < d.length; i += 4, p++) gray[p] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    return detectFromGray(gray, W, H).map((b, i) => ({ label: String(i + 1), ...b }));
   } finally {
     URL.revokeObjectURL(url);
   }
