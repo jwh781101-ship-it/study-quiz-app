@@ -148,7 +148,7 @@ test('수동 영역에서는 자동 인식 박스와 번호 버튼을 보이지 
   assert.match(tools2, /\{auto && <div className="crop-chips"/);
   assert.match(tools2, /thumbForLocate\(blob\)/);
   assert.match(tools2, /setMode\('manual'\)/);
-  assert.match(read('src/app/lib/photo-tools.js'), /export async function thumbForLocate\(blob, \{ edge = 640, quality = 0\.6 \} = \{\}\)/);
+  assert.match(read('src/app/lib/photo-tools.js'), /export async function thumbForLocate\(blob, \{ edge = 1024, quality = 0\.7 \} = \{\}\)/);
 });
 
 test('문제 영역 찾기는 느린 Gemini 대신 Claude를 바로 쓰고 사용량 확인과 동시에 시작한다', () => {
