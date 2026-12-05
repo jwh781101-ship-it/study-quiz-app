@@ -236,8 +236,8 @@ export async function enlargeTiles(file, { cols = 2, rows = 2, overlap = 0.12, e
   }
 }
 
-// 문제 영역 인식에는 작은 사진이면 충분하다. 긴 변 640px·JPEG로 줄여 전송량과 인식 비용을 줄인다.
-export async function thumbForLocate(blob, { edge = 640, quality = 0.6 } = {}) {
+// 문제 영역 인식용 사진: 긴 변 1024px·JPEG로 줄인다. 640px로 줄이면 모델이 문제 번호 줄 위치를 몇 %씩 어긋나게 짚었다.
+export async function thumbForLocate(blob, { edge = 1024, quality = 0.7 } = {}) {
   const url = URL.createObjectURL(blob);
   try {
     const img = await loadImage(url);
