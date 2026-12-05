@@ -347,3 +347,9 @@ input,textarea,select{font-weight:500}
 .hl-eq{background:#fff3c4;border-radius:4px;padding:0 3px;font-weight:700}
 .hl-opt{color:#4c63df;font-weight:800}
 .hl-kw{font-weight:800;text-decoration:underline;text-decoration-color:#d9362b;text-underline-offset:3px}
+.photo-modes{display:grid;gap:8px;margin-top:10px}
+.photo-mode{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid #e1e6f0;border-radius:12px;background:#fff}
+.pm-label{font-weight:700;min-width:48px}
+.pm-state{font-size:13px;font-weight:700;color:#29385c;background:#eef2ff;border-radius:99px;padding:3px 10px}
+.pm-state.crop{color:#fff;background:#d9362b}
+.thumb.cropped{outline:3px solid #d9362b;outline-offset:-3px;border-radius:10px}
