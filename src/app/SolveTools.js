@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { highlightParts, splitSolutions } from './lib/steps';
 import { aiRequest } from './lib/client';
+import { imageSourceBlob, thumbForLocate } from './lib/photo-tools';
 
 const clamp = v => Math.max(0, Math.min(1, v));
 
@@ -20,7 +21,8 @@ const HANDLE_PX = 24;
 
 export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onConfirm, onFull }) {
   const [rect, setRect] = useState(null);
-  const [full, setFull] = useState(false);
+  const [mode, setMode] = useState('auto');
+  const full = mode === 'full';
   const [enhance, setEnhance] = useState(true);
   const [found, setFound] = useState(null);
   const [picked, setPicked] = useState('');
@@ -43,18 +45,19 @@ export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onC
     const cached = LOCATE_CACHE.get(key);
     if (cached) { setFound(cached); return undefined; }
     const im = imgRef.current;
-    const base64 = im.origBase64 || im.base64;
-    const type = im.origType || im.type;
-    if (!base64 || !type) { setFound('error'); return undefined; }
+    const blob = imageSourceBlob({ source: im.origSource || im.source, preview: im.origPreview || im.preview });
+    if (!blob) { setFound('error'); return undefined; }
     const ctrl = new AbortController();
     setFound('loading');
-    aiRequest({ operation: 'locate', images: [{ base64, type }] }, ctrl.signal)
+    thumbForLocate(blob)
+      .then(thumb => aiRequest({ operation: 'locate', images: [thumb] }, ctrl.signal))
       .then(out => { const list = Array.isArray(out?.problems) ? out.problems : []; LOCATE_CACHE.set(key, list); setFound(list); })
       .catch(e => { if (e?.name !== 'AbortError') setFound('error'); });
     return () => ctrl.abort();
   }, [key]);
-  const list = Array.isArray(found) ? found : [];
-  const selectProblem = p => { setFull(false); setRect({ x: p.x, y: p.y, w: p.w, h: p.h }); setPicked(p.label); };
+  const auto = mode === 'auto';
+  const list = auto && Array.isArray(found) ? found : [];
+  const selectProblem = p => { setRect({ x: p.x, y: p.y, w: p.w, h: p.h }); setPicked(p.label); };
   const pickAt = pt => {
     let best = null;
     for (const p of list) {
@@ -75,7 +78,7 @@ export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onC
       if (hit >= 0) { const o = corners[3 - hit]; d.mode = 'resize'; d.anchor = { x: o[0], y: o[1] }; }
       else if (p.x >= rect.x && p.x <= rect.x + rect.w && p.y >= rect.y && p.y <= rect.y + rect.h) { d.mode = 'move'; d.off = { x: p.x - rect.x, y: p.y - rect.y }; }
     }
-    if (!d.mode) { d.mode = 'draw'; d.prev = rect; setFull(false); setRect({ x: p.x, y: p.y, w: 0, h: 0 }); }
+    if (!d.mode) { d.mode = 'draw'; d.prev = rect; if (mode === 'full') setMode('manual'); setRect({ x: p.x, y: p.y, w: 0, h: 0 }); }
     drag.current = d;
     setDragging(true);
   };
@@ -103,35 +106,37 @@ export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onC
     }
   };
   const shown = full ? null : rect;
+  const adjust = '빨간 박스를 끌어 옮기고 모서리를 끌어 크기를 바꿀 수 있어요.';
   const guide = full ? (multi ? '이 사진은 통째로 풀어요. 아래 버튼으로 정해 주세요.' : '사진 속 문제를 모두 풀어요. 아래 버튼을 눌러 주세요.')
     : dragging ? '손을 떼면 정해져요.'
-    : ready ? (picked ? picked + '번을 골랐어요. ' : '영역을 정했어요. ') + '빨간 박스를 끌어 옮기고 모서리를 끌어 크기를 바꿀 수 있어요.'
+    : ready ? (picked ? picked + '번을 골랐어요. ' : '영역을 정했어요. ') + adjust
     : rect ? '영역이 너무 작아요. 다시 드래그해 주세요.'
-    : list.length ? '문제 번호 버튼이나 사진 속 문제를 눌러 고르거나, 직접 드래그해 네모를 그려 주세요.'
-    : '풀 문제를 손가락으로 드래그해 네모로 감싸 주세요.';
+    : auto ? (found === 'loading' ? '문제 영역을 찾고 있어요. 기다리지 않고 바로 드래그해도 돼요.' : list.length ? '문제 번호 버튼이나 사진 속 문제를 눌러 고르세요.' : '자동으로 찾지 못했어요. 수동 영역을 눌러 직접 그려 주세요.')
+    : '풀 문제를 손가락으로 드래그해 네모로 감싸 주세요. 그린 뒤에는 ' + adjust;
   return <div className="crop-overlay" role="dialog" aria-modal="true" aria-label="문제 영역 선택">
     <div className="crop-panel">
       <div className="crop-head"><b>{multi ? '이 사진을 어떻게 풀까요?' : '어떻게 풀까요?'}</b><button className="secondary" onClick={onCancel}>닫기</button></div>
       <p className="muted crop-guide" role="status">{guide}</p>
-      <div className="crop-chips" aria-label="자동 인식된 문제">
+      {auto && <div className="crop-chips" aria-label="자동 인식된 문제">
         {found === 'loading' && <span className="muted" role="status"><span className="crop-spin" aria-hidden="true" />문제를 찾고 있어요…</span>}
         {found === 'error' && <span className="muted">자동 인식을 못 했어요. 직접 드래그해 주세요.</span>}
         {Array.isArray(found) && !list.length && <span className="muted">문제를 찾지 못했어요. 직접 드래그해 주세요.</span>}
         {list.length > 0 && <span className="muted">자동 인식</span>}
         {list.map((p, i) => <button key={p.label + ':' + i} className={'choice ' + (picked === p.label && rect && !full ? 'on' : '')} onClick={() => selectProblem(p)}>{p.label}번</button>)}
-      </div>
+      </div>}
       <div className="crop-scroll">
         <div className="crop-box" ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={e => e.preventDefault()}>
           <img src={image.origPreview || image.preview} alt="문제를 고를 사진" draggable={false} />
-          {!full && list.map((p, i) => <div key={'h' + i} className={'crop-hint ' + (picked === p.label && rect ? 'on' : '')} style={{ left: (p.x * 100) + '%', top: (p.y * 100) + '%', width: (p.w * 100) + '%', height: (p.h * 100) + '%' }}><i>{p.label}</i></div>)}
+          {list.map((p, i) => <div key={'h' + i} className={'crop-hint ' + (picked === p.label && rect ? 'on' : '')} style={{ left: (p.x * 100) + '%', top: (p.y * 100) + '%', width: (p.w * 100) + '%', height: (p.h * 100) + '%' }}><i>{p.label}</i></div>)}
           {shown && shown.w > 0 && shown.h > 0 && <div className="crop-rect" style={{ left: (shown.x * 100) + '%', top: (shown.y * 100) + '%', width: (shown.w * 100) + '%', height: (shown.h * 100) + '%' }} />}
           {shown && !dragging && ready && [[shown.x, shown.y], [shown.x + shown.w, shown.y], [shown.x, shown.y + shown.h], [shown.x + shown.w, shown.y + shown.h]].map(([hx, hy], i) => <div key={'c' + i} className="crop-handle" style={{ left: (hx * 100) + '%', top: (hy * 100) + '%' }} />)}
         </div>
       </div>
       <div className="crop-bar">
         <div className="row crop-presets">
-          <button className={'choice ' + (!full ? 'on' : '')} aria-pressed={!full} onClick={() => { setFull(false); setRect(null); setPicked(''); }}>영역 지정</button>
-          <button className={'choice ' + (full ? 'on' : '')} aria-pressed={full} onClick={() => { setFull(true); setRect(null); setPicked(''); }}>전체 풀이</button>
+          <button className={'choice ' + (mode === 'auto' ? 'on' : '')} aria-pressed={mode === 'auto'} onClick={() => setMode('auto')}>자동 영역</button>
+          <button className={'choice ' + (mode === 'manual' ? 'on' : '')} aria-pressed={mode === 'manual'} onClick={() => setMode('manual')}>수동 영역</button>
+          <button className={'choice ' + (mode === 'full' ? 'on' : '')} aria-pressed={mode === 'full'} onClick={() => { setMode('full'); setRect(null); setPicked(''); }}>전체 풀이</button>
         </div>
         {onGrade&&!multi&&<label className="crop-enh">학년 <select value={grade} onChange={e => onGrade(e.target.value)}>{['초4','초5','초6','중1','중2','중3','고1','고2','고3'].map(x => <option key={x}>{x}</option>)}</select></label>}
         {!full&&<label className="crop-enh"><input type="checkbox" checked={enhance} onChange={e => setEnhance(e.target.checked)} /> 스캔처럼 선명하게 보정(그림자 제거)</label>}
