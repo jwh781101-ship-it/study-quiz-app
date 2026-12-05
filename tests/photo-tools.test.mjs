@@ -1,0 +1,82 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const root = new URL('../', import.meta.url);
+const read = path => fs.readFileSync(new URL(path, root), 'utf8');
+const load = path => import('data:text/javascript;base64,' + Buffer.from(read(path)).toString('base64'));
+const tools = await load('src/app/lib/photo-tools.js');
+const steps = await load('src/app/lib/steps.js');
+const hints = await load('src/app/lib/hints.js');
+const solver = read('src/app/ProblemSolver.js');
+const route = read('src/app/api/generate/route.js');
+
+function pixels(w, h, fn) {
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = fn(x, y); const i = (y * w + x) * 4; data[i] = data[i + 1] = data[i + 2] = v; data[i + 3] = 255; }
+  return data;
+}
+
+test('밝기와 선명도를 재서 흐리고 어두운 사진을 가려낸다', () => {
+  const flat = tools.measurePixels(pixels(64, 64, () => 200), 64, 64);
+  assert.equal(Math.round(flat.mean), 200);
+  assert.ok(flat.lapVar < 1);
+  const checker = tools.measurePixels(pixels(64, 64, (x, y) => ((x + y) % 2 ? 255 : 0)), 64, 64);
+  assert.ok(checker.lapVar > 10000);
+  assert.deepEqual(tools.photoWarnings({ width: 3000, height: 2000, mean: 200, lapVar: 5000 }), []);
+  assert.deepEqual(tools.photoWarnings({ width: 3000, height: 2000, mean: 90, lapVar: 5000 }).map(w => w.key), ['dark']);
+  assert.deepEqual(tools.photoWarnings({ width: 3000, height: 2000, mean: 200, lapVar: 30 }).map(w => w.key), ['blur']);
+  assert.deepEqual(tools.photoWarnings({ width: 800, height: 600, mean: 200, lapVar: 5000 }).map(w => w.key), ['small']);
+});
+
+test('바탕 밝기 추정은 그림자 구역을 어둡게 잡고 종이 구역은 밝게 잡는다', () => {
+  const data = pixels(96, 96, (x) => (x < 48 ? 120 : 220));
+  const { bg, gw, gh } = tools.backgroundGrid(data, 96, 96, 16);
+  assert.equal(gw * gh, bg.length);
+  assert.ok(bg[0] < 150);
+  assert.ok(bg[gw - 1] > 190);
+});
+
+test('답변을 문제별·단계별로 나누고 정답과 그림 해석 줄을 구분한다', () => {
+  const text = '**5.** 정답: (1) X\n근거 한 줄\n\n**6.** 정답: ㄴ, ㄹ\n근거\n근거2\n\n**7.** 정답: ②\n(그림 해석: N극은 왼쪽)\n설명';
+  const out = steps.splitSolutions(text);
+  assert.deepEqual(out.map(s => s.label), ['5', '6', '7']);
+  assert.equal(out[2].steps[0].kind, 'answer');
+  assert.equal(out[2].steps[1].kind, 'figure');
+  assert.equal(out[2].steps[2].kind, 'step');
+});
+
+test('풀이 안의 번호 목록은 새 문제로 나누지 않는다', () => {
+  const out = steps.splitSolutions('**7.** 먼저 방향을 봅니다.\n1. N극에서 S극\n2. 전류는 위로\n정답: ②');
+  assert.equal(out.length, 1);
+  assert.equal(out[0].label, '7');
+  assert.equal(out[0].steps.at(-1).kind, 'answer');
+  assert.deepEqual(steps.splitSolutions(''), []);
+  assert.equal(steps.splitSolutions('그냥 설명입니다.\n둘째 줄')[0].label, '풀이');
+});
+
+test('판독 규칙은 그림 문제를 포기하지 않고 그림 해석을 적게 하며 표시 형식은 유지한다', () => {
+  assert.match(hints.UNREADABLE_INSTRUCTION, /\[확인불가: 3, 7\]/);
+  assert.match(hints.UNREADABLE_INSTRUCTION, /\[불확실: 6, 8\]/);
+  assert.match(hints.UNREADABLE_INSTRUCTION, /\(그림 해석: …\)/);
+  assert.match(hints.UNREADABLE_INSTRUCTION, /손으로 쓴 동그라미/);
+  const crop = hints.cropSupplement('7번', { brief: true });
+  assert.ok(crop.startsWith('7번\n\n'));
+  assert.ok(crop.includes(hints.CROP_INSTRUCTION) && crop.endsWith(hints.UNREADABLE_INSTRUCTION));
+  assert.ok(hints.cropSupplement('가'.repeat(9000)).length <= 5000);
+});
+
+test('풀이 화면은 영역 선택, 촬영 점검, 단계별 보기, 다른 AI 재시도, 작은 사진 확대를 연결한다', () => {
+  assert.match(solver, /import \{ CropDialog, StepViewer \} from '\.\/SolveTools';/);
+  assert.match(solver, /analyzePhoto\(blob\)/);
+  assert.match(solver, /cropFromBlob\(blob,rect,\{enhance\}\)/);
+  assert.match(solver, /cropSupplement\(text,\{brief\}\)/);
+  assert.match(solver, /engine:'alt'/);
+  assert.match(solver, /out\.reason==='small'\)out=await enlargeTiles\(/);
+  assert.match(solver, /\{stepMode\?<StepViewer text=\{result\.response\}\/>:<NaturalResponse text=\{result\.response\}\/>\}/);
+  assert.match(solver, /<CropDialog image=\{images\[cropFor\]\}/);
+});
+
+test('다른 AI로 다시 풀기는 사진 풀이에서만 설정된 우선 엔진을 뒤집는다', () => {
+  assert.match(route, /engine:operation==='photo_chat_solve'&&b\.engine==='alt'\?'alt':undefined/);
+  assert.match(route, /if\(payload\.engine==='alt'&&operation==='photo_chat_solve'\)args\.preferClaude=!args\.preferClaude;/);
+});

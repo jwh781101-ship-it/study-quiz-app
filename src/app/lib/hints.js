@@ -43,7 +43,7 @@ export function briefSupplement(userText) {
 }
 
 // 흐려서 읽을 수 없는 문제는 풀이를 지어내지 말고 마지막 줄에 번호만 표시하게 해, 앱이 그 문제만 확대해서 다시 풀 수 있게 한다.
-export const UNREADABLE_INSTRUCTION = '[판독 표시 규칙] ① 숫자·기호·보기·조건을 확실히 읽지 못해 추측해야 하는 문제는 풀지 말고 "번호. 읽을 수 없음"이라고만 쓰세요. ② 풀기는 했지만 글자가 작거나 흐려서 읽은 내용이 조금이라도 의심스러운 문제가 있으면 그 번호를 기록하세요. 답변 맨 마지막 줄에 해당 번호를 모아 ①번 문제는 "[확인불가: 3, 7]", ②번 문제는 "[불확실: 6, 8]" 형식으로 적고, 해당하는 문제가 없으면 그 줄은 쓰지 마세요. 본문에는 "잘못 읽었을 수 있다" 같은 말을 따로 쓰지 말고 이 표시만 사용하세요.';
+export const UNREADABLE_INSTRUCTION = '[판독 표시 규칙] ① 글자·숫자·기호가 지워졌거나 너무 흐려서 문제 자체를 알 수 없을 때만 풀지 말고 "번호. 읽을 수 없음"이라고 쓰세요. ② 그림·도형·회로·그래프가 있는 문제는 포기하지 말고, 문제 글과 그림에서 보이는 정보(이름표, 방향, 극, 수치, 화살표)를 모두 이용해 끝까지 푸세요. 정답 판단에 쓴 그림 해석은 해당 문제 풀이 안에 "(그림 해석: …)" 한 줄로 적으세요. ③ 사진에 손으로 쓴 동그라미·체크·풀이 흔적이 있어도 그것을 정답으로 믿지 말고 문제를 새로 풀어 주세요. ④ 읽은 내용이나 그림 해석이 조금이라도 의심스러운 문제가 있으면 답변 맨 마지막 줄에 해당 번호를 모아 "[불확실: 6, 8]" 형식으로 적고, 완전히 못 읽은 문제는 "[확인불가: 3, 7]" 형식으로 적으세요. 해당하는 문제가 없으면 그 줄은 쓰지 마세요. 본문에는 "잘못 읽었을 수 있다" 같은 말을 따로 쓰지 말고 이 표시만 사용하세요.';
 export function solveSupplement(userText, { brief = false } = {}) {
   const base = typeof userText === 'string' ? userText.trim() : '';
   const instruction = (brief ? BRIEF_INSTRUCTION + ' ' : '') + UNREADABLE_INSTRUCTION;
@@ -75,7 +75,16 @@ export function parseUnreadable(response) {
 export function zoomSupplement(userText, numbers, { grid = '4', brief = true } = {}) {
   const base = typeof userText === 'string' ? userText.trim() : '';
   const list = (Array.isArray(numbers) ? numbers : []).slice(0, 8).join(', ');
-  const instruction = '[확대 재시도] 첨부된 이미지들은 같은 시험지를 ' + grid + ' 구역으로 나누어 확대한 것입니다(구역끼리 일부 겹칩니다). 다음 문제만 찾아서 풀어 주세요: ' + list + '번. 번호 순서대로 답하고, 이번에도 읽을 수 없는 문제는 풀이를 지어내지 말고 "읽을 수 없음"이라고만 적어 주세요.' + (brief ? ' ' + BRIEF_INSTRUCTION : '');
+  const instruction = '[확대 재시도] 첨부된 이미지들은 같은 시험지를 ' + grid + ' 구역으로 나누어 확대한 것입니다(구역끼리 일부 겹칩니다). 다음 문제만 찾아서 풀어 주세요: ' + list + '번. 번호 순서대로 답하세요. 글자나 숫자를 이번에도 읽을 수 없는 문제는 풀이를 지어내지 말고 "읽을 수 없음"이라고만 적고, 그림이 있는 문제는 그림 해석을 "(그림 해석: …)" 한 줄로 적은 뒤 끝까지 풀어 주세요. 사진에 손으로 쓴 표시는 정답으로 믿지 마세요.' + (brief ? ' ' + BRIEF_INSTRUCTION : '');
+  const room = Math.max(0, SUPPLEMENT_LIMIT - instruction.length - 2);
+  return (base ? base.slice(0, room) + '\n\n' : '') + instruction;
+}
+
+// 사용자가 사진에서 고른 문제 영역만 잘라 확대해 보낼 때의 요청 문장. 확대본이므로 다시 구역 확대를 하지 않는다.
+export const CROP_INSTRUCTION = '[영역 확대] 첨부된 이미지는 시험지에서 풀어야 할 문제 부분만 잘라 크게 만든 것입니다. 이미지에 온전히 보이는 문제를 모두 풀어 주세요. 가장자리에 일부만 걸린 이웃 문제는 풀지 마세요.';
+export function cropSupplement(userText, { brief = true } = {}) {
+  const base = typeof userText === 'string' ? userText.trim() : '';
+  const instruction = CROP_INSTRUCTION + ' ' + (brief ? BRIEF_INSTRUCTION + ' ' : '') + UNREADABLE_INSTRUCTION;
   const room = Math.max(0, SUPPLEMENT_LIMIT - instruction.length - 2);
   return (base ? base.slice(0, room) + '\n\n' : '') + instruction;
 }
