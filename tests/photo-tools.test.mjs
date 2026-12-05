@@ -4,7 +4,8 @@ import fs from 'node:fs';
 const root = new URL('../', import.meta.url);
 const read = path => fs.readFileSync(new URL(path, root), 'utf8');
 const load = path => import('data:text/javascript;base64,' + Buffer.from(read(path)).toString('base64'));
-const tools = await load('src/app/lib/photo-tools.js');
+// photo-tools 는 layout 을 불러오는 한 줄이 있어 시험에서는 그 줄만 빼고 읽는다(그 함수들은 따로 시험한다).
+const tools = await import('data:text/javascript;base64,' + Buffer.from(read('src/app/lib/photo-tools.js').replace(/^import [^\n]*\n/gm, '')).toString('base64'));
 const steps = await load('src/app/lib/steps.js');
 const tools2 = read('src/app/SolveTools.js');
 const hints = await load('src/app/lib/hints.js');
@@ -141,9 +142,9 @@ test('문제 자동 인식은 한 장만 받아 0~1 비율 영역으로 정리�
   assert.match(route, /const locateSchema=obj\(\{problems:arr\(obj\(\{label:str,x:\{type:'number'\},y:\{type:'number'\},w:\{type:'number'\},h:\{type:'number'\}\}\)\)\}\);/);
 });
 
-test('수동 영역에서는 자동 인식 박스와 번호 버튼을 보이지 않고 인식은 작은 사진으로 보낸다', () => {
+test('수동 영역에서는 자동 인식 박스와 번호 버튼을 보이지 않는다', () => {
   assert.match(tools2, /const auto = mode === 'auto';/);
-  assert.match(tools2, /const list = auto && Array\.isArray\(found\) \? found : \[\];/);
+  assert.match(tools2, /const list = auto \? base : \[\];/);
   assert.match(tools2, /\{auto && <div className="crop-chips"/);
   assert.match(tools2, /thumbForLocate\(blob\)/);
   assert.match(tools2, /setMode\('manual'\)/);
@@ -154,4 +155,15 @@ test('문제 영역 찾기는 추론이 긴 기본 모델 대신 빠른 모델�
   assert.match(route, /const LOCATE_MODELS=\[\(process\.env\.LOCATE_GEMINI_MODEL\|\|'gemini-3\.5-flash'\)\.trim\(\)\];/);
   assert.match(route, /maxTokens:1200,effort:'low',geminiModels:LOCATE_MODELS/);
   assert.match(read('src/app/lib/ai-server.js'), /Array\.isArray\(args\.geminiModels\)&&args\.geminiModels\.length\?args\.geminiModels:g\.models/);
+});
+
+test('자동 영역은 폰 안에서 바로 찾고 AI 번호 찾기는 버튼을 눌렀을 때만 작은 사진으로 부른다', () => {
+  assert.match(tools2, /detectBlocks\(blob\)\.then\(list =>/);
+  assert.match(tools2, /const askAi = \(\) =>/);
+  assert.match(tools2, /thumbForLocate\(blob\)\n\s+\.then\(thumb => aiRequest\(\{ operation: 'locate', images: \[thumb\] \}\)\)/);
+  assert.match(tools2, /onClick=\{askAi\}/);
+  assert.doesNotMatch(tools2, /useEffect\(\(\) => \{[^}]*aiRequest/);
+  const pt = read('src/app/lib/photo-tools.js');
+  assert.match(pt, /export async function detectBlocks\(blob\)/);
+  assert.match(pt, /detectFromGray\(gray, W, H\)/);
 });
