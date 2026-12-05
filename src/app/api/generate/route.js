@@ -252,6 +252,8 @@ async function runOperation(operation,payload,controller,start,hooks={}){
  let result;
  if(operation==='photo_chat_solve'||operation==='photo_chat_quiz'){
   const args=photoChatArgs(operation,payload,controller);
+  // 다시 풀기: 처음과 다른 AI를 먼저 써서 읽는 방식이 달라지게 한다(설정된 우선 엔진을 뒤집는다).
+  if(payload.engine==='alt'&&operation==='photo_chat_solve')args.preferClaude=!args.preferClaude;
   if(hooks.onPartial&&operation==='photo_chat_solve'){
    // 백그라운드 작업은 답변이 만들어지는 대로 조금씩 기록해 화면이 진행 중인 풀이를 바로 보여 줄 수 있게 한다.
    let acc='';
@@ -366,7 +368,7 @@ export async function POST(request){
   if(typeof b.supplement!=='string'||b.supplement.length>5000)throw new AppError('사용자 요청은 5,000자 이내의 문자열로 입력해 주세요.');
   if(Buffer.byteLength(JSON.stringify(b),'utf8')>Math.floor(3.9*1024*1024))throw new AppError('사진 요청 크기가 너무 큽니다. 사진을 줄여 다시 시도해 주세요.',413);
   if(operation==='photo_chat_solve'&&(!grades.includes(b.grade)||typeof b.hintOnly!=='boolean'))throw new AppError('풀이 학년을 확인해 주세요.');
-  payload={images:images(b.images),supplement:b.supplement,hintOnly:b.hintOnly,grade:operation==='photo_chat_solve'?b.grade:undefined,settings:operation==='photo_chat_quiz'?settings(b.settings):undefined};
+  payload={images:images(b.images),supplement:b.supplement,hintOnly:b.hintOnly,grade:operation==='photo_chat_solve'?b.grade:undefined,settings:operation==='photo_chat_quiz'?settings(b.settings):undefined,engine:operation==='photo_chat_solve'&&b.engine==='alt'?'alt':undefined};
  }
  else if(operation==='quiz'){const quizSettings=settings(b.settings);payload={sourceText:source(b.sourceText),settings:quizSettings};if(quizSettings.questionCount>12){clearTimeout(timer);timer=setTimeout(()=>controller.abort(),Math.max(0,115000-(Date.now()-start)));}}
  else if(operation==='solve'){if(!grades.includes(b.grade)||typeof b.hintOnly!=='boolean')throw new AppError('풀이 설정을 확인해 주세요.');payload={sourceText:source(b.sourceText),grade:b.grade,hintOnly:b.hintOnly,photoInputs:b.images===undefined?[]:images(b.images)};}
