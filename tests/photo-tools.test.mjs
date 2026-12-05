@@ -100,7 +100,7 @@ test('영역 선택은 드래그로 지정하고 영역 지정과 전체 풀이 
 
 test('사진을 처음 고르면 영역 선택 창이 바로 열리고 글로 입력한 풀이도 단계별로 볼 수 있다', () => {
   assert.match(solver, /if\(images\.length===0&&arr\.length===1\)setCropFor\(0\);/);
-  assert.match(solver, /onFull=\{\(\)=>\{setCropFor\(null\);setCropShot\(null\);start\(\)\}\}/);
+  assert.match(solver, /setCropFor\(null\);setCropShot\(null\);start\(\)\}\}/);
   assert.match(solver, /\{canStep&&stepMode\?<StepViewer sections=\{stepSections\}\/>/);
   assert.match(solver, /function inline\(text\) \{\s*return <Highlight text=\{typeof text==='string'\?text\.replace\(\/\\\*\\\*\/g,''\):text\}\/>;/);
 });
@@ -109,4 +109,16 @@ test('이어진 식은 하나로 묶어 강조한다', () => {
   const eq = steps.highlightParts('양변에서 3을 빼면 2x = 11 - 3 = 8 이 됩니다.').filter(p => p.k === 'eq').map(p => p.t);
   assert.deepEqual(eq, ['2x = 11 - 3 = 8']);
   assert.deepEqual(steps.highlightParts('x = 8 ÷ 2 = 4 입니다').filter(p => p.k === 'eq').map(p => p.t), ['x = 8 ÷ 2 = 4']);
+});
+
+test('여러 장은 사진마다 영역/전체를 정해 두고 한 번에 풀이를 요청한다', () => {
+  assert.match(solver, /const applyCrop=async\(index,rect,enhance\)=>/);
+  assert.match(solver, /cropped:true,origPreview:o\.preview,origSource:o\.source,origBase64:o\.base64,origType:o\.type/);
+  assert.match(solver, /const resetFull=index=>/);
+  assert.match(solver, /images\.length>1\?applyCrop\(cropFor,rect,enh\):solveCrop\(cropFor,rect,enh\)/);
+  assert.match(solver, /withCropNote\(body\),data=>\{if\(photo\)/);
+  assert.match(solver, /if\(imgs\.some\(im=>im\.cropped\)\)return;/);
+  assert.match(solver, /장 한 번에 풀이 요청/);
+  assert.match(tools2, /multi \? '이 영역으로 정하기' : '이 영역만 풀기'/);
+  assert.match(tools2, /multi \? '전체 풀이로 정하기' : '전체 풀이 시작'/);
 });
