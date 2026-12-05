@@ -90,9 +90,10 @@ test('식·숫자·보기 번호·결론 말을 찾아 조각으로 나눈다', 
   assert.deepEqual(steps.highlightParts('일반 문장입니다'), [{ t: '일반 문장입니다', k: '' }]);
 });
 
-test('영역 선택은 드래그로 지정하고 영역 지정과 전체 풀이 두 가지만 둔다', () => {
+test('영역 선택은 드래그로 지정하고 자동 영역·수동 영역·전체 풀이 세 가지를 둔다', () => {
   assert.match(tools2, /onPointerDown=\{down\} onPointerMove=\{move\} onPointerUp=\{up\}/);
-  assert.match(tools2, />영역 지정<\/button>/);
+  assert.match(tools2, />자동 영역<\/button>/);
+  assert.match(tools2, />수동 영역<\/button>/);
   assert.match(tools2, />전체 풀이<\/button>/);
   assert.match(tools2, /전체 풀이 시작/);
   assert.doesNotMatch(tools2, /위쪽 절반|가운데|아래쪽 절반/);
@@ -138,4 +139,19 @@ test('문제 자동 인식은 한 장만 받아 0~1 비율 영역으로 정리�
   assert.match(route, /operation==='grade'\|\|operation==='locate'\?1:undefined/);
   assert.match(route, /if\(operation==='locate'\)result=await locateProblems\(payload,controller\);/);
   assert.match(route, /const locateSchema=obj\(\{problems:arr\(obj\(\{label:str,x:\{type:'number'\},y:\{type:'number'\},w:\{type:'number'\},h:\{type:'number'\}\}\)\)\}\);/);
+});
+
+test('수동 영역에서는 자동 인식 박스와 번호 버튼을 보이지 않고 인식은 작은 사진으로 보낸다', () => {
+  assert.match(tools2, /const auto = mode === 'auto';/);
+  assert.match(tools2, /const list = auto && Array\.isArray\(found\) \? found : \[\];/);
+  assert.match(tools2, /\{auto && <div className="crop-chips"/);
+  assert.match(tools2, /thumbForLocate\(blob\)/);
+  assert.match(tools2, /setMode\('manual'\)/);
+  assert.match(read('src/app/lib/photo-tools.js'), /export async function thumbForLocate\(blob, \{ edge = 640, quality = 0\.6 \} = \{\}\)/);
+});
+
+test('문제 영역 찾기는 추론이 긴 기본 모델 대신 빠른 모델을 먼저 쓰고 출력도 작게 받는다', () => {
+  assert.match(route, /const LOCATE_MODELS=\[\(process\.env\.LOCATE_GEMINI_MODEL\|\|'gemini-3\.5-flash'\)\.trim\(\)\];/);
+  assert.match(route, /maxTokens:1200,effort:'low',geminiModels:LOCATE_MODELS/);
+  assert.match(read('src/app/lib/ai-server.js'), /Array\.isArray\(args\.geminiModels\)&&args\.geminiModels\.length\?args\.geminiModels:g\.models/);
 });
