@@ -234,3 +234,24 @@ export async function enlargeTiles(file, { cols = 2, rows = 2, overlap = 0.12, e
     URL.revokeObjectURL(url);
   }
 }
+
+// 문제 영역 인식에는 작은 사진이면 충분하다. 긴 변 640px·JPEG로 줄여 전송량과 인식 비용을 줄인다.
+export async function thumbForLocate(blob, { edge = 640, quality = 0.6 } = {}) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await loadImage(url);
+    const s = Math.min(1, edge / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(8, Math.round(img.naturalWidth * s));
+    canvas.height = Math.max(8, Math.round(img.naturalHeight * s));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('사진을 처리할 수 없어요.');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const data = await canvasJpeg(canvas, quality);
+    return { base64: data.split(',')[1], type: 'image/jpeg' };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
