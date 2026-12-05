@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { highlightParts, splitSolutions } from './lib/steps';
 import { aiRequest } from './lib/client';
-import { imageSourceBlob, thumbForLocate } from './lib/photo-tools';
+import { detectBlocks, imageSourceBlob, thumbForLocate } from './lib/photo-tools';
 
 const clamp = v => Math.max(0, Math.min(1, v));
 
@@ -14,7 +14,8 @@ export function Highlight({ text }) {
 
 // 문제 영역 고르기: 사진 위에서 드래그해 네모를 그리고, 그린 뒤에는 빨간 박스를 끌어 옮기거나 모서리를 끌어 크기를 바꾼다.
 // 서버가 찾아 준 문제 번호별 영역은 파란 점선으로 보여 주며, 번호 버튼이나 사진 속 문제를 한 번 누르면 그 영역이 바로 선택된다.
-const LOCATE_CACHE = new Map();
+const LOCATE_CACHE = new Map();   // AI가 찾아 준 문제 번호별 영역
+const LOCAL_CACHE = new Map();    // 폰 안에서 바로 찾은 영역
 const cacheKey = img => { const b = img.origBase64 || img.base64 || ''; return b.length + ':' + b.slice(200, 260); };
 const cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const HANDLE_PX = 24;
@@ -24,7 +25,8 @@ export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onC
   const [mode, setMode] = useState('auto');
   const full = mode === 'full';
   const [enhance, setEnhance] = useState(true);
-  const [found, setFound] = useState(null);
+  const [found, setFound] = useState(null);   // 폰 안에서 바로 찾은 영역
+  const [ai, setAi] = useState(null);         // AI가 찾은 번호별 영역(버튼을 눌렀을 때만)
   const [picked, setPicked] = useState('');
   const [dragging, setDragging] = useState(false);
   const box = useRef(null);
@@ -40,23 +42,38 @@ export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onC
     document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
   }, [onCancel]);
-  // 문제 영역 자동 인식(한 번 찾은 사진은 다시 부르지 않는다). 실패해도 직접 그리기는 그대로 쓸 수 있다.
+  // 자동 영역: 사진을 올리면 폰 안에서 바로 문제 덩어리를 찾는다(AI·서버 없음). 못 찾아도 직접 그리기는 그대로 쓸 수 있다.
   useEffect(() => {
-    const cached = LOCATE_CACHE.get(key);
-    if (cached) { setFound(cached); return undefined; }
+    const cached = LOCAL_CACHE.get(key);
+    if (cached) { setFound(cached); } else {
+      const im = imgRef.current;
+      const blob = imageSourceBlob({ source: im.origSource || im.source, preview: im.origPreview || im.preview });
+      if (!blob) { setFound('error'); } else {
+        let live = true;
+        setFound('loading');
+        detectBlocks(blob).then(list => { LOCAL_CACHE.set(key, list); if (live) setFound(list); }).catch(() => { if (live) setFound('error'); });
+        return () => { live = false; };
+      }
+    }
+    return undefined;
+  }, [key]);
+  useEffect(() => { setAi(LOCATE_CACHE.get(key) || null); }, [key]);
+  // AI로 문제 번호까지 찾기(누를 때만 부르며 하루 한도의 1/4회를 쓴다). 작은 사진으로 보내 전송량을 줄인다.
+  const askAi = () => {
+    if (ai === 'loading') return;
     const im = imgRef.current;
     const blob = imageSourceBlob({ source: im.origSource || im.source, preview: im.origPreview || im.preview });
-    if (!blob) { setFound('error'); return undefined; }
-    const ctrl = new AbortController();
-    setFound('loading');
+    if (!blob) { setAi('error'); return; }
+    setAi('loading');
     thumbForLocate(blob)
-      .then(thumb => aiRequest({ operation: 'locate', images: [thumb] }, ctrl.signal))
-      .then(out => { const list = Array.isArray(out?.problems) ? out.problems : []; LOCATE_CACHE.set(key, list); setFound(list); })
-      .catch(e => { if (e?.name !== 'AbortError') setFound('error'); });
-    return () => ctrl.abort();
-  }, [key]);
+      .then(thumb => aiRequest({ operation: 'locate', images: [thumb] }))
+      .then(out => { const list = (Array.isArray(out?.problems) ? out.problems : []).map(p => ({ ...p, ai: true })); LOCATE_CACHE.set(key, list); setAi(list); setPicked(''); })
+      .catch(() => setAi('error'));
+  };
   const auto = mode === 'auto';
-  const list = auto && Array.isArray(found) ? found : [];
+  const useAi = Array.isArray(ai) && ai.length > 0;
+  const base = useAi ? ai : (Array.isArray(found) ? found : []);
+  const list = auto ? base : [];
   const selectProblem = p => { setRect({ x: p.x, y: p.y, w: p.w, h: p.h }); setPicked(p.label); };
   const pickAt = pt => {
     let best = null;
@@ -111,18 +128,17 @@ export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onC
     : dragging ? '손을 떼면 정해져요.'
     : ready ? (picked ? picked + '번을 골랐어요. ' : '영역을 정했어요. ') + adjust
     : rect ? '영역이 너무 작아요. 다시 드래그해 주세요.'
-    : auto ? (found === 'loading' ? '문제 영역을 찾고 있어요. 기다리지 않고 바로 드래그해도 돼요.' : list.length ? '문제 번호 버튼이나 사진 속 문제를 눌러 고르세요.' : '자동으로 찾지 못했어요. 수동 영역을 눌러 직접 그려 주세요.')
+    : auto ? (list.length ? '파란 칸의 번호 버튼이나 사진 속 문제를 눌러 고르세요.' : found === 'loading' ? '문제 영역을 찾고 있어요.' : '자동으로 찾지 못했어요. 수동 영역을 눌러 직접 그려 주세요.')
     : '풀 문제를 손가락으로 드래그해 네모로 감싸 주세요. 그린 뒤에는 ' + adjust;
   return <div className="crop-overlay" role="dialog" aria-modal="true" aria-label="문제 영역 선택">
     <div className="crop-panel">
       <div className="crop-head"><b>{multi ? '이 사진을 어떻게 풀까요?' : '어떻게 풀까요?'}</b><button className="secondary" onClick={onCancel}>닫기</button></div>
       <p className="muted crop-guide" role="status">{guide}</p>
-      {auto && <div className="crop-chips" aria-label="자동 인식된 문제">
-        {found === 'loading' && <span className="muted" role="status"><span className="crop-spin" aria-hidden="true" />문제를 찾고 있어요…</span>}
-        {found === 'error' && <span className="muted">자동 인식을 못 했어요. 직접 드래그해 주세요.</span>}
-        {Array.isArray(found) && !list.length && <span className="muted">문제를 찾지 못했어요. 직접 드래그해 주세요.</span>}
-        {list.length > 0 && <span className="muted">자동 인식</span>}
-        {list.map((p, i) => <button key={p.label + ':' + i} className={'choice ' + (picked === p.label && rect && !full ? 'on' : '')} onClick={() => selectProblem(p)}>{p.label}번</button>)}
+      {auto && <div className="crop-chips" aria-label="자동으로 찾은 문제 영역">
+        {found === 'loading' && !useAi && <span className="muted" role="status"><span className="crop-spin" aria-hidden="true" />영역을 찾고 있어요…</span>}
+        {list.length > 0 && <span className="muted">{useAi ? 'AI 인식' : '자동 인식'}</span>}
+        {list.map((p, i) => <button key={p.label + ':' + i} className={'choice ' + (picked === p.label && rect && !full ? 'on' : '')} onClick={() => selectProblem(p)}>{useAi ? p.label + '번' : p.label + '구역'}</button>)}
+        <button className="choice crop-ai" onClick={askAi} disabled={ai === 'loading'} title="AI가 시험지의 문제 번호를 읽어 영역을 다시 찾아요(하루 한도의 1/4회)">{ai === 'loading' ? 'AI가 찾는 중…' : ai === 'error' ? 'AI 인식 실패 · 다시' : 'AI로 번호 찾기'}</button>
       </div>}
       <div className="crop-scroll">
         <div className="crop-box" ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={e => e.preventDefault()}>
