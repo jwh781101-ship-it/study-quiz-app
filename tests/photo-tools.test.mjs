@@ -6,6 +6,7 @@ const read = path => fs.readFileSync(new URL(path, root), 'utf8');
 const load = path => import('data:text/javascript;base64,' + Buffer.from(read(path)).toString('base64'));
 const tools = await load('src/app/lib/photo-tools.js');
 const steps = await load('src/app/lib/steps.js');
+const tools2 = read('src/app/SolveTools.js');
 const hints = await load('src/app/lib/hints.js');
 const solver = read('src/app/ProblemSolver.js');
 const route = read('src/app/api/generate/route.js');
@@ -66,7 +67,7 @@ test('판독 규칙은 그림 문제를 포기하지 않고 그림 해석을 적
 });
 
 test('풀이 화면은 영역 선택, 촬영 점검, 단계별 보기, 다른 AI 재시도, 작은 사진 확대를 연결한다', () => {
-  assert.match(solver, /import \{ CropDialog, StepViewer \} from '\.\/SolveTools';/);
+  assert.match(solver, /import \{ CropDialog, Highlight, StepViewer \} from '\.\/SolveTools';/);
   assert.match(solver, /analyzePhoto\(blob\)/);
   assert.match(solver, /cropFromBlob\(blob,rect,\{enhance\}\)/);
   assert.match(solver, /cropSupplement\(text,\{brief\}\)/);
@@ -79,4 +80,33 @@ test('풀이 화면은 영역 선택, 촬영 점검, 단계별 보기, 다른 AI
 test('다른 AI로 다시 풀기는 사진 풀이에서만 설정된 우선 엔진을 뒤집는다', () => {
   assert.match(route, /engine:operation==='photo_chat_solve'&&b\.engine==='alt'\?'alt':undefined/);
   assert.match(route, /if\(payload\.engine==='alt'&&operation==='photo_chat_solve'\)args\.preferClaude=!args\.preferClaude;/);
+});
+
+test('식·숫자·보기 번호·결론 말을 찾아 조각으로 나눈다', () => {
+  const parts = steps.highlightParts('F = BIl 에서 I=2A 이고 ③ 따라서 12.5 N, 3개');
+  assert.deepEqual(parts.filter(p => p.k).map(p => [p.k, p.t]), [['eq', 'F = BIl'], ['eq', 'I=2A'], ['opt', '③'], ['kw', '따라서'], ['num', '12.5 N'], ['num', '3개']]);
+  assert.equal(parts.map(p => p.t).join(''), 'F = BIl 에서 I=2A 이고 ③ 따라서 12.5 N, 3개');
+  assert.deepEqual(steps.highlightParts(''), []);
+  assert.deepEqual(steps.highlightParts('일반 문장입니다'), [{ t: '일반 문장입니다', k: '' }]);
+});
+
+test('영역 선택은 드래그로 지정하고 영역 지정과 전체 풀이 두 가지만 둔다', () => {
+  assert.match(tools2, /onPointerDown=\{down\} onPointerMove=\{move\} onPointerUp=\{up\}/);
+  assert.match(tools2, />영역 지정<\/button>/);
+  assert.match(tools2, />전체 풀이<\/button>/);
+  assert.match(tools2, /전체 풀이 시작/);
+  assert.doesNotMatch(tools2, /위쪽 절반|가운데|아래쪽 절반/);
+});
+
+test('사진을 처음 고르면 영역 선택 창이 바로 열리고 글로 입력한 풀이도 단계별로 볼 수 있다', () => {
+  assert.match(solver, /if\(images\.length===0&&arr\.length===1\)setCropFor\(0\);/);
+  assert.match(solver, /onFull=\{\(\)=>\{setCropFor\(null\);setCropShot\(null\);start\(\)\}\}/);
+  assert.match(solver, /\{canStep&&stepMode\?<StepViewer sections=\{stepSections\}\/>/);
+  assert.match(solver, /function inline\(text\) \{\s*return <Highlight text=\{typeof text==='string'\?text\.replace\(\/\\\*\\\*\/g,''\):text\}\/>;/);
+});
+
+test('이어진 식은 하나로 묶어 강조한다', () => {
+  const eq = steps.highlightParts('양변에서 3을 빼면 2x = 11 - 3 = 8 이 됩니다.').filter(p => p.k === 'eq').map(p => p.t);
+  assert.deepEqual(eq, ['2x = 11 - 3 = 8']);
+  assert.deepEqual(steps.highlightParts('x = 8 ÷ 2 = 4 입니다').filter(p => p.k === 'eq').map(p => p.t), ['x = 8 ÷ 2 = 4']);
 });

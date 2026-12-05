@@ -53,3 +53,20 @@ export function splitSolutions(text) {
   if (leadSteps.length) result[0].steps = [...leadSteps, ...result[0].steps].slice(0, 40);
   return result;
 }
+
+// 풀이 글에서 눈여겨볼 곳(식, 숫자와 단위, 보기 번호, 결론 말)을 찾아 나눈다. 화면은 이 조각마다 색만 입히고 HTML은 쓰지 않는다.
+const HL = /(?<eq>[A-Za-z0-9(][A-Za-z0-9().^+\-*/×÷ ]*=\s*[A-Za-z0-9(\-−][A-Za-z0-9().^+\-*/×÷]*(?:\s*[+\-−*/×÷=]\s*[A-Za-z0-9(][A-Za-z0-9().^]*)*)|(?<opt>[①②③④⑤])|(?<kw>정답|따라서|그러므로)|(?<num>\d+(?:[.,]\d+)?(?:\s?(?:%|°|℃|cm|mm|km|kg|mg|ml|mL|N|J|W|V|A|Ω|Hz|m|g|L|s|분|초|시간|개|명|원|회|배|도)(?![A-Za-z가-힣]))?)/g;
+export function highlightParts(text) {
+  const src = typeof text === 'string' ? text : '';
+  const out = [];
+  let last = 0;
+  HL.lastIndex = 0;
+  let m;
+  while ((m = HL.exec(src))) {
+    if (m.index > last) out.push({ t: src.slice(last, m.index), k: '' });
+    out.push({ t: m[0], k: m.groups.eq ? 'eq' : m.groups.opt ? 'opt' : m.groups.kw ? 'kw' : 'num' });
+    last = m.index + m[0].length;
+  }
+  if (last < src.length) out.push({ t: src.slice(last), k: '' });
+  return out;
+}
