@@ -76,3 +76,56 @@ test('글씨가 없는 사진은 빈 목록을 돌려준다', () => {
   const p = page(200, 300);
   assert.deepEqual(layout.detectFromGray(p.g, p.W, p.H), []);
 });
+
+// 새 검출기(v2): 기울기 보정, 상자(보기) 묶기, 번호 모양 시작 줄, 머리글·꼬리말
+function digitLine(p, x, y) { box(p, x, y, 5, 8); box(p, x + 7, y + 6, 2, 2); textLine(p, x + 20, y, 150); } // 번호 + 점 + 글
+test('v2: 사진이 기울어져도 기울기를 바로잡아 문제를 나눈다', () => {
+  const p = page(300, 420);
+  let y = 30;
+  for (let n = 0; n < 4; n++) { digitLine(p, 24, y); textLine(p, 44, y + 12, 150); textLine(p, 44, y + 24, 120); y += 24 + 8 + 24; }
+  const rot = layout.rotateGray(p.g, p.W, p.H, 2.2 * Math.PI / 180, 255);
+  const blocks = layout.detectFromGray(rot, p.W, p.H);
+  assert.equal(blocks.length, 4);
+  assert.ok(Math.abs(layout.estimateSkew(layout.inkFromGray(rot, p.W, p.H), p.W, p.H)) > 0.02);
+});
+
+test('v2: 위아래 가로선으로 둘러싸인 보기 상자는 앞 문제에 붙인다', () => {
+  const p = page(300, 420);
+  let y = 30;
+  digitLine(p, 24, y); textLine(p, 44, y + 12, 150); y += 40;
+  box(p, 40, y, 220, 1, 90);                  // 상자 윗선
+  y += 8; textLine(p, 50, y, 150); textLine(p, 50, y + 12, 140); textLine(p, 50, y + 24, 150); y += 40;
+  box(p, 40, y, 220, 1, 90);                  // 상자 아랫선
+  y += 36;
+  digitLine(p, 24, y); textLine(p, 44, y + 12, 150); textLine(p, 44, y + 24, 120);
+  const blocks = layout.detectFromGray(p.g, p.W, p.H);
+  assert.equal(blocks.length, 2);
+});
+
+test('v2: 한 줄 간격으로 붙은 선택지(①②)는 새 문제로 나누지 않는다', () => {
+  const p = page(300, 420);
+  let y = 30;
+  for (let n = 0; n < 3; n++) {
+    digitLine(p, 24, y); textLine(p, 44, y + 12, 150); y += 24;
+    for (let k = 0; k < 4; k++) { box(p, 44, y, 7, 8); textLine(p, 56, y, 100); y += 12; }
+    y += 24;
+  }
+  const blocks = layout.detectFromGray(p.g, p.W, p.H);
+  assert.equal(blocks.length, 3);
+});
+
+test('v2: 단 사이 빈틈이 얇아도 두 단을 나누고, 맨 아래 쪽 번호는 문제에 넣지 않는다', () => {
+  const p = page(400, 520);
+  for (const x0 of [20, 220]) {
+    let y = 30;
+    for (let n = 0; n < 3; n++) { digitLine(p, x0, y); textLine(p, x0 + 20, y + 12, 130); textLine(p, x0 + 20, y + 24, 100); y += 24 + 8 + 30; }
+  }
+  textLine(p, 170, 495, 50, 8);               // 쪽 번호
+  const blocks = layout.detectFromGray(p.g, p.W, p.H);
+  assert.equal(blocks.length, 6);
+  assert.ok(blocks.every(b => b.y + b.h < 0.95));
+});
+
+test('v2: 새 검출기는 필요한 도구를 내보낸다', () => {
+  for (const name of ['thinLineRows', 'rotateGray', 'estimateSkew', 'paperBounds', 'removeLongRuns', 'findColumnGap', 'segmentBlocks', 'detectFromGray', 'inkFromGray']) assert.equal(typeof layout[name], 'function', name);
+});
