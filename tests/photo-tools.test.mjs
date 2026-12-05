@@ -122,3 +122,20 @@ test('여러 장은 사진마다 영역/전체를 정해 두고 한 번에 풀�
   assert.match(tools2, /multi \? '이 영역으로 정하기' : '이 영역만 풀기'/);
   assert.match(tools2, /multi \? '전체 풀이로 정하기' : '전체 풀이 시작'/);
 });
+
+test('빨간 박스는 끌어 옮기고 모서리로 크기를 바꾸며 인식된 문제는 눌러서 고른다', () => {
+  assert.match(tools2, /d\.mode = 'resize'/);
+  assert.match(tools2, /d\.mode = 'move'/);
+  assert.match(tools2, /HANDLE_PX/);
+  assert.match(tools2, /operation: 'locate'/);
+  assert.match(tools2, /const hit = pickAt\(d\.p0\)/);
+  assert.match(tools2, /className="crop-handle"/);
+  assert.doesNotMatch(tools2, /위쪽 절반|가운데|아래쪽 절반/);
+});
+
+test('문제 자동 인식은 한 장만 받아 0~1 비율 영역으로 정리하고 1/4회만 쓴다', () => {
+  assert.match(route, /operation==='locate'\)\{if\(!Array\.isArray\(b\.images\)\|\|b\.images\.length!==1\)/);
+  assert.match(route, /operation==='grade'\|\|operation==='locate'\?1:undefined/);
+  assert.match(route, /if\(operation==='locate'\)result=await locateProblems\(payload,controller\);/);
+  assert.match(route, /const locateSchema=obj\(\{problems:arr\(obj\(\{label:str,x:\{type:'number'\},y:\{type:'number'\},w:\{type:'number'\},h:\{type:'number'\}\}\)\)\}\);/);
+});
