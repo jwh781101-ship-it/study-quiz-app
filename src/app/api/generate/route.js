@@ -326,7 +326,9 @@ async function locateProblems(payload,controller){
   const x=c01(p.x),y=c01(p.y);const w=Math.min(1-x,Number(p.w)/scale||0),h=Math.min(1-y,Number(p.h)/scale||0);
   if(!(w>0.08&&h>0.025))continue;
   const label=String(p.label??'').replace(/[^0-9A-Za-z가-힣().\-]/g,'').slice(0,8)||String(clean.length+1);
-  clean.push({label,x:r3(x),y:r3(y),w:r3(w),h:r3(h)});
+  // 모델이 몇 %쯤 어긋나게 짚어도 문제 번호 줄이 잘리지 않게 위·아래·좌우에 여유를 준다.
+  const px=Math.max(0,x-0.01),py=Math.max(0,y-0.012);
+  clean.push({label,x:r3(px),y:r3(py),w:r3(Math.min(1-px,w+0.02+(x-px))),h:r3(Math.min(1-py,h+0.022+(y-py)))});
  }
  return {problems:clean.slice(0,30),engine:out.engine,ms:Date.now()-t0};
 }
