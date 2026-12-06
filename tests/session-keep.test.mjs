@@ -96,3 +96,11 @@ test('화면 연결: 시작할 때 복구, 로그인·토큰 갱신 때 보관, 
   assert.match(page, /await clearKeptSession\(\);await supabase\.auth\.signOut\(\);clearLocalStudyData\(\);window\.location\.reload\(\)/);
   assert.match(page, /await clearKeptSession\(\);try\{await supabase\.auth\.signOut\(\)\}catch\{\}setUser\(null\)/);
 });
+
+test('계정이 바뀐 직후 사용량은 이전 계정의 진행 중 요청을 재사용하지 않고 오래된 응답은 버린다', () => {
+  const usage = read('src/app/lib/usage-client.js');
+  assert.match(usage, /export function refreshUsage\(force = false\)/);
+  assert.match(usage, /if \(inflight && !force\) return inflight;/);
+  assert.match(usage, /if \(info && mine === seq\) publish\(info\);/);
+  assert.match(read('src/app/UsageBadge.js'), /onAuthStateChange\(\(\) => \{ refreshUsage\(true\); \}\)/);
+});
