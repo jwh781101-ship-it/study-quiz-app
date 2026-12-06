@@ -60,7 +60,7 @@ right: She doesn't like coffee.
 why: does가 이미 3인칭을 표시하므로 본동사는 원형 like를 씁니다.
 tip: does가 나오면 뒤 동사는 꼭 원형! doesn't go, Does he know?
 ex: He ____ not play tennis on Mondays.|does|주어 He
-ex: ____ you finish your project yesterday?|Did|과거 시제 의문문
+ex: ____ you finish your homework every day?|Do|현재 시제 의문문
 ex: They ____ not live in Seoul.|do|주어 They
 @ high
 point: 빈도부사의 위치

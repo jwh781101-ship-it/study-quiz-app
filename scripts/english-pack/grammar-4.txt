@@ -64,7 +64,7 @@ ex: She wore a ____ dress.|handmade|손으로 만든
 @ high
 point: 분사구문
 desc: 접속사와 주어를 생략하고 동사를 -ing로 바꾸어 '~하면서, ~해서'의 뜻을 만듭니다.
-wrong: Because she was tired, she went to bed early. → Being tired, she went to bed early.
+wrong: Because being tired, she went to bed early.
 right: Being tired, she went to bed early.
 why: Because she was tired를 분사구문으로 바꾸면 Being tired가 됩니다.
 tip: 분사구문의 주어는 문장 주어와 같아야 자연스러워요.

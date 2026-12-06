@@ -160,7 +160,7 @@ wrong: This is the person with who I work.
 right: This is the person with whom I work.
 why: 전치사 뒤 관계대명사는 whom을 씁니다.
 tip: 콤마 + which는 '그런데 그것은'으로 자연스럽게 이어 읽어요.
-ex: The teacher ____ whom we respect is retiring.|about|전치사 + whom
+ex: The person ____ whom I spoke was very kind.|to|전치사 + whom
 ex: He passed the exam, ____ surprised us.|which|계속적 용법
 ex: This is the city in ____ I was born.|which|전치사 + which
 @ grammar | infinitive | to부정사
