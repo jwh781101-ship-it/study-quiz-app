@@ -12,7 +12,7 @@ export function useUsage() {
     const onVisible = () => { if (document.visibilityState === 'visible') refreshUsage(); };
     document.addEventListener('visibilitychange', onVisible);
     // 로그인·로그아웃으로 계정이 바뀌면 한도도 바뀐다.
-    const { data } = supabase.auth.onAuthStateChange(() => { refreshUsage(); });
+    const { data } = supabase.auth.onAuthStateChange(() => { refreshUsage(true); });
     return () => { off(); document.removeEventListener('visibilitychange', onVisible); data.subscription.unsubscribe(); };
   }, []);
   return info;
