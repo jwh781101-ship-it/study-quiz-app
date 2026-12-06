@@ -29,14 +29,26 @@ export function paperBounds(gray, W, H) {
   for (let i = 0; i < gray.length; i++) hist[Math.max(0, Math.min(255, gray[i] | 0))]++;
   let acc = 0, p80 = 255;
   for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= gray.length * 0.8) { p80 = v; break; } }
-  const th = p80 * 0.82;
+  // 조명이 한쪽으로 어두워져도 종이로 남도록 기준을 낮게 잡고, 가장 밝은 줄·열의 절반 이상이 종이이면 종이로 본다.
+  const th = p80 * 0.68;
   const rows = new Float32Array(H), cols = new Float32Array(W);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (gray[y * W + x] >= th) { rows[y]++; cols[x]++; }
-  const first = (arr, n, frac) => { for (let i = 0; i < arr.length; i++) if (arr[i] >= n * frac) return i; return 0; };
-  const last = (arr, n, frac) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] >= n * frac) return i; return arr.length - 1; };
-  const x0 = first(cols, H, 0.55), x1 = last(cols, H, 0.55), y0 = first(rows, W, 0.55), y1 = last(rows, W, 0.55);
-  if (x1 - x0 < W * 0.4 || y1 - y0 < H * 0.4) return { x0: 0, x1: W - 1, y0: 0, y1: H - 1 };
-  return { x0, x1, y0, y1 };
+  const peak = (arr, n) => { const s = Array.from(arr).sort((p, q) => q - p); return Math.max(1, s[Math.floor(s.length * 0.1)] || 0, n * 0.05); };
+  const first = (arr, lim) => { for (let i = 0; i < arr.length; i++) if (arr[i] >= lim) return i; return 0; };
+  const last = (arr, lim) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] >= lim) return i; return arr.length - 1; };
+  const cl = peak(cols, H) * 0.6, rl = peak(rows, W) * 0.6;
+  const x0 = first(cols, cl), x1 = last(cols, cl), y0 = first(rows, rl), y1 = last(rows, rl);
+  if (x1 - x0 < W * 0.6 || y1 - y0 < H * 0.6) return { x0: 0, x1: W - 1, y0: 0, y1: H - 1 };
+  // 조명 때문에 한쪽이 어두울 뿐인 종이를 책상으로 오인하지 않도록, 경계 바깥 띠가 안쪽 띠보다 확실히 어두운 쪽만 자른다.
+  const strip = 12;
+  const mean = (xa, xb, ya, yb) => { let s = 0, n = 0; for (let y = Math.max(0, ya); y < Math.min(H, yb); y++) for (let x = Math.max(0, xa); x < Math.min(W, xb); x++) { s += gray[y * W + x]; n++; } return n ? s / n : 255; };
+  const dark = (o, i) => o <= i * 0.8;
+  const out = { x0: 0, x1: W - 1, y0: 0, y1: H - 1 };
+  if (x0 > strip && dark(mean(x0 - strip, x0, 0, H), mean(x0, x0 + strip, 0, H))) out.x0 = x0;
+  if (x1 < W - 1 - strip && dark(mean(x1 + 1, x1 + 1 + strip, 0, H), mean(x1 - strip, x1, 0, H))) out.x1 = x1;
+  if (y0 > strip && dark(mean(0, W, y0 - strip, y0), mean(0, W, y0, y0 + strip))) out.y0 = y0;
+  if (y1 < H - 1 - strip && dark(mean(0, W, y1 + 1, y1 + 1 + strip), mean(0, W, y1 - strip, y1))) out.y1 = y1;
+  return out;
 }
 
 // 사진이 조금 기울었는지 본다: 글씨 줄이 가장 또렷이 모이는 기울기(tan)를 -0.06~0.06 안에서 찾는다.
@@ -177,18 +189,25 @@ export function findColumnGap(ink, W, H) {
   let total = 0;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (ink[y * W + x]) { col[x]++; total++; }
   if (!total) return null;
-  const lo = Math.round(W * 0.3), hi = Math.round(W * 0.7);
-  // 글이 있는 열들의 중간값을 기준으로 그 20% 이하이면 '비어 있는' 열로 본다(기울어짐·그림 끝자락이 조금 걸려도 열 사이 빈틈으로 인정).
-  const filled = Array.from(col).filter(v => v > 0).sort((p, q) => p - q);
+  // 7칸 이동 평균으로 매끈하게 만들어, 기울어짐·그림 끝자락·글줄 끝 들쭉날쭉함이 열 사이 빈틈을 끊지 않게 한다.
+  const sm = new Float32Array(W);
+  for (let x = 0; x < W; x++) { let s = 0, n = 0; for (let k = -3; k <= 3; k++) { const xx = x + k; if (xx >= 0 && xx < W) { s += col[xx]; n++; } } sm[x] = s / n; }
+  const filled = Array.from(sm).filter(v => v > 0).sort((p, q) => p - q);
   const med = filled.length ? filled[filled.length >> 1] : 0;
-  const quiet = Math.max(1, Math.round(H * 0.004), Math.round(med * 0.2));
+  const lo = Math.round(W * 0.3), hi = Math.round(W * 0.7), quiet = Math.max(1, Math.round(H * 0.004), med * 0.38);
+  const minW = Math.max(3, Math.round(W * 0.025));
   let best = null, s = -1;
   for (let x = lo; x <= hi + 1; x++) {
-    const q = x <= hi && col[x] <= quiet;
+    const q = x <= hi && sm[x] <= quiet;
     if (q && s < 0) s = x;
-    if (!q && s >= 0) { if (x - s >= Math.round(W * 0.03) && (!best || x - s > best[1] - best[0])) best = [s, x]; s = -1; }
+    if (!q && s >= 0) { if (x - s >= minW && (!best || x - s > best[1] - best[0])) best = [s, x]; s = -1; }
   }
   if (!best) return null;
+  // 들쭉날쭉한 글줄 끝이 열 사이 빈틈으로 오인되지 않도록, 빈틈 안쪽에 먹이 있는 줄이 전체 글줄의 20%를 넘으면 열 구분이 아니다.
+  const gw = best[1] - best[0], g0 = best[0] + Math.floor(gw * 0.25), g1 = best[1] - 1 - Math.floor(gw * 0.25);
+  let rowsInk = 0, rowsGap = 0;
+  for (let y = 0; y < H; y++) { let any = false, inGap = false; for (let x = 0; x < W; x++) if (ink[y * W + x]) { any = true; if (x >= g0 && x <= g1) { inGap = true; break; } } if (any) rowsInk++; if (inGap) rowsGap++; }
+  if (rowsInk && rowsGap > rowsInk * 0.2) return null;
   let left = 0, right = 0;
   for (let x = 0; x < best[0]; x++) left += col[x];
   for (let x = best[1]; x < W; x++) right += col[x];
@@ -208,13 +227,12 @@ function groupLines(lines, gapMax, frameYs = []) {
 }
 
 // 줄 맨 앞 글자 덩어리(띄어쓰기 전까지)의 가로 폭과, 그 덩어리 끝에 마침표 같은 작은 점이 있는지. 문제 번호("5.", "12.")는 짧고 점이 붙어 있다.
-function leadInfo(ink, W, ln, lh) {
-  const gapMin = Math.max(3, Math.round(lh * 0.36));
+function leadAt(ink, W, ln, lh, gapMin) {
   let end = ln.x0, gap = 0;
   for (let x = ln.x0; x <= ln.x1; x++) {
     if (colAny(ink, W, ln.y0, ln.y1, x)) { end = x; gap = 0; } else { gap++; if (gap >= gapMin) break; }
   }
-  // 덩어리 안의 글자 조각(연속한 먹 열)을 나누고 맨 오른쪽 조각이 작은 점인지 본다.
+  // 덩어리 안의 글자 조각(연속한 먹 열)을 나누고 맨 오른쪽 조각이 줄 아래쪽에 붙은 작은 점인지 본다(동그라미 숫자 ①의 테두리 조각은 점이 아니다).
   const groups = [];
   let s = -1;
   for (let x = ln.x0; x <= end + 1; x++) {
@@ -227,9 +245,28 @@ function leadInfo(ink, W, ln, lh) {
     const [ga, gb] = groups[groups.length - 1];
     let top = ln.y1 + 1, bot = ln.y0 - 1;
     for (let y = ln.y0; y <= ln.y1; y++) for (let x = ga; x <= gb; x++) if (ink[y * W + x]) { if (y < top) top = y; if (y > bot) bot = y; }
-    dot = (gb - ga + 1) <= Math.max(4, lh * 0.4) && (bot - top + 1) <= Math.max(5, lh * 0.5) && bot >= ln.y1 - Math.max(2, lh * 0.25);
+    const h = ln.y1 - ln.y0 + 1;
+    dot = (gb - ga + 1) <= Math.max(4, lh * 0.4) && (bot - top + 1) <= Math.max(5, lh * 0.5) && bot >= ln.y0 + lh * 0.7 && bot <= ln.y0 + lh * 1.35 && top >= ln.y0 + lh * 0.4;
+  }
+  // 점이 숫자에 붙어 한 덩어리로 보이는 경우: 덩어리 맨 오른쪽 두세 열의 먹이 줄 아래쪽에만 있고, 그 앞쪽에는 줄 위쪽까지 오르는 글자가 있으면 점으로 본다.
+  if (!dot && end - ln.x0 + 1 >= lh * 1.15) {
+    const tailTop = (x0, x1) => { let top = ln.y1 + 1; for (let x = x0; x <= x1; x++) for (let y = ln.y0; y <= Math.min(ln.y1, ln.y0 + Math.round(lh * 1.4)); y++) if (ink[y * W + x]) { if (y < top) top = y; break; } return top; };
+    const tw = Math.max(2, Math.round(lh * 0.25));
+    const tTop = tailTop(Math.max(ln.x0, end - tw + 1), end);
+    const bTop = tailTop(ln.x0, Math.max(ln.x0, end - tw - 1));
+    dot = tTop <= ln.y0 + lh * 1.4 && tTop >= ln.y0 + lh * 0.5 && bTop <= ln.y0 + lh * 0.3 && end - ln.x0 + 1 <= lh * 2.2;
   }
   return { width: end - ln.x0 + 1, dot };
+}
+
+function leadInfo(ink, W, ln, lh) {
+  const g0 = Math.max(3, Math.round(lh * 0.36));
+  const first = leadAt(ink, W, ln, lh, g0);
+  const ok = r => r.dot && r.width >= lh * 0.6 && r.width <= lh * 2.6;
+  if (ok(first)) return first;
+  // 사진이 흐려 번호와 첫 낱말이 붙어 보이면 더 좁은 틈으로 다시 나눠 본다.
+  for (const g of [2, 1]) { if (g >= g0) continue; const r = leadAt(ink, W, ln, lh, g); if (ok(r)) return r; }
+  return first;
 }
 
 // 마지막 덩어리 맨 아래에 멀리 떨어진 한두 줄(쪽 번호, 바깥 테두리)이 있으면 덩어리에서 뺀다.
@@ -273,11 +310,15 @@ function segmentRegion(ink, W, H, xa, xb, opts) {
   const numLike = li => li.width >= lh * 0.6 && li.width <= lh * 2.6;
   // 후보: ① 번호 모양+점이 있는 줄(어디서든), ② 덩어리 첫 줄이 번호 모양인 줄. 상자 안의 줄은 제외.
   const gapAbove = new Map(lines.map((l, i) => [l, i ? l.y0 - lines[i - 1].y1 - 1 : Infinity]));
+  // 문제 첫 줄은 대개 단 폭 끝까지 이어지는 긴 줄이고, ①②③ 선택지 줄이나 <보기> 제목은 짧다. 약한(점 없는) 후보는 긴 줄만 인정한다.
+  const xe = lines.map(l => l.x1).sort((p, q) => p - q), xs0 = lines.map(l => l.x0).sort((p, q) => p - q);
+  const colSpan = Math.max(1, xe[Math.floor((xe.length - 1) * 0.9)] - xs0[Math.floor((xs0.length - 1) * 0.1)]);
+  const longLine = l => l.x1 - l.x0 >= colSpan * 0.65;
   const strong = new Set(), weak = new Set();
-  for (const l of lines) { if (boxedBlock[lineBlock.get(l)]) continue; const li = leadOf(l); if (numLike(li) && li.dot && gapAbove.get(l) >= Math.max(4, q25 * 1.6)) strong.add(l); }
-  gblocks.forEach((b, bi) => { if (boxedBlock[bi]) return; const n = bi === 0 ? Math.min(3, b.lines.length) : 1; for (let k = 0; k < n; k++) { const l = b.lines[k]; if (bi > 0 && gapAbove.get(l) < Math.max(lh * 1.2, gapMax * 1.1)) continue; if (numLike(leadOf(l))) { weak.add(l); if (bi === 0) break; } } });
+  for (const l of lines) { if (boxedBlock[lineBlock.get(l)] || l.y1 - l.y0 + 1 < lh * 0.6) continue; const li = leadOf(l); if (numLike(li) && li.dot && gapAbove.get(l) >= Math.max(4, q25 * 1.35)) strong.add(l); }
+  gblocks.forEach((b, bi) => { if (boxedBlock[bi]) return; const n = bi === 0 ? Math.min(3, b.lines.length) : 1; for (let k = 0; k < n; k++) { const l = b.lines[k]; if (bi > 0 && gapAbove.get(l) < Math.max(lh * 1.1, gapMax * 1.0)) continue; if (numLike(leadOf(l)) && (longLine(l) || bi === 0)) { weak.add(l); if (bi === 0) break; } } });
   // 번호+마침표 모양의 줄이 둘 이상 있으면 그것만 문제 시작으로 믿는다(①, ㄱ 같은 선택지·보기 기호가 시작으로 오인되는 것을 막는다).
-  if (strong.size >= 2) weak.clear();
+  
   const cands = [...new Set([...strong, ...weak])];
   const finishRaw = () => {
     // 번호를 못 찾으면 덩어리를 그대로 쓰되, 상자 안의 덩어리는 앞 덩어리에 붙인다.
@@ -289,23 +330,30 @@ function segmentRegion(ink, W, H, xa, xb, opts) {
     return out;
   };
   if (cands.length < 2) { const raw = finishRaw(); trimFooter(raw, H, gapMax, lh); return raw.map(b => ({ b, lh })); }
-  // 번호 줄들의 왼쪽 시작 위치 가운데 값(가장 많이 모인 곳)을 정렬선으로 본다. 이 선에서 벗어난 줄(들여쓴 보기 등)은 새 문제가 아니다.
-  // 문제 번호는 보통 가장 왼쪽 줄에 있고 보기·선택지는 그보다 들여써 있으므로, 후보가 충분히 모인 무리 가운데 가장 왼쪽 무리를 정렬선으로 한다.
-  const xs = cands.map(l => l.x0).sort((p, q) => p - q);
-  const tol = Math.max(6, Math.round(W * 0.03));
-  const clusters = [];
-  for (const v of xs) { const last = clusters[clusters.length - 1]; if (last && v - last.max <= tol) { last.max = v; last.vals.push(v); } else clusters.push({ max: v, vals: [v] }); }
-  const maxN = Math.max(...clusters.map(c => c.vals.length));
-  const pick = clusters.find(c => c.vals.length >= Math.max(2, maxN * 0.4)) || clusters[0];
-  const center = pick.vals.reduce((a, b) => a + b, 0) / pick.vals.length;
-  const startLines = lines.filter(l => (strong.has(l) || weak.has(l)) && Math.abs(l.x0 - center) <= tol);
+  // 번호 줄들은 같은 왼쪽 정렬선 위에 있다. 사진 원근 때문에 이 선도 조금 기울 수 있으므로 기울기를 바꿔 가며 가장 많은 후보가 걸치는 선을 찾는다.
+  const tolA = Math.max(4, Math.round(W * 0.016));
+  let bestFit = null;
+  for (let sl = -0.04; sl <= 0.04001; sl += 0.004) {
+    const rs = cands.map(l => ({ l, r: l.x0 - sl * l.y0, wgt: strong.has(l) ? 2 : 1 })).sort((p, q) => p.r - q.r);
+    for (let i = 0; i < rs.length; i++) {
+      let wsum = 0, cnt = 0, rsum = 0;
+      for (let k = i; k < rs.length && rs[k].r - rs[i].r <= tolA * 1.5; k++) { wsum += rs[k].wgt; cnt++; rsum += rs[k].r; }
+      const fit = { sl, base: rsum / cnt, wsum, cnt, left: rs[i].r };
+      if (!bestFit || wsum > bestFit.wsum + 1e-9 || (Math.abs(wsum - bestFit.wsum) < 1e-9 && fit.left < bestFit.left)) bestFit = fit;
+    }
+  }
+  const onLine = l => Math.abs(l.x0 - bestFit.sl * l.y0 - bestFit.base) <= tolA;
+  let startLines = lines.filter(l => (strong.has(l) || weak.has(l)) && onLine(l));
+  // 번호+마침표가 확실한 줄이 같은 정렬선에 둘 이상 있으면 그것을 믿고, 점이 없는 후보(그림 글자줄, 선택지 표의 첫 줄)는 첫 확실한 줄보다 위에 있을 때만 쓴다.
+  const sure = startLines.filter(l => strong.has(l));
+  if (sure.length >= 2) startLines = startLines.filter(l => strong.has(l) || (lineBlock.get(l) === 0 && l.y0 < sure[0].y0));
   if (startLines.length < 2) { const raw = finishRaw(); trimFooter(raw, H, gapMax, lh); return raw.map(b => ({ b, lh })); }
   const startSet = new Set(startLines);
   const out = [];
   let cur = null;
   const firstStart = lines.indexOf(startLines[0]);
   const headerLines = new Set();
-  if (gblocks.length > 1 && gblocks[0].lines.length <= 2 && gblocks[0].x1 - gblocks[0].x0 < (xb - xa) * 0.45 && lines.indexOf(gblocks[1].lines[0]) <= firstStart) gblocks[0].lines.forEach(l => headerLines.add(l));
+  if (gblocks.length > 1 && gblocks[0].lines.length <= 2 && (gblocks[0].x1 - gblocks[0].x0 < (xb - xa) * 0.6 || gblocks[0].y1 < H * 0.06) && lines.indexOf(gblocks[1].lines[0]) <= firstStart) gblocks[0].lines.forEach(l => headerLines.add(l));
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
     if (i < firstStart && (firstStart <= 2 || headerLines.has(l))) continue;   // 첫 문제 앞의 한두 줄은 머리글(과목명·쪽 번호)로 보고 버린다
@@ -323,17 +371,71 @@ function segmentRegion(ink, W, H, xa, xb, opts) {
   return merged.map(b => ({ b, lh }));
 }
 
+// 한 단(세로 띠)을 따로 떼어 그 단만의 기울기를 바로잡은 뒤 문제 덩어리를 찾는다(사진 원근 때문에 단마다 기울기가 조금씩 다르다).
+function shearCols(src, Wr, H, t) {
+  const out = new Uint8Array(Wr * H), cx = (Wr - 1) / 2;
+  for (let x = 0; x < Wr; x++) {
+    const d = Math.round((x - cx) * t);
+    for (let y = 0; y < H; y++) { const ny = y + d; if (ny >= 0 && ny < H) out[ny * Wr + x] = src[y * Wr + x]; }
+  }
+  return out;
+}
+
 export function segmentBlocks(ink, W, H, opts = {}) {
   const cg = findColumnGap(ink, W, H);
   const regions = cg ? [[0, cg[0]], [cg[1], W]] : [[0, W]];
   const out = [];
   for (const [xa, xb] of regions) {
-    for (const { b, lh } of segmentRegion(ink, W, H, xa, xb, opts)) out.push({ x: b.x0, y: b.y0, w: b.x1 - b.x0 + 1, h: b.y1 - b.y0 + 1, lines: b.lines.length, lh, first: b.lines[0] });
+    const Wr = xb - xa;
+    const crop = src => { if (!src) return null; const o = new Uint8Array(Wr * H); for (let y = 0; y < H; y++) for (let x = 0; x < Wr; x++) o[y * Wr + x] = src[y * W + xa + x]; return o; };
+    let inkR = crop(ink), lightR = crop(opts.light), lightSR = crop(opts.lightS);
+    const t = opts.regionSkew === false ? 0 : estimateSkew(inkR, Wr, H, 0.03, 0.003);
+    if (t) { inkR = shearCols(inkR, Wr, H, t); if (lightR) lightR = shearCols(lightR, Wr, H, t); if (lightSR) lightSR = shearCols(lightSR, Wr, H, t); }
+    const thinRows = [];
+    if (lightSR) thinRows.push(...thinLineRows(lightSR, Wr, H));
+    if (lightR) for (const l of thinLineRows(lightR, Wr, H)) if (!thinRows.some(m => Math.abs(m.y - l.y) <= 2)) thinRows.push(l);
+    const hLines = [];
+    if (lightR) removeLongRuns(lightR, Wr, H, 0.42, 0.28, hLines, 2);
+    removeLongRuns(inkR, Wr, H, 0.42, 0.28);
+    const cxr = (Wr - 1) / 2;
+    for (const { b, lh } of segmentRegion(inkR, Wr, H, 0, Wr, { ...opts, hLines, thinRows })) {
+      // 단 안에서 바로잡은 좌표를 원래 좌표로 되돌린다: 네모의 네 모서리를 되돌려 바깥 사각형을 만든다.
+      const pts = [[b.x0, b.y0], [b.x1 + 1, b.y0], [b.x0, b.y1 + 1], [b.x1 + 1, b.y1 + 1]].map(([px, py]) => [px + xa, py - (px - cxr) * t]);
+      const ys = pts.map(p => p[1]);
+      const y0 = Math.max(0, Math.min(...ys)), y1 = Math.min(H, Math.max(...ys));
+      out.push({ x: b.x0 + xa, y: y0, w: b.x1 - b.x0 + 1, h: y1 - y0, lines: b.lines.length, lh });
+    }
   }
   return out;
 }
 
 // 회색조 사진 한 장에서 문제 덩어리를 찾아 0~1 비율 사각형 목록으로 돌려준다(읽는 순서: 위→아래, 두 단이면 왼쪽 단 먼저).
+// 사진이 조금 기울어도 찾도록, 약간 기운 세로선(종이 테두리, 단 구분선)을 각도별로 세어 길게 이어진 것만 지운다.
+export function removeTiltedVerticals(inks, W, H, minFrac = 0.4, maxTan = 0.05, step = 0.005) {
+  const ref = inks[0];
+  const found = [];
+  for (let t = -maxTan; t <= maxTan + 1e-9; t += step) {
+    const off = t > 0 ? Math.ceil(t * H) + 2 : 2;
+    const cnt = new Uint16Array(W + Math.ceil(Math.abs(t) * H) + 6);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (ref[y * W + x]) cnt[Math.round(x - y * t + off)]++;
+    for (let k = 2; k < cnt.length - 2; k++) {
+      const c = cnt[k] + cnt[k - 1] * 0.5 + cnt[k + 1] * 0.5;
+      if (c >= H * minFrac && cnt[k] >= cnt[k - 1] && cnt[k] >= cnt[k + 1]) found.push({ t, k: k - off, c });
+    }
+  }
+  // 같은 선이 여러 각도에서 잡히므로 가까운 것끼리는 가장 센 것 하나만 쓴다(세로 위치가 같은 y=H/2 기준으로 비교).
+  found.sort((p, q) => q.c - p.c);
+  const kept = [];
+  for (const f of found) { const mid = f.k + (H / 2) * f.t; if (!kept.some(o => Math.abs(o.mid - mid) <= 4)) kept.push({ ...f, mid }); }
+  for (const f of kept) {
+    for (let y = 0; y < H; y++) {
+      const cx = Math.round(f.k + y * f.t);
+      for (let x = cx - 2; x <= cx + 2; x++) if (x >= 0 && x < W) for (const ink of inks) ink[y * W + x] = 0;
+    }
+  }
+  return kept.length;
+}
+
 // 가로로만 5칸 평균을 내어 잡음을 줄인다(가로선은 그대로 남고 알갱이 잡음은 약해진다).
 function smoothX(g, W, H, r = 2) {
   const out = new Float32Array(W * H);
@@ -351,7 +453,7 @@ function smoothX(g, W, H, r = 2) {
 export function detectFromGray(gray0, W, H, opts = {}) {
   const prep = g => {
     const pb = paperBounds(g, W, H);
-    const inset = Math.round(W * 0.02), insetY = Math.round(H * 0.015);
+    const inset = Math.round(W * 0.035), insetY = Math.round(H * 0.02);
     const ink = inkFromGray(g, W, H);
     const light = inkFromGray(g, W, H, 0.93, 2, 215);
     const lightS = inkFromGray(smoothX(g, W, H), W, H, 0.93, 2, 215);   // 잡음에 강한 얇은 선 찾기 전용   // 연한 선(보기 상자 테두리 등)까지 잡는 느슨한 기준
@@ -367,12 +469,8 @@ export function detectFromGray(gray0, W, H, opts = {}) {
     const g2 = rotateGray(gray0, W, H, alpha, 255);
     ({ ink, light, lightS } = prep(g2));
   }
-  const thinRows = thinLineRows(lightS, W, H);
-  for (const l of thinLineRows(light, W, H)) if (!thinRows.some(m => Math.abs(m.y - l.y) <= 2)) thinRows.push(l);
-  const hLines = [];
-  removeLongRuns(light, W, H, 0.42, 0.28, hLines, 2);
-  removeLongRuns(ink, W, H, 0.42, 0.28);
-  const blocks = segmentBlocks(ink, W, H, { rowFrac: 0.035, gap: 1.1, hLines, thinRows, ...opts });
+  removeTiltedVerticals([ink, light, lightS], W, H);
+  const blocks = segmentBlocks(ink, W, H, { rowFrac: 0.035, gap: 1.1, light, lightS, ...opts });
   const padX = W * 0.02, padY = H * 0.006;
   const cx = (W - 1) / 2, cy = (H - 1) / 2, c = Math.cos(alpha), s = Math.sin(alpha);
   const out = [];
