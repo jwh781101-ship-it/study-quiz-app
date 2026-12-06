@@ -10,13 +10,13 @@ const { unitInfo } = units;
 const GRADES = ['초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3'];
 const SUBJECTS = ['국어', '영어', '수학', '과학', '사회', '역사', '기술·가정', '도덕', '기타'];
 
-test('학년·과목마다 공통 단원 칩을 5~7개 주고, 칩은 주제 입력으로 바로 쓸 수 있다', () => {
+test('학년·과목마다 공통 단원 칩을 6~10개 주고, 칩은 주제 입력으로 바로 쓸 수 있다', () => {
   for (const subject of SUBJECTS) {
     for (const grade of GRADES) {
       const info = unitInfo(subject, grade);
       assert.ok(Array.isArray(info.chips), `${subject}/${grade}`);
       if (subject !== '기타') {
-        assert.ok(info.chips.length >= 5 && info.chips.length <= 7, `${subject}/${grade}: ${info.chips.length}개`);
+        assert.ok(info.chips.length >= 6 && info.chips.length <= 10, `${subject}/${grade}: ${info.chips.length}개`);
       }
       assert.equal(new Set(info.chips).size, info.chips.length, `${subject}/${grade} 중복`);
       for (const chip of info.chips) {
@@ -36,6 +36,55 @@ test('국어·영어는 출판사별 지문 대신 영역·문법 칩과 안내 
   assert.ok(english.chips.includes('관계대명사'));
   assert.match(english.note, /문법/);
   assert.notDeepEqual(unitInfo('국어', '중1').chips, unitInfo('국어', '고1').chips);
+});
+
+test('중학교 역사 칩은 2022 개정 세계사·동아시아사·한국사 대단원을 함께 담는다', () => {
+  for (const grade of ['중1', '중2', '중3']) {
+    const { chips, note } = unitInfo('역사', grade);
+    const joined = chips.join(' ');
+    // 세계사(고대~현대)와 동아시아·중세 유럽
+    assert.match(joined, /문명의 발생/, `${grade}: 문명`);
+    assert.match(joined, /동아시아/, `${grade}: 동아시아`);
+    assert.match(joined, /중세 유럽/, `${grade}: 서유럽 봉건·비잔티움`);
+    assert.match(joined, /시민 혁명|산업 혁명/, `${grade}: 근대 혁명`);
+    assert.match(joined, /제국주의/, `${grade}: 제국주의`);
+    assert.match(joined, /세계 대전/, `${grade}: 세계 대전`);
+    assert.match(joined, /현대 세계/, `${grade}: 현대 세계`);
+    // 한국사(전 시대)
+    assert.match(joined, /통일신라/, `${grade}: 고대 국가`);
+    assert.match(joined, /고려/, `${grade}: 고려`);
+    assert.match(joined, /조선/, `${grade}: 조선`);
+    assert.match(joined, /근현대/, `${grade}: 근현대`);
+    // 안내 문구도 실제 칩 내용과 일치
+    assert.match(note, /세계사/, `${grade}: 안내 문구`);
+    assert.match(note, /한국사/, `${grade}: 안내 문구`);
+  }
+  // 학교별 편제 차이를 안내한다
+  assert.match(unitInfo('역사', '중2').note, /역사①|학년/);
+  assert.match(unitInfo('역사', '고3').note, /동아시아 역사 기행/);
+});
+
+test('핵심 과목 칩은 2022 개정 교육과정의 대단원을 따른다', () => {
+  // 중학교 과학(2022 개정): 2학년 물질의 특성·지권의 변화·별과 우주
+  const science2 = unitInfo('과학', '중2').chips;
+  for (const unit of ['물질의 특성', '지권의 변화', '빛과 파동', '별과 우주']) assert.ok(science2.includes(unit), `중2 과학: ${unit}`);
+  assert.ok(unitInfo('과학', '중1').chips.includes('과학과 인류의 지속가능한 삶'));
+  assert.ok(unitInfo('과학', '초4').chips.includes('자석의 이용'), '초4 과학은 2022 개정 단원');
+
+  // 중학교 수학(2022 개정): 2학년 피타고라스 정리, 1학년 평면도형의 성질
+  assert.ok(unitInfo('수학', '중2').chips.includes('피타고라스 정리'));
+  assert.ok(unitInfo('수학', '중1').chips.includes('평면도형의 성질'));
+
+  // 사회: 초5는 2022 개정 사회 ①(국토 여행), 고1은 통합사회1·2
+  assert.ok(unitInfo('사회', '초5').chips.includes('우리나라 국토 여행'));
+  assert.ok(unitInfo('사회', '고1').chips.includes('통합적 관점'));
+  assert.ok(unitInfo('사회', '중2').chips.includes('시장과 가격'));
+
+  // 고등학교 과학·역사도 2022 개정 과목 체계를 따른다
+  assert.ok(unitInfo('과학', '고1').chips.includes('시스템과 상호작용'));
+  assert.ok(unitInfo('과학', '고3').chips.includes('역학과 에너지'));
+  assert.ok(unitInfo('역사', '고1').chips.includes('개항과 근대 국가 수립'));
+  assert.ok(unitInfo('역사', '고2').chips.includes('교역망의 확대'));
 });
 
 test('학년이 맞지 않거나 과목 자료가 없어도 안내와 함께 빈 화면을 만들지 않는다', () => {
