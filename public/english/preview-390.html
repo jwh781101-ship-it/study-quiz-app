@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>영어 학습 390px 확인</title>
+<style>
+  html,body{margin:0;background:#e5e7eb;font-family:sans-serif}
+  .frame{width:390px;height:1500px;margin:0 auto;background:#fff;box-shadow:0 0 0 1px #cbd5e1}
+  iframe{width:390px;height:1500px;border:0;display:block}
+  .hint{padding:8px;font-size:12px;color:#475569;text-align:center}
+</style>
+</head>
+<body>
+<div class="hint">390 × 844 화면 확인용 임시 페이지</div>
+<div class="frame"><iframe id="app" src="/" title="aitestu 390px"></iframe></div>
+<script>
+  // 같은 사이트의 영어 학습 화면을 390px 폭에서 확인하기 위한 임시 페이지.
+  const frame = document.getElementById('app');
+  frame.addEventListener('load', () => {
+    try {
+      const doc = frame.contentDocument;
+      const button = [...doc.querySelectorAll('button')].find(b => (b.textContent || '').includes('영어 학습'));
+      if (button) button.click();
+    } catch (e) {}
+  });
+</script>
+</body>
+</html>
