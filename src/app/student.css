@@ -376,3 +376,5 @@ input,textarea,select{font-weight:500}
 .mate-toggle input:checked:before{transform:translateX(16px)}
 .mate-toggle input:focus-visible{outline:3px solid #9aa9f2;outline-offset:2px}
 .mate-off{grid-column:1/-1;display:flex;align-items:center;padding:6px 14px;border:1px dashed #c5cdea;border-radius:16px;background:#f7f8fd}
+.crop-multi{pointer-events:none;cursor:default}
+.crop-chips .choice[aria-pressed=true]{border-color:#4c63df;background:#eef1ff}
