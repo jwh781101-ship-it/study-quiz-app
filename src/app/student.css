@@ -378,3 +378,6 @@ input,textarea,select{font-weight:500}
 .mate-off{grid-column:1/-1;display:flex;align-items:center;padding:6px 14px;border:1px dashed #c5cdea;border-radius:16px;background:#f7f8fd}
 .crop-multi{pointer-events:none;cursor:default}
 .crop-chips .choice[aria-pressed=true]{border-color:#4c63df;background:#eef1ff}
+
+.row.chips>*{flex:0 1 auto}
+.row.chips .choice{min-width:0;line-height:1.4;word-break:keep-all}

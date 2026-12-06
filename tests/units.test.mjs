@@ -101,6 +101,7 @@ test('문제 만들기 화면은 사진이 없을 때 단원 칩을 보여 주�
   assert.match(page, /import \{ unitInfo \} from '\.\/lib\/units'/);
   assert.match(page, /const unit=unitInfo\(subject,grade\)/);
   assert.match(page, /단원·주제 빠른 선택/);
+  assert.match(page, /className="row chips"/, '단원 칩은 내용 너비로 흐르도록 chips 클래스를 쓴다');
   assert.match(page, /setText\(prev=>prev\.trim\(\)===chip\?'':chip\)/);
   assert.match(page, /단원·주제로 문제 만들기/);
   assert.match(page, /text\.trim\(\)\.length<=80/);
