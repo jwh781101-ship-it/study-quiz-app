@@ -4,6 +4,7 @@ import { supabase } from '../supabase';
 
 let state = null;
 let inflight = null;
+let seq = 0;
 const listeners = new Set();
 
 export const getUsage = () => state;
@@ -37,10 +38,12 @@ export function usageText(info) {
   return label + ' ' + info.remaining + '/' + info.total + '회 남음';
 }
 
-export function refreshUsage() {
+// force: 로그인·로그아웃으로 계정이 바뀐 직후에는 진행 중인 이전 계정의 요청을 재사용하지 않고 새로 읽는다(오래된 응답은 버린다).
+export function refreshUsage(force = false) {
   if (typeof window === 'undefined') return Promise.resolve(state);
-  if (inflight) return inflight;
-  inflight = (async () => {
+  if (inflight && !force) return inflight;
+  const mine = ++seq;
+  const run = (async () => {
     try {
       const { data } = await supabase.auth.getSession();
       const headers = { 'Cache-Control': 'no-cache' };
@@ -48,11 +51,12 @@ export function refreshUsage() {
       const response = await fetch('/api/usage', { headers, cache: 'no-store' });
       if (!response.ok) return state;
       const info = describeUsage(await response.json());
-      if (info) publish(info);
+      if (info && mine === seq) publish(info);
     } catch {}
     return state;
-  })().finally(() => { inflight = null; });
-  return inflight;
+  })().finally(() => { if (inflight === run) inflight = null; });
+  inflight = run;
+  return run;
 }
 
 // AI 요청이 끝난 뒤에 부른다. 서버가 기록을 마칠 시간을 잠깐 두고 다시 읽는다.
