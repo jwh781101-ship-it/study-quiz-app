@@ -184,6 +184,40 @@ test('아이디 계정은 예약 도메인 이메일로 저장되고 화면에�
   assert.equal(account.accountLabel({ email: 'kim@gmail.com' }), 'kim@gmail.com');
 });
 
+test('이메일 로그인: @가 들어오면 이메일로 보고 형식을 검사한다', () => {
+  assert.equal(account.looksLikeEmail('kim@gmail.com'), true);
+  assert.equal(account.looksLikeEmail('kim_01'), false);
+  assert.equal(account.normalizeEmail('  Kim@Gmail.com '), 'kim@gmail.com');
+  assert.equal(account.checkEmail('kim@gmail.com'), '');
+  assert.notEqual(account.checkEmail('kim@gmail'), '');
+  assert.notEqual(account.checkEmail('kim @gmail.com'), '');
+  assert.notEqual(account.checkEmail(''), '');
+  const panel = read('src/app/LoginPanel.js');
+  assert.match(panel, /resetPasswordForEmail\(/);
+  assert.match(panel, /\/auth\/reset/);
+  assert.match(panel, /비밀번호를 잊었나요/);
+});
+
+test('로그인 직후 병합이 기기에서 새로 쌓은 메이트 XP를 덮어쓰지 않는다', () => {
+  const dev = device();
+  useDevice(dev);
+  put(dev, client.STUDY_KEYS.mate, { version: 1, xp: 90, totalSessions: 2, totalQuestions: 10, lastStudyDate: '2026-12-06', studyDays: ['2026-12-06'], rewardedSessions: ['quiz-new'], equipped: { background: 'sky', accessory: 'none' } });
+  client.writeLocalStudyData({ wrong_notes: [], study_stats: {}, mate_state: { version: 1, xp: 20, totalSessions: 1, totalQuestions: 5, lastStudyDate: '2026-12-05', studyDays: ['2026-12-05'], rewardedSessions: ['quiz-old'], equipped: { background: 'sky', accessory: 'none' } }, dday: {}, extras: {} });
+  const mate = get(dev, client.STUDY_KEYS.mate);
+  assert.equal(mate.xp, 90);
+  assert.deepEqual(mate.studyDays, ['2026-12-05', '2026-12-06']);
+  assert.ok(mate.rewardedSessions.includes('quiz-new'));
+  assert.ok(mate.rewardedSessions.includes('quiz-old'));
+});
+
+test('서버 XP가 더 높으면 서버 값을 쓴다', () => {
+  const dev = device();
+  useDevice(dev);
+  put(dev, client.STUDY_KEYS.mate, { version: 1, xp: 20, equipped: { background: 'sky', accessory: 'none' } });
+  client.writeLocalStudyData({ wrong_notes: [], study_stats: {}, mate_state: { version: 1, xp: 120, equipped: { background: 'sky', accessory: 'none' } }, dday: {}, extras: {} });
+  assert.equal(get(dev, client.STUDY_KEYS.mate).xp, 120);
+});
+
 test('가입 API 는 확인되지 않은 실제 이메일을 받지 않고 서버가 확인된 계정으로 만든다', () => {
   const route = read('src/app/api/auth/signup/route.js');
   assert.match(route, /email_confirm: true/);
@@ -198,7 +232,7 @@ test('설정 화면은 구글과 아이디 로그인을 모두 제공하고 로�
   assert.match(page, /<LoginPanel onMessage=\{setStorageWarning\}\/>/);
   assert.match(page, /await flushStudyPush\(\)/);
   assert.match(panel, /signInWithOAuth\(\{ provider: 'google'/);
-  assert.match(panel, /signInWithPassword\(\{ email: usernameToEmail\(name\), password \}\)/);
+  assert.match(panel, /signInWithPassword\(\{ email: emailLogin \? normalizeEmail\(username\) : usernameToEmail\(name\), password \}\)/);
   assert.match(panel, /\/api\/auth\/signup/);
 });
 

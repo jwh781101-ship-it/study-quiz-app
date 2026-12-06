@@ -141,6 +141,23 @@ test('문법 빈칸 채점은 앞뒤 공백·대소문자를 무시한다',()=>{
  assert.equal(lib.grammarAnswerMatches('',''),false);
 });
 
+test('문법 빈칸은 복수 정답을 모두 인정한다 (if / whether)',()=>{
+ assert.equal(lib.grammarAnswerMatches('whether','if',['if','whether']),true);
+ assert.equal(lib.grammarAnswerMatches(' IF ','whether',['whether','if']),true);
+ assert.equal(lib.grammarAnswerMatches('that','if',['if','whether']),false);
+ const point=grammarPack.points.find(item=>item.id==='indirect-question');
+ const exercises=point.levels.mid.exercises;
+ for(const ex of exercises){
+  assert.ok(Array.isArray(ex.answers)&&ex.answers.length>=2,`복수 정답 누락: ${ex.sentence}`);
+  assert.equal(ex.answers[0],ex.answer,'대표 정답은 첫 번째');
+  for(const answer of ex.answers) assert.ok(lib.grammarAnswerMatches(answer,ex.answer,ex.answers),`${answer} 인정 실패`);
+  assert.equal(lib.grammarAnswers(ex).join(' 또는 '),ex.answers.join(' 또는 '));
+ }
+ const source=read('src/app/english.js');
+ assert.match(source,/grammarAnswerMatches\(userAnswer, exercise.answer, exercise.answers\)/);
+ assert.match(source,/grammarAnswers\(exercise\)/);
+});
+
 test('영어 화면은 정적 팩만 읽고 AI 사용 횟수를 차감하지 않는다',()=>{
  const source=read('src/app/english.js');
  assert.doesNotMatch(source,/\/api\/english/);

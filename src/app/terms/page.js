@@ -7,17 +7,17 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalLayout title="서비스 이용약관" updated="2026년 11월 29일">
+    <LegalLayout title="서비스 이용약관" updated="2026년 12월 6일">
       <h2 style={styles.h2}>1. 목적과 적용</h2>
       <p style={styles.p}>
-        이 약관은 정원희(이하 “운영자”)가 제공하는 AI시험도우미(https://aitestu.com, 이하 “서비스”)의 이용 조건과 절차, 운영자와 이용자의 권리·의무 및 책임 사항을 정합니다.
+        이 약관은 정원희(상호 워니메이커스, 이하 “운영자”)가 제공하는 AI시험도우미(https://aitestu.com, 이하 “서비스”)의 이용 조건과 절차, 운영자와 이용자의 권리·의무 및 책임 사항을 정합니다.
         서비스를 이용하면 이 약관에 동의한 것으로 봅니다. 이 약관은 서비스 화면에 게시하거나 이메일 등으로 알려 효력이 발생합니다.
       </p>
 
       <h2 style={styles.h2}>2. 용어의 정의</h2>
       <ul style={styles.ul}>
         <li style={styles.li}>“이용자”란 이 약관에 따라 서비스를 이용하는 회원과 비회원을 말합니다.</li>
-        <li style={styles.li}>“회원”이란 Google 로그인으로 계정을 연결하고 학습 기록을 동기화하는 이용자를 말합니다.</li>
+        <li style={styles.li}>“회원”이란 Google 로그인으로 계정을 연결하거나 이메일 없이 아이디를 만들어 가입하고, 학습 기록을 동기화하는 이용자를 말합니다.</li>
         <li style={styles.li}>“학습 기록”이란 오답노트, 학습 통계, 학습 메이트 상태, 목표일 등 이용자의 학습 과정에서 생성되는 정보를 말합니다.</li>
         <li style={styles.li}>“AI 기능”이란 학습 사진·텍스트를 바탕으로 문제 생성, 풀이, 채점, 해설을 만들어 주는 기능을 말합니다.</li>
       </ul>
@@ -50,7 +50,8 @@ export default function TermsPage() {
 
       <h2 style={styles.h2}>6. 회원가입과 계정 관리</h2>
       <ul style={styles.ul}>
-        <li style={styles.li}>회원가입은 Google 로그인으로 이루어지며, 운영자는 Google이 제공하는 이메일 주소와 계정 식별자만 이용합니다.</li>
+        <li style={styles.li}>회원가입은 <b>Google 로그인</b> 또는 <b>아이디 만들기(이메일 없이 가입)</b>로 이루어집니다. Google 로그인은 Google이 제공하는 이메일 주소와 계정 식별자만 이용하고, 아이디 계정은 이용자가 정한 아이디와 비밀번호(암호화되어 인증 서비스가 관리하며 운영자는 원문을 알 수 없음)를 이용합니다.</li>
+        <li style={styles.li}>Google로 만든 계정은 Google 로그인으로 들어옵니다. 아이디 계정의 비밀번호를 잊은 경우, 설정에서 Google 계정을 연결해 두었다면 Google로 로그인해 같은 기록으로 들어올 수 있습니다. 연결한 구글 계정이 없고 등록된 이메일도 없는 아이디 계정은 운영자가 비밀번호를 알려 줄 수 없으므로 새 아이디를 만들어야 합니다.</li>
         <li style={styles.li}>비회원도 일부 기능을 이용할 수 있으나, 학습 기록은 기기에만 저장되고 기기 변경 시 이어지지 않습니다.</li>
         <li style={styles.li}>이용자는 자신의 계정과 기기를 안전하게 관리해야 하며, 계정을 타인에게 양도하거나 대여할 수 없습니다.</li>
         <li style={styles.li}>만 14세 미만 아동이 회원으로 가입하려면 법정대리인의 동의가 필요합니다.</li>
@@ -119,7 +120,8 @@ export default function TermsPage() {
 
       <h2 style={styles.h2}>14. 문의처</h2>
       <ul style={styles.ul}>
-        <li style={styles.li}>운영자: 정원희</li>
+        <li style={styles.li}>운영자: 워니메이커스 · 대표 정원희</li>
+        <li style={styles.li}>사업자등록번호: 414-05-69130 · 주소: 경기도 하남시 미사강변대로 270</li>
         <li style={styles.li}>이메일: <a href="mailto:jwh781101@gmail.com" style={{ color: '#334e7d' }}>jwh781101@gmail.com</a></li>
       </ul>
     </LegalLayout>

@@ -35,7 +35,7 @@ export default function LegalLayout({ title, updated, children }) {
       <p style={styles.updated}>시행일 {updated}</p>
       {children}
       <div style={styles.footer}>
-        AI시험도우미 · 운영자 정원희 · 문의 <a href="mailto:jwh781101@gmail.com" style={{ color: '#334e7d' }}>jwh781101@gmail.com</a>
+        AI시험도우미 · 워니메이커스(대표 정원희) · 사업자등록번호 414-05-69130 · 문의 <a href="mailto:jwh781101@gmail.com" style={{ color: '#334e7d' }}>jwh781101@gmail.com</a>
       </div>
     </main>
   );

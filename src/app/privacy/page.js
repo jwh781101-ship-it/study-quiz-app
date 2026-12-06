@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalLayout title="개인정보처리방침" updated="2026년 11월 29일">
+    <LegalLayout title="개인정보처리방침" updated="2026년 12월 6일">
       <p style={styles.p}>
         AI시험도우미(이하 “서비스”)는 이용자의 개인정보를 소중히 여기며, 「개인정보 보호법」 등 관련 법령을 지키기 위해 다음과 같이 개인정보처리방침을 공개합니다.
         이 방침은 서비스 웹사이트(https://aitestu.com)와 모바일 앱에 함께 적용됩니다.
@@ -15,15 +15,16 @@ export default function PrivacyPage() {
 
       <div style={styles.box}>
         <b>개인정보처리자</b><br />
-        서비스명: AI시험도우미<br />
-        운영자: 정원희<br />
+        상호: 워니메이커스 (WonyMakers)<br />
+        대표자: 정원희<br />
+        사업자등록번호: 414-05-69130<br />
+        사업자 구분: 개인사업자 · 응용 소프트웨어 개발 및 공급업<br />
+        주소: 경기도 하남시 미사강변대로 270<br />
         문의: <a href="mailto:jwh781101@gmail.com" style={{ color: '#334e7d' }}>jwh781101@gmail.com</a><br />
-        사업자등록번호: <span style={styles.placeholder}>유료 결제 기능 도입 전에 기입합니다.</span><br />
-        통신판매업 신고번호: <span style={styles.placeholder}>유료 결제 기능 도입 전에 기입합니다.</span><br />
-        주소: <span style={styles.placeholder}>유료 결제 기능 도입 전에 기입합니다.</span>
+        통신판매업 신고번호: 해당 없음 (현재 유료 결제 없음 · 유료 서비스 시작 전 신고)
       </div>
       <p style={styles.note}>
-        현재 서비스는 무료로 제공되며 유료 결제를 받지 않습니다. 유료 서비스를 시작하기 전에 위 사업자 정보와 통신판매업 신고 정보를 확정해 이 페이지에 표시합니다.
+        현재 서비스는 무료로 제공되며 유료 결제를 받지 않습니다. 유료 서비스를 시작하면 통신판매업 신고를 마친 뒤 그 신고번호와 결제·환불 조건을 이 페이지와 이용약관에 표시합니다.
       </p>
 
       <h2 style={styles.h2}>1. 수집하는 개인정보 항목과 수집 방법</h2>
@@ -184,7 +185,9 @@ export default function PrivacyPage() {
         개인정보 관련 문의, 열람·정정·삭제 요청, 불만 처리는 아래로 연락해 주세요.
       </p>
       <ul style={styles.ul}>
-        <li style={styles.li}>개인정보처리자: 정원희</li>
+        <li style={styles.li}>개인정보처리자: 워니메이커스 · 대표 정원희</li>
+        <li style={styles.li}>사업자등록번호: 414-05-69130</li>
+        <li style={styles.li}>주소: 경기도 하남시 미사강변대로 270</li>
         <li style={styles.li}>이메일: <a href="mailto:jwh781101@gmail.com" style={{ color: '#334e7d' }}>jwh781101@gmail.com</a></li>
       </ul>
       <p style={styles.p}>

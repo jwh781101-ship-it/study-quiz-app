@@ -6,7 +6,7 @@
 //  - 이 기기만 변경했다면: 서버에 그대로 올린다(이 기기의 삭제·초기화 반영).
 //  - 둘 다 바뀌었거나 처음 연결하는 기기라면: 합집합으로 합친다(어느 쪽 기록도 잃지 않는다).
 import { supabase } from '../supabase';
-import { mergeStudyData } from './study-sync';
+import { mergeStudyData, mergeMateState } from './study-sync';
 import { createMate } from './mate';
 
 export const STUDY_KEYS = { wrong: 'wrongNote', stats: 'studyStats', mate: 'studyMate.v1', dday: 'dday', ddayLabel: 'ddayLabel', decks: 'flashDecks', bookmarks: 'englishBookmarks.v1', character: 'character', hideMate: 'hideMate' };
@@ -84,15 +84,22 @@ export function readLocalStudyData() {
 }
 
 // 서버에서 받은 기록을 기기 저장소에 그대로 반영한다.
+// 다만 메이트 XP 는 서버 응답을 기다리는 사이에 이 기기에서 더 쌓였을 수 있으므로(로그인 직후 첫 세트 완료),
+// 저장되어 있던 XP·학습일·보상 세션과 최대값으로 합쳐 새 XP 를 덮어쓰지 않는다.
 export function writeLocalStudyData(record) {
   if (!hasWindow() || !record) return false;
   const extras = record.extras || {};
   const prefs = extras.prefs || {};
   const bookmarks = Array.isArray(extras.bookmarks) ? extras.bookmarks : [];
+  const incomingMate = record.mate_state && typeof record.mate_state === 'object' && !Array.isArray(record.mate_state) ? record.mate_state : createMate();
+  const savedMate = readJson(STUDY_KEYS.mate, null);
+  const mate = savedMate && typeof savedMate === 'object' && !Array.isArray(savedMate) ? mergeMateState(savedMate, incomingMate) : incomingMate;
+  // 같은 기록을 화면에도 돌려주므로 합쳐진 메이트 상태를 기록에 반영해 둔다(호출자는 새로 만든 객체를 넘긴다).
+  record.mate_state = mate;
   const results = [
     writeJson(STUDY_KEYS.wrong, Array.isArray(record.wrong_notes) ? record.wrong_notes : []),
     writeJson(STUDY_KEYS.stats, record.study_stats || {}),
-    writeJson(STUDY_KEYS.mate, record.mate_state || createMate()),
+    writeJson(STUDY_KEYS.mate, mate),
     writeText(STUDY_KEYS.dday, record.dday?.date || ''),
     writeText(STUDY_KEYS.ddayLabel, record.dday?.label || ''),
     writeJson(STUDY_KEYS.decks, Array.isArray(extras.flash_decks) ? extras.flash_decks : []),

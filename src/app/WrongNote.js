@@ -52,7 +52,7 @@ function ReviewSession({ ids, byId, items, onGrade, onClose }) {
     const results = ids.map(id => firstTry[id]).filter(value => value !== undefined);
     const right = results.filter(Boolean).length;
     const info = summarize(items, dateKey());
-    const nextLabel = info.due > 0 ? '아직 복습할 오답이 ' + info.due + '개 남아 있어요.' : info.nextDue ? '다음 복습은 ' + (daysBetween(dateKey(), info.nextDue) <= 1 ? '내일' : daysBetween(dateKey(), info.nextDue) + '일 뒤') + '에 나와요.' : '';
+    const nextLabel = info.due > 0 ? '아직 복습할 오답이 ' + info.due + '개 남아 있어요.' : info.nextDue ? (daysBetween(dateKey(), info.nextDue) <= 1 ? '다음 복습은 내일 나와요.' : '다음 복습은 ' + daysBetween(dateKey(), info.nextDue) + '일 뒤에 나와요.') : '';
     return (
       <div className="rv-wrap fade-up" role="status">
         <div className="rv-card rv-done">
@@ -183,7 +183,7 @@ export default function WrongNote({ onBack }) {
             <section className="rv-banner" aria-label="오늘의 오답 복습">
               <div>
                 <b>{info.due > 0 ? '오늘 복습할 오답 ' + info.due + '개' : '오늘 복습을 모두 마쳤어요'}</b>
-                <span>{info.due > 0 ? '한 번에 ' + Math.min(info.due, SESSION_SIZE) + '개씩 · 마스터한 오답 ' + info.mastered + '개' : info.nextDue ? '다음 복습은 ' + (daysBetween(today, info.nextDue) <= 1 ? '내일' : daysBetween(today, info.nextDue) + '일 뒤') + '에 나와요' : '마스터한 오답 ' + info.mastered + '개'}</span>
+                <span>{info.due > 0 ? '한 번에 ' + Math.min(info.due, SESSION_SIZE) + '개씩 · 마스터한 오답 ' + info.mastered + '개' : info.nextDue ? (daysBetween(today, info.nextDue) <= 1 ? '다음 복습은 내일 나와요' : '다음 복습은 ' + daysBetween(today, info.nextDue) + '일 뒤에 나와요') : '마스터한 오답 ' + info.mastered + '개'}</span>
               </div>
               {info.due > 0 && <button className="primary" onClick={startReview}>복습 시작</button>}
             </section>

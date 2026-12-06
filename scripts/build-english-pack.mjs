@@ -161,8 +161,12 @@ function buildGrammar() {
     if (lv) { flush(where); level = lv[1]; draft = { exercises: [] }; continue; }
     if (!level || !draft) { fail(`${where}: 문법 레벨 밖의 줄 — ${line}`); continue; }
     if (line.startsWith('ex:')) {
-      const [sentence, answer, hint] = cells(line.slice(3), where, 3);
-      draft.exercises.push({ sentence, answer, hint }); continue;
+      const [sentence, answerCell, hint] = cells(line.slice(3), where, 3);
+      // 'if/whether'처럼 둘 다 맞는 답은 '/'로 구분해 적는다. 첫 번째를 대표 정답으로 쓴다.
+      const answers = answerCell.split('/').map(value => value.trim()).filter(Boolean);
+      const answer = answers[0] || '';
+      draft.exercises.push(answers.length > 1 ? { sentence, answer, answers, hint } : { sentence, answer, hint });
+      continue;
     }
     const kv = line.match(/^(point|desc|wrong|right|why|tip)\s*:\s*(.*)$/);
     if (!kv) { fail(`${where}: 알 수 없는 줄 — ${line}`); continue; }

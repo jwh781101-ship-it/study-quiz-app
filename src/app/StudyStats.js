@@ -119,7 +119,7 @@ export default function StudyStats({ onBack }) {
                       <div style={{ display:'flex', justifyContent:'space-between', marginBottom:6 }}>
                         <span style={{ fontSize:13, fontWeight:700, color:'#172438' }}>{subject}</span>
                         <div style={{ display:'flex', gap:8, alignItems:'center' }}>
-                          <span style={{ fontSize:12, color:'#66748a' }}>{data.total}문제</span>
+                          <span style={{ fontSize:12, color:'#66748a' }}>{data.total}문제 · 정답 {data.correct}개</span>
                           <span style={{ fontSize:12, fontWeight:800, color: subjectAccuracy >= 80?'#10b981':subjectAccuracy >= 60?'#f59e0b':'#ef4444' }}>{subjectAccuracy}%</span>
                         </div>
                       </div>

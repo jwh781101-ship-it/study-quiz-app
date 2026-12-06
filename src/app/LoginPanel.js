@@ -1,8 +1,9 @@
 'use client';
-// 로그인 방법 선택: 구글 또는 '아이디 + 비밀번호'(이메일이 없는 학생·일반 사용자용).
+// 로그인 방법 선택: 구글, '아이디 + 비밀번호'(이메일이 없는 학생·일반 사용자용),
+// 또는 구글로 만든 계정의 이메일 + 비밀번호.
 import { useState, useEffect } from 'react';
 import { supabase } from './supabase';
-import { checkUsername, checkPassword, normalizeUsername, usernameToEmail, isIdAccountEmail } from './lib/account-id';
+import { checkUsername, checkPassword, normalizeUsername, usernameToEmail, isIdAccountEmail, looksLikeEmail, normalizeEmail, checkEmail } from './lib/account-id';
 
 const box = { marginTop: 14, paddingTop: 14, borderTop: '1px solid #e3e8f4' };
 const tabRow = { display: 'flex', gap: 8, marginBottom: 12 };
@@ -14,6 +15,7 @@ export function LoginPanel({ onMessage }) {
   const [again, setAgain] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   const google = () => {
     supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + '/auth/callback', queryParams: { prompt: 'select_account' } } })
@@ -21,13 +23,39 @@ export function LoginPanel({ onMessage }) {
       .catch(() => onMessage('로그인하지 못했어요. 다시 시도해 주세요.'));
   };
 
+  const switchMode = next => { setMode(next); setError(''); setNotice(''); };
+
   const submit = async event => {
     event.preventDefault();
     if (busy) return;
     setError('');
+    setNotice('');
+    const emailLogin = looksLikeEmail(username);
+    if (mode === 'reset') {
+      if (!emailLogin) {
+        setError('아이디로 만든 계정은 등록된 이메일이 없어 재설정 메일을 보낼 수 없어요. 설정에서 Google 계정을 연결해 두었다면 Google로 로그인해 주세요.');
+        return;
+      }
+      const emailProblem = checkEmail(username);
+      if (emailProblem) { setError(emailProblem); return; }
+      setBusy(true);
+      try {
+        const { error: failed } = await supabase.auth.resetPasswordForEmail(normalizeEmail(username), { redirectTo: window.location.origin + '/auth/reset' });
+        if (failed) { setError('재설정 메일을 보내지 못했어요. 잠시 후 다시 시도해 주세요.'); return; }
+        setNotice('메일을 보냈어요. 받은편지함(스팸함 포함)에서 링크를 열어 새 비밀번호를 정해 주세요. 구글로 만든 계정은 Google로 로그인하면 돼요.');
+      } catch {
+        setError('연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+    if (mode === 'signup' && emailLogin) { setError('아이디 만들기는 이메일 없이 쓰는 아이디예요. 이메일 계정은 Google로 로그인하거나, 이미 만든 계정이면 로그인 탭에서 이메일로 로그인해 주세요.'); return; }
     const name = normalizeUsername(username);
-    const nameProblem = checkUsername(name);
-    if (nameProblem) { setError(nameProblem); return; }
+    if (!emailLogin) {
+      const nameProblem = checkUsername(name);
+      if (nameProblem) { setError(nameProblem); return; }
+    }
     if (mode === 'signup') {
       const passwordProblem = checkPassword(password, name);
       if (passwordProblem) { setError(passwordProblem); return; }
@@ -41,9 +69,11 @@ export function LoginPanel({ onMessage }) {
         try { body = await response.json(); } catch {}
         if (!response.ok) { setError(typeof body.error === 'string' ? body.error : '가입하지 못했어요. 잠시 후 다시 시도해 주세요.'); return; }
       }
-      const { error: failed } = await supabase.auth.signInWithPassword({ email: usernameToEmail(name), password });
+      const { error: failed } = await supabase.auth.signInWithPassword({ email: emailLogin ? normalizeEmail(username) : usernameToEmail(name), password });
       if (failed) {
-        setError(mode === 'signup' ? '가입은 됐지만 로그인하지 못했어요. 로그인 탭에서 다시 시도해 주세요.' : '아이디나 비밀번호가 맞지 않아요.');
+        setError(mode === 'signup' ? '가입은 됐지만 로그인하지 못했어요. 로그인 탭에서 다시 시도해 주세요.'
+          : emailLogin ? '이메일이나 비밀번호가 맞지 않아요. Google로 만든 계정이라면 아래 Google로 로그인을 눌러 주세요.'
+          : '아이디나 비밀번호가 맞지 않아요.');
         return;
       }
       setPassword('');
@@ -59,19 +89,27 @@ export function LoginPanel({ onMessage }) {
   return <div>
     <button className="secondary" onClick={google}>Google로 로그인</button>
     <div style={box}>
-      <p className="muted" style={{ margin: '0 0 10px', fontWeight: 700 }}>구글 계정이 없어도 괜찮아요 · 아이디로 로그인</p>
-      <div style={tabRow} role="tablist" aria-label="아이디 로그인 방식">
-        <button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'primary' : 'secondary'} onClick={() => { setMode('login'); setError(''); }}>로그인</button>
-        <button type="button" role="tab" aria-selected={mode === 'signup'} className={mode === 'signup' ? 'primary' : 'secondary'} onClick={() => { setMode('signup'); setError(''); }}>아이디 만들기</button>
+      <p className="muted" style={{ margin: '0 0 10px', fontWeight: 700 }}>구글 계정이 없어도 괜찮아요 · 아이디 또는 이메일로 로그인</p>
+      <div style={tabRow} role="tablist" aria-label="로그인 방식">
+        <button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'primary' : 'secondary'} onClick={() => switchMode('login')}>로그인</button>
+        <button type="button" role="tab" aria-selected={mode === 'signup'} className={mode === 'signup' ? 'primary' : 'secondary'} onClick={() => switchMode('signup')}>아이디 만들기</button>
       </div>
       <form onSubmit={submit} noValidate>
-        <div className="field"><label htmlFor="login-id">아이디</label><input className="input" id="login-id" value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={20} placeholder="영문 소문자·숫자·_ 4~20자" /></div>
-        <div className="field"><label htmlFor="login-pw">비밀번호</label><input className="input" id="login-pw" type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} maxLength={72} placeholder={mode === 'signup' ? '영문+숫자 8자 이상' : '비밀번호'} /></div>
-        {mode === 'signup' && <div className="field"><label htmlFor="login-pw2">비밀번호 확인</label><input className="input" id="login-pw2" type="password" value={again} onChange={e => setAgain(e.target.value)} autoComplete="new-password" maxLength={72} placeholder="비밀번호를 한 번 더" /></div>}
+        <div className="field"><label htmlFor="login-id">아이디 또는 이메일</label><input className="input" id="login-id" value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={mode === 'signup' ? 20 : 254} placeholder={mode === 'signup' ? '영문 소문자·숫자·_ 4~20자' : '아이디 또는 이메일 주소'} /></div>
+        {mode !== 'reset' && <>
+          <div className="field"><label htmlFor="login-pw">비밀번호</label><input className="input" id="login-pw" type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} maxLength={72} placeholder={mode === 'signup' ? '영문+숫자 8자 이상' : '비밀번호'} /></div>
+          {mode === 'signup' && <div className="field"><label htmlFor="login-pw2">비밀번호 확인</label><input className="input" id="login-pw2" type="password" value={again} onChange={e => setAgain(e.target.value)} autoComplete="new-password" maxLength={72} placeholder="비밀번호를 한 번 더" /></div>}
+        </>}
         {mode === 'signup' && <p className="muted" style={{ margin: '6px 0' }}>이메일 없이 만들 수 있어요. 대신 <b>비밀번호를 잊으면 찾을 수 없으니</b> 꼭 기억해 두세요. 가입하면 <a href="/terms">이용약관</a>과 <a href="/privacy">개인정보처리방침</a>을 확인한 것으로 봐요.</p>}
+        {mode === 'reset' && <p className="muted" style={{ margin: '6px 0' }}>가입할 때 쓴 이메일 주소를 넣어 주세요. 재설정 링크를 메일로 보내 드려요. 아이디로 만든 계정은 이메일이 없어 메일을 보낼 수 없어요.</p>}
         {error && <p className="error" role="alert">{error}</p>}
-        <button className="primary" type="submit" disabled={busy} style={{ marginTop: 10 }}>{busy ? '잠시만요...' : mode === 'signup' ? '아이디 만들고 시작하기' : '로그인'}</button>
+        {notice && <p className="muted" role="status">{notice}</p>}
+        <button className="primary" type="submit" disabled={busy} style={{ marginTop: 10 }}>{busy ? '잠시만요...' : mode === 'signup' ? '아이디 만들고 시작하기' : mode === 'reset' ? '재설정 메일 받기' : '로그인'}</button>
       </form>
+      {mode === 'login' ? <p className="muted" style={{ margin: '10px 0 0' }}><button type="button" className="linkish" onClick={() => switchMode('reset')} style={{ border: 0, background: 'none', padding: 0, color: '#334e7d', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}>비밀번호를 잊었나요?</button></p>
+        : mode === 'reset' ? <p className="muted" style={{ margin: '10px 0 0' }}><button type="button" className="linkish" onClick={() => switchMode('login')} style={{ border: 0, background: 'none', padding: 0, color: '#334e7d', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}>로그인으로 돌아가기</button></p>
+        : null}
+      {mode === 'login' && <p className="muted" style={{ margin: '6px 0 0' }}>구글로 만든 계정도 위에 이메일을 넣어 비밀번호로 들어올 수 있어요. 비밀번호를 만든 적이 없다면 Google로 로그인해 주세요.</p>}
     </div>
   </div>;
 }

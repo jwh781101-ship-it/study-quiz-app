@@ -4,6 +4,8 @@ import UsageBadge from './UsageBadge';
 import { processImages, aiRequest } from './lib/client';
 import { requestWithJob, resumeJob, clearActiveJob, saveJobPhoto, readJobPhoto, clearJobPhoto } from './lib/job-client';
 import { buildMarks, gradeCounts, marksSummary, MARK_COLOR, numberMarkKind, hasChoiceMark, answerText } from './lib/photo-marks';
+import { photoWrongNotes, photoCounts, applyPhotoStats } from './lib/photo-record';
+import { queueStudyPush } from './lib/study-sync-client';
 import { useProgressScroll } from './lib/use-progress-focus';
 
 // Rotate pixels to the browser-displayed orientation and strip EXIF before upload.
@@ -19,6 +21,8 @@ async function normalizePhoto(photo) {
 function label(status) {
   return { correct: '정답', incorrect: '오답', unanswered: '미작성', unclear: '확인 필요' }[status] || '확인 필요';
 }
+const PHOTO_SUBJECTS = ['국어', '영어', '수학', '과학', '사회', '역사', '기술·가정', '도덕', '기타'];
+const PHOTO_GRADES = ['초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3'];
 function text(value) { return typeof value === 'string' || typeof value === 'number' ? String(value) : ''; }
 function itemNotices(item) {
   const notices = [];
@@ -40,11 +44,38 @@ function loadImage(src) {
 
 export default function PhotoGrader({ onBack }) {
   const [image,setImage]=useState(null), [supplement,setSupplement]=useState('');
+  const [subject,setSubject]=useState('기타'), [gradeLevel,setGradeLevel]=useState('중2'), [recorded,setRecorded]=useState('');
   const [size,setSize]=useState(null), [result,setResult]=useState(null);
   const [error,setError]=useState(''), [notice,setNotice]=useState('');
   const [processing,setProcessing]=useState(false), [busy,setBusy]=useState(false), [elapsed,setElapsed]=useState(0);
   const [selected,setSelected]=useState(null), [saving,setSaving]=useState(false);
-  const camera=useRef(null), gallery=useRef(null), request=useRef(null), sequence=useRef(0), selecting=useRef(false);
+  const camera=useRef(null), gallery=useRef(null), request=useRef(null), sequence=useRef(0), selecting=useRef(false), recordedOnce=useRef(false);
+  // 채점 결과를 오답노트·학습 통계에 한 번만 적는다. 기기 저장이 안 되면 알려 준다.
+  const record = (data, info) => {
+    if (recordedOnce.current) return;
+    recordedOnce.current = true;
+    const counts = photoCounts(data);
+    if (!counts.total) { setRecorded('채점한 문항이 없어 오답노트와 통계에 넣지 않았어요.'); return; }
+    const date = new Date().toLocaleDateString('ko-KR');
+    const notes = photoWrongNotes(data, { subject: info.subject, grade: info.grade, date, now: Date.now() });
+    try {
+      let oldNotes = [];
+      const rawNotes = localStorage.getItem('wrongNote');
+      if (rawNotes !== null) { oldNotes = JSON.parse(rawNotes); if (!Array.isArray(oldNotes)) throw new Error('invalid'); }
+      if (notes.length) localStorage.setItem('wrongNote', JSON.stringify([...notes, ...oldNotes].slice(0, 100)));
+      let oldStats = {};
+      const rawStats = localStorage.getItem('studyStats');
+      if (rawStats !== null) { oldStats = JSON.parse(rawStats); if (!oldStats || typeof oldStats !== 'object' || Array.isArray(oldStats)) throw new Error('invalid'); }
+      const nextStats = applyPhotoStats(oldStats, { subject: info.subject, counts, date });
+      if (nextStats) localStorage.setItem('studyStats', JSON.stringify(nextStats));
+      queueStudyPush();
+      setRecorded(notes.length
+        ? '오답 ' + notes.length + '개를 오답노트에 저장하고, 학습 통계에 ' + counts.total + '문항(정답 ' + counts.correct + ')을 반영했어요.'
+        : '이번 채점에는 오답이 없었어요. 학습 통계에 ' + counts.total + '문항(정답 ' + counts.correct + ')을 반영했어요.');
+    } catch {
+      setRecorded('오답노트·통계에 저장하지 못했어요. 기기 저장 공간을 확인해 주세요.');
+    }
+  };
   useEffect(() => () => { sequence.current++; request.current?.abort(); }, []);
   // 화면을 떠나 있어도 서버는 채점을 계속한다. 돌아오면 사진과 결과를 그대로 복원한다.
   useEffect(() => {
@@ -58,7 +89,11 @@ export default function PhotoGrader({ onBack }) {
         if(!data||!Array.isArray(data.results)||!data.results.length){setError('채점 결과를 확인하지 못했어요. 다시 시도해 주세요.');clearJobPhoto('photo_grade');return}
         const photo=readJobPhoto('photo_grade');
         if(photo){setImage(photo);try{const img=await loadImage(photo.preview);if(live)setSize({width:img.naturalWidth,height:img.naturalHeight});}catch{}const saved=out.job?.meta?.supplement;if(typeof saved==='string')setSupplement(saved);}
+        const savedSubject=out.job?.meta?.subject, savedGrade=out.job?.meta?.grade;
+        if(typeof savedSubject==='string'&&PHOTO_SUBJECTS.includes(savedSubject))setSubject(savedSubject);
+        if(typeof savedGrade==='string'&&PHOTO_GRADES.includes(savedGrade))setGradeLevel(savedGrade);
         setResult(data);
+        if(live)record(data,{subject:PHOTO_SUBJECTS.includes(savedSubject)?savedSubject:'기타',grade:PHOTO_GRADES.includes(savedGrade)?savedGrade:'중2'});
         if(!photo)setNotice('채점 결과를 복원했어요. 결과 이미지를 보려면 같은 사진을 다시 선택해 주세요.');
       }catch(e){if(live&&e.name!=='AbortError')setError(e.message||'채점을 이어받지 못했어요.')}
       finally{if(live){request.current=null;setBusy(false)}}
@@ -72,7 +107,7 @@ export default function PhotoGrader({ onBack }) {
   useProgressScroll(!!result);
   const select=async files => {
     if (!files?.length || selecting.current || request.current) return;
-    selecting.current=true; setProcessing(true); setError(''); setNotice(''); setResult(null); setSelected(null);
+    selecting.current=true; setProcessing(true); setError(''); setNotice(''); setResult(null); setSelected(null); setRecorded(''); recordedOnce.current=false;
     const id=++sequence.current;
     try {
       if (files.length!==1 || files[0].type==='image/gif') throw new Error('JPEG, PNG, WebP 사진 한 장을 선택해 주세요.');
@@ -94,21 +129,22 @@ export default function PhotoGrader({ onBack }) {
     if (!image) { setError('채점할 답안 사진을 선택해 주세요.'); return; }
     if (!size) { setError('사진을 아직 표시하지 못했어요. 다시 선택해 주세요.'); return; }
     const controller=new AbortController(), id=++sequence.current;
-    request.current=controller; setBusy(true); setError(''); setNotice(''); setResult(null); setSelected(null);
+    request.current=controller; setBusy(true); setError(''); setNotice(''); setResult(null); setSelected(null); setRecorded(''); recordedOnce.current=false;
     saveJobPhoto('photo_grade', image);
     try {
-      const out=await requestWithJob('photo_grade',{ operation:'grade_photo_beta', images:[{base64:image.base64,type:image.type}], supplement:supplement.trim() },{signal:controller.signal,meta:{supplement:supplement.trim()}});
+      const out=await requestWithJob('photo_grade',{ operation:'grade_photo_beta', images:[{base64:image.base64,type:image.type}], supplement:supplement.trim() },{signal:controller.signal,meta:{supplement:supplement.trim(),subject,grade:gradeLevel}});
       if (id!==sequence.current || controller.signal.aborted) return;
       const data=out.data;
       if (!data || !Array.isArray(data.results) || !data.results.length || data.results.some(item => !item || typeof item!=='object' || Array.isArray(item))) throw new Error('채점 결과 형식을 확인할 수 없어요. 다시 시도해 주세요.');
       clearJobPhoto('photo_grade');
       setResult(data);
+      record(data, { subject, grade: gradeLevel });
     } catch(e) {
       if (id===sequence.current && e.name!=='AbortError') { clearJobPhoto('photo_grade'); setError(e.message || '채점 요청에 실패했어요. 다시 시도해 주세요.'); }
     } finally { if(id===sequence.current) { request.current=null; setBusy(false); } }
   };
   const toggle=index => setSelected(prev => prev===index ? null : index);
-  const resetPhoto=() => { clearActiveJob('photo_grade'); clearJobPhoto('photo_grade'); setImage(null); setSize(null); setResult(null); setSelected(null); setError(''); setNotice(''); setSupplement(''); };
+  const resetPhoto=() => { clearActiveJob('photo_grade'); clearJobPhoto('photo_grade'); setImage(null); setSize(null); setResult(null); setSelected(null); setError(''); setNotice(''); setSupplement(''); setRecorded(''); recordedOnce.current=false; };
   const marks=result ? buildMarks(result,size,selected) : [];
   const counts=result ? gradeCounts(result.results) : null;
   const saveImage=async () => {
@@ -197,7 +233,12 @@ export default function PhotoGrader({ onBack }) {
       {processing && <p role="status">사진을 준비하고 있어요.</p>}
       {image && <><div style={{position:'relative',width:'100%',lineHeight:0,margin:'16px 0'}}>
         <img src={image.preview} alt="선택한 학생 답안 원본 사진" onLoad={e => setSize({width:e.currentTarget.naturalWidth,height:e.currentTarget.naturalHeight})} onError={() => {setSize(null);setError('사진을 표시하지 못했어요. 다시 선택해 주세요.');}} style={{display:'block',width:'100%',height:'auto'}}/>
-      </div><button type="button" className="secondary" disabled={processing || busy} onClick={() => {setImage(null);setSize(null);setResult(null);setSelected(null);setError('');}}>사진 삭제</button></>}
+      </div><button type="button" className="secondary" disabled={processing || busy} onClick={() => {setImage(null);setSize(null);setResult(null);setSelected(null);setError('');setRecorded('');recordedOnce.current=false;}}>사진 삭제</button></>}
+      <label className="label" htmlFor="photo-grader-subject">과목</label>
+      <select id="photo-grader-subject" value={subject} disabled={busy} onChange={e => setSubject(e.target.value)}>{PHOTO_SUBJECTS.map(item => <option key={item}>{item}</option>)}</select>
+      <label className="label" htmlFor="photo-grader-grade" style={{ marginTop: 10 }}>학년</label>
+      <select id="photo-grader-grade" value={gradeLevel} disabled={busy} onChange={e => setGradeLevel(e.target.value)}>{PHOTO_GRADES.map(item => <option key={item}>{item}</option>)}</select>
+      <p className="muted" style={{ margin: '8px 0 0' }}>채점하면 오답과 미작성 문항이 오답노트에 저장되고, 문항 수와 정답 수가 학습 통계에 반영돼요.</p>
       <label className="label" htmlFor="photo-grader-supplement">추가 설명 (선택)</label><textarea id="photo-grader-supplement" value={supplement} disabled={busy} onChange={e => {setSupplement(e.target.value);setResult(null);setSelected(null);}} placeholder="채점에 필요한 설명을 입력하세요"/>
     </section>
     {!busy && !result && <button type="button" className="primary full" disabled={processing} onClick={grade}>채점하기</button>}
@@ -226,6 +267,7 @@ export default function PhotoGrader({ onBack }) {
       <p className="grade-legend"><span><b>◯</b>정답</span><span><b>／</b>오답·미작성</span><span><b>✓</b>목록에서 누른 문제의 정답 번호</span></p>
       <p className="muted" style={{margin:'8px 0 0'}}>아래 문항 목록을 누르면 그 문제의 정답 번호에 붉은 체크가 나타나요. 다시 누르면 사라져요.</p>
     </section>}
+    {result && recorded && <p className="muted" role="status" style={{ margin: '10px 0 0' }}>{recorded}</p>}
     {result && <section className="card" aria-label="문항별 채점 결과"><h2>문항별 결과</h2>
       <ol className="grade-list">{result.results.map((item,i)=>{
         const active=selected===i, number=text(item.number), answer=answerText(item);

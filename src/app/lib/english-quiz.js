@@ -81,11 +81,19 @@ export function buildQuiz(pool, random = Math.random) {
   };
 }
 
-export function grammarAnswerMatches(input, answer) {
+export function grammarAnswerMatches(input, answer, alternatives = null) {
   const clean = value => String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
   const a = clean(input);
-  const b = clean(answer);
-  return a.length > 0 && a === b;
+  if (!a) return false;
+  const accepted = [answer, ...(Array.isArray(alternatives) ? alternatives : [])].map(clean).filter(Boolean);
+  return accepted.includes(a);
+}
+
+// 한 빈칸에 인정하는 정답 목록(대표 정답 + 복수 정답). 화면에 'if 또는 whether'처럼 보여 준다.
+export function grammarAnswers(exercise) {
+  const list = Array.isArray(exercise?.answers) ? exercise.answers : [];
+  const all = [exercise?.answer, ...list].map(value => String(value ?? '').trim()).filter(Boolean);
+  return [...new Set(all)];
 }
 
 // 회화 팩에서 지금 레벨의 한 상황을 고른다.

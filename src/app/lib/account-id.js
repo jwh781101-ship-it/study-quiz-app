@@ -38,6 +38,22 @@ export function isIdAccountEmail(email) {
   return typeof email === 'string' && email.toLowerCase().endsWith('@' + ID_EMAIL_DOMAIN);
 }
 
+// 이메일로 만든 계정(구글 로그인 포함)도 같은 로그인 폼에서 들어올 수 있게 한다.
+export function looksLikeEmail(value) {
+  return typeof value === 'string' && value.includes('@');
+}
+
+export function normalizeEmail(value) {
+  return typeof value === 'string' ? value.trim().toLowerCase() : '';
+}
+
+export function checkEmail(value) {
+  const email = normalizeEmail(value);
+  if (!email) return '이메일 주소를 입력해 주세요.';
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return '이메일 주소를 다시 확인해 주세요.';
+  return '';
+}
+
 // 설정 화면에 보여 줄 계정 이름: 아이디 계정은 아이디, 그 외는 이메일.
 export function accountLabel(user) {
   if (!user) return '';

@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { scrollToProgress } from "./lib/progress-focus";
 import { queueStudyPush } from "./lib/study-sync-client";
 import UsageBadge from "./UsageBadge";
-import { buildQuiz, dayIndex, grammarAnswerMatches, pickIndex, quizPool, situationAt } from "./lib/english-quiz";
+import { buildQuiz, dayIndex, grammarAnswerMatches, grammarAnswers, pickIndex, quizPool, situationAt } from "./lib/english-quiz";
 
 const LEVELS = [
   { id:"low", label:"하", emoji:"🌱", desc:"초급", color:"#10b981", bg:"#ecfdf5" },
@@ -239,7 +239,7 @@ export default function EnglishLearning({ onBack }) {
   }, [activeTab, packs.words, level]);
 
   const grammarChecked = fillChecked;
-  const grammarRight = grammarPack ? grammarPack.exercises.filter((ex, i) => grammarAnswerMatches(fillAnswers[i], ex.answer)).length : 0;
+  const grammarRight = grammarPack ? grammarPack.exercises.filter((ex, i) => grammarAnswerMatches(fillAnswers[i], ex.answer, ex.answers)).length : 0;
 
   return (
     <div className="eng-root" style={{ minHeight:"100vh", background:"#f1f5f9", fontFamily:"'Noto Sans KR','Apple SD Gothic Neo',sans-serif", paddingBottom:40 }}>
@@ -435,7 +435,7 @@ export default function EnglishLearning({ onBack }) {
                   {grammarPack.exercises.map((exercise, i) => {
                     const parts = exercise.sentence.split("____");
                     const userAnswer = fillAnswers[i] || "";
-                    const right = grammarChecked && grammarAnswerMatches(userAnswer, exercise.answer);
+                    const right = grammarChecked && grammarAnswerMatches(userAnswer, exercise.answer, exercise.answers);
                     const wrong = grammarChecked && !right;
                     return (
                       <div key={i} style={{ marginBottom:14, padding:"12px 14px", borderRadius:14, background:grammarChecked?(right?"#ecfdf5":wrong?"#fef2f2":"#f8fafc"):"#f8fafc", border:`1.5px solid ${grammarChecked?(right?"#10b981":wrong?"#ef4444":"#cbd5e1"):"#cbd5e1"}` }}>
@@ -445,7 +445,7 @@ export default function EnglishLearning({ onBack }) {
                             placeholder={exercise.hint} style={{ width:110, padding:"6px 8px", border:`1.5px solid ${grammarChecked?(right?"#10b981":wrong?"#ef4444":"#cbd5e1"):"#c7d2fe"}`, borderRadius:8, fontSize:14, fontFamily:"inherit", background:"#fff", color:right?"#059669":wrong?"#ef4444":"#1e293b", outline:"none", fontWeight:grammarChecked?700:400 }} />
                           {parts[1] && <span style={{ fontSize:14, color:"#1e293b", fontWeight:600 }}>{parts[1]}</span>}
                         </div>
-                        {grammarChecked && <p style={{ margin:0, fontSize:12, color:right?"#059669":"#ef4444", fontWeight:700 }}>{right?"✓ 정답!":`✗ 정답: ${exercise.answer}`}</p>}
+                        {grammarChecked && <p style={{ margin:0, fontSize:12, color:right?"#059669":"#ef4444", fontWeight:700 }}>{right?"✓ 정답!":`✗ 정답: ${grammarAnswers(exercise).join(" 또는 ")}`}</p>}
                       </div>
                     );
                   })}

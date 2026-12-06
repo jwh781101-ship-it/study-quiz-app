@@ -140,9 +140,9 @@ wrong: I wonder if is he coming.
 right: I wonder if he is coming.
 why: if 뒤에는 '주어 + 동사' 순서가 옵니다.
 tip: 'I wonder if ~'는 '~인지 궁금해'라는 회화 표현이에요.
-ex: I wonder ____ she will join us.|if|예·아니오 질문
-ex: Ask him ____ he finished the work.|whether|예·아니오 질문
-ex: I am not sure ____ it is true.|if|불확실
+ex: I wonder ____ she will join us.|if/whether|예·아니오 질문
+ex: Ask him ____ he finished the work.|whether/if|예·아니오 질문
+ex: I am not sure ____ it is true.|if/whether|불확실
 @ high
 point: 부정어의 도치
 desc: Never, Rarely, Not until 같은 부정어가 문장 앞에 오면 '조동사 + 주어 + 동사' 순서로 도치합니다.
