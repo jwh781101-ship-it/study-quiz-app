@@ -207,6 +207,75 @@ export async function cropFromBlob(blob, rect, { enhance = true, edge = 1800, ma
   }
 }
 
+// 영역 여러 개를 골랐을 때: 영역마다 잘라 키운 뒤 위에서 아래로(고른 순서 그대로) 이어 붙여 사진 한 장으로 만든다. 영역 사이는 흰 띠와 회색 선으로 나눈다.
+// 영역이 하나뿐이면 cropFromBlob 과 같다.
+export async function cropManyFromBlob(blob, rects, { enhance = true, edge = 1800, maxUp = 3, signal } = {}) {
+  const list = (Array.isArray(rects) ? rects : [rects]).filter(r => r && r.w > 0 && r.h > 0);
+  if (list.length <= 1) return cropFromBlob(blob, list[0] || rects, { enhance, edge, maxUp, signal });
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await loadImage(url, signal);
+    const W = img.naturalWidth, H = img.naturalHeight;
+    const parts = [];
+    for (const rect of list) {
+      throwIfAborted(signal);
+      const sx = Math.max(0, Math.min(W - 1, Math.round(rect.x * W)));
+      const sy = Math.max(0, Math.min(H - 1, Math.round(rect.y * H)));
+      const sw = Math.max(8, Math.min(W - sx, Math.round(rect.w * W)));
+      const sh = Math.max(8, Math.min(H - sy, Math.round(rect.h * H)));
+      const scale = Math.min(maxUp, edge / Math.max(sw, sh));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(8, Math.round(sw * scale));
+      canvas.height = Math.max(8, Math.round(sh * scale));
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) throw new Error('사진을 처리할 수 없어요.');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+      if (enhance) enhanceCanvas(canvas);
+      parts.push(canvas);
+      await yieldToBrowser();
+    }
+    const gap = 36;
+    const width = Math.max(...parts.map(p => p.width));
+    const height = parts.reduce((s, p) => s + p.height, 0) + gap * (parts.length - 1);
+    let shrink = Math.min(1, 6400 / height);
+    let data = '';
+    for (let attempt = 0; attempt < 12; attempt++) {
+      throwIfAborted(signal);
+      const out = document.createElement('canvas');
+      out.width = Math.max(8, Math.round(width * shrink));
+      out.height = Math.max(8, Math.round(height * shrink));
+      const ctx = out.getContext('2d');
+      if (!ctx) throw new Error('사진을 처리할 수 없어요.');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, out.width, out.height);
+      let y = 0;
+      parts.forEach((p, i) => {
+        ctx.drawImage(p, 0, Math.round(y * shrink), Math.round(p.width * shrink), Math.round(p.height * shrink));
+        y += p.height;
+        if (i < parts.length - 1) {
+          ctx.fillStyle = '#9aa3b2';
+          ctx.fillRect(0, Math.round((y + gap / 2) * shrink), out.width, Math.max(1, Math.round(2 * shrink)));
+          ctx.fillStyle = '#fff';
+          y += gap;
+        }
+      });
+      data = await canvasJpeg(out, 0.9);
+      await yieldToBrowser();
+      if (dataBytes(data) <= MAX_CROP_BYTES) break;
+      shrink *= 0.85;
+    }
+    return { preview: data, base64: data.split(',')[1], type: 'image/jpeg', crop: true, width, height, count: parts.length };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 // ---------- 작은 사진 구역 확대 ----------
 // 원본 해상도가 낮아 기존 구역 확대가 건너뛰는 사진도, 구역을 잘라 키워 보내면 모델이 글자 하나에 더 많은 화소를 쓴다.
 export async function enlargeTiles(file, { cols = 2, rows = 2, overlap = 0.12, edge = 1600, maxUp = 2.6, enhance = true, signal } = {}) {

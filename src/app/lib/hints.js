@@ -82,9 +82,10 @@ export function zoomSupplement(userText, numbers, { grid = '4', brief = true } =
 
 // 사용자가 사진에서 고른 문제 영역만 잘라 확대해 보낼 때의 요청 문장. 확대본이므로 다시 구역 확대를 하지 않는다.
 export const CROP_INSTRUCTION = '[영역 확대] 첨부된 이미지는 시험지에서 풀어야 할 문제 부분만 잘라 크게 만든 것입니다. 이미지에 온전히 보이는 문제를 모두 풀어 주세요. 가장자리에 일부만 걸린 이웃 문제는 풀지 마세요.';
-export function cropSupplement(userText, { brief = true } = {}) {
+export const MULTI_CROP_INSTRUCTION = '[여러 영역] 이 이미지는 고른 문제 영역 여러 개를 위에서 아래로 이어 붙인 것입니다. 영역 사이에는 흰 띠와 회색 가로선이 있습니다. 영역마다 온전히 보이는 문제를 빠짐없이 모두 풀어 주세요.';
+export function cropSupplement(userText, { brief = true, multi = false } = {}) {
   const base = typeof userText === 'string' ? userText.trim() : '';
-  const instruction = CROP_INSTRUCTION + ' ' + (brief ? BRIEF_INSTRUCTION + ' ' : '') + UNREADABLE_INSTRUCTION;
+  const instruction = CROP_INSTRUCTION + ' ' + (multi ? MULTI_CROP_INSTRUCTION + ' ' : '') + (brief ? BRIEF_INSTRUCTION + ' ' : '') + UNREADABLE_INSTRUCTION;
   const room = Math.max(0, SUPPLEMENT_LIMIT - instruction.length - 2);
   return (base ? base.slice(0, room) + '\n\n' : '') + instruction;
 }
