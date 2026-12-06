@@ -1,0 +1,146 @@
+# 영어 회화 팩 원본 (3/4)
+@ talk | cinema | 영화관에서 | 🎬 | 표를 사고 상영관을 찾는 장면
+@ low | 표를 사고 상영관을 확인해요.
+A|Two tickets for the six o'clock movie, please.|6시 영화 두 장 주세요.|
+B|Here you are. Screen three.|여기 있습니다. 3관이에요.|
+A|Can we buy popcorn?|팝콘 살 수 있어요?|
+B|Yes, at the counter.|네, 카운터에서요.|
+A|The movie is two hours long.|영화는 두 시간이에요.|
+B|Let's go in now.|이제 들어가요.|
+@ mid | 본 영화의 감상과 장면을 나눠요.
+A|What did you think of the film?|영화 어땠어?|
+B|I liked the story, but the ending was sad.|이야기는 좋았는데 결말이 슬펐어.|
+A|The actor did a great job, I thought.|배우 연기가 훌륭했던 것 같아.|
+B|Yes, the scene in the rain was powerful.|응, 비 오는 장면이 강렬했어.|
+A|Would you watch it again?|다시 볼래?|
+B|Maybe on a rainy day.|비 오는 날에나.|
+@ high | 연출 방식과 세부 장면을 분석해요.
+A|The director chose an unusual way to tell the story.|감독이 독특한 방식으로 이야기를 풀었어.|
+B|The timeline jumps back and forth, doesn't it?|시간선이 앞뒤로 오가지?|
+A|Yes, but the details connect in the end.|응, 그런데 마지막에 세부가 다 이어져.|
+B|I almost missed the clue in the first scene.|첫 장면의 단서를 놓칠 뻔했어.|
+A|That's what makes it worth a second viewing.|그래서 두 번 볼 가치가 있는 거야.|
+B|The cinematography alone deserves another ticket.|촬영만 봐도 표값이 아깝지 않아.|
+@ top | 작품의 해석과 평가를 비판적으로 나눠요.
+A|The reviews were mixed, but I found it fascinating.|평이 갈렸는데 나는 아주 흥미로웠어.|
+B|It refuses to give easy answers, which I liked.|쉬운 답을 주지 않는 점이 좋았어.|
+A|The protagonist is hardly a hero, is he?|주인공이 영웅이라 하긴 어렵지?|
+B|No, and that's the point of the whole narrative.|아니지, 그게 서사 전체의 핵심이야.|
+A|Some viewers found the ambiguity frustrating.|어떤 관객은 모호함을 답답해했어.|
+B|Perhaps, but it respects the audience's intelligence.|그럴지 몰라도 관객의 지성을 존중한 거야.|
+@ talk | mall | 쇼핑몰에서 | 🛍️ | 선물을 고르고 교환·환불을 문의하는 장면
+@ low | 매장 위치와 세일을 물어요.
+A|Where can I find shoes?|신발은 어디서 찾을 수 있어요?|
+B|On the second floor.|2층에 있어요.|
+A|Is there a sale today?|오늘 세일해요?|
+B|Yes, winter items are half price.|네, 겨울 상품이 반값이에요.|
+A|Great. Thank you.|좋네요. 고마워요.|
+B|You're welcome.|천만에요.|
+@ mid | 예산에 맞는 선물을 함께 골라요.
+A|I'm looking for a gift for my father.|아버지 선물을 찾고 있어요.|
+B|What is your budget?|예산은 얼마예요?|
+A|Around thirty thousand won.|3만 원 정도요.|
+B|These gloves are popular and warm.|이 장갑이 인기 있고 따뜻해요.|
+A|Do you have them in black?|검정색도 있나요?|
+B|Yes, and you can return them within a week.|네, 일주일 안에 반품도 가능해요.|
+@ high | 반품 사유를 말하고 처리 방법을 정해요.
+A|I'd like to return this jacket, please.|이 재킷을 반품하고 싶어요.|return this item
+B|Do you have the receipt?|영수증 있으신가요?|
+A|Yes, here it is. The sleeve was damaged.|네, 여기요. 소매가 손상됐어요.|
+B|I'm sorry about that. Would you like a refund or exchange?|죄송합니다. 환불과 교환 중 어느 쪽이 좋으세요?|
+A|A refund would be best.|환불이 좋겠어요.|
+B|The money will return to your card in three days.|카드로 사흘 안에 환불됩니다.|
+@ top | 가격 오류를 정중히 지적하고 조정을 요청해요.
+A|The price on the shelf doesn't match the tag.|진열대 가격이 라벨과 맞지 않네요.|doesn't match
+B|Let me check the system for you.|시스템에서 확인해 드릴게요.|
+A|It says twenty percent off, but I was charged full price.|20퍼센트 할인이라는데 정가로 결제됐어요.|
+B|You're right. I apologize for the error.|맞습니다. 실수에 대해 사과드립니다.|
+A|Could you adjust the difference?|차액을 조정해 주실 수 있나요?|
+B|Of course. It will be refunded to your card immediately.|물론입니다. 바로 카드로 환불해 드립니다.|
+@ talk | interview | 면접실에서 | 💼 | 아르바이트 면접을 보는 장면
+@ low | 면접에서 기본 정보를 답해요.
+A|Good morning. Please sit down.|좋은 아침입니다. 앉으세요.|
+B|Thank you. I'm here for the part-time job.|감사합니다. 아르바이트 면접을 보러 왔어요.|
+A|Do you have time on weekends?|주말에 시간이 되나요?|
+B|Yes, I am free on Saturday and Sunday.|네, 토요일과 일요일은 괜찮아요.|
+A|That is good. When can you start?|좋네요. 언제부터 시작할 수 있나요?|
+B|I can start next week.|다음 주부터 가능합니다.|
+@ mid | 지원 동기와 경험을 말해요.
+A|Why do you want to work with us?|왜 우리와 함께 일하고 싶으신가요?|
+B|I like your products, and I want new experience.|제품을 좋아하고 새로운 경험을 원합니다.|
+A|Have you worked in customer service before?|고객 서비스 경험이 있으신가요?|
+B|I worked at a bakery last summer.|지난여름에 빵집에서 일했어요.|
+A|What would you do if a customer was upset?|손님이 화났다면 어떻게 하시겠어요?|
+B|I would listen first and then find a solution.|먼저 듣고 나서 해결책을 찾겠습니다.|
+@ high | 성과와 어려움을 구체적으로 설명해요.
+A|Tell me about a project you are proud of.|가장 자랑스러운 프로젝트에 대해 말씀해 주세요.|be proud of
+B|I organized a school event for two hundred students.|학생 200명이 참여한 학교 행사를 기획했어요.|
+A|What was your biggest challenge?|가장 큰 어려움은 무엇이었나요?|
+B|The budget was small, so I found local sponsors.|예산이 적어서 지역 후원처를 찾았어요.|
+A|How did the event turn out?|행사 결과는 어땠나요?|turn out
+B|We finished under budget and got good feedback.|예산보다 적게 쓰고 좋은 평가를 받았어요.|
+@ top | 장기 목표와 협업 태도를 보여 줘요.
+A|Where do you see yourself in five years?|5년 뒤에 자신이 어떻게 되어 있기를 바라나요?|
+B|I hope to lead small projects and mentor new staff.|작은 프로젝트를 이끌고 신입을 가르치는 사람이 되고 싶어요.|
+A|What would you need from us to get there?|그러려면 저희에게 무엇이 필요하신가요?|
+B|Honest feedback and gradually increasing responsibility.|솔직한 피드백과 점진적으로 늘어나는 책임이요.|
+A|How do you handle disagreement in a team?|팀에서 의견이 다를 때 어떻게 하시나요?|
+B|I try to find the shared goal before arguing details.|세부를 따지기 전에 공동 목표를 찾으려 합니다.|
+@ talk | phone-repair | 휴대폰 수리점에서 | 📱 | 고장 증상을 설명하고 수리비를 확인하는 장면
+@ low | 고장 증상을 말하고 수리 시간을 물어요.
+A|My phone screen is broken.|휴대폰 화면이 깨졌어요.|
+B|Let me see it.|보여 주세요.|
+A|Can you fix it today?|오늘 고칠 수 있나요?|
+B|Yes, it takes one hour.|네, 한 시간 걸려요.|
+A|How much is it?|얼마예요?|
+B|Fifty thousand won.|5만 원입니다.|
+@ mid | 갑자기 꺼진 원인과 자료 보존을 확인해요.
+A|My phone won't turn on this morning.|오늘 아침부터 휴대폰이 켜지지 않아요.|
+B|Did it get wet or fall?|물에 젖었거나 떨어뜨렸나요?|
+A|It fell yesterday, but it worked after that.|어제 떨어뜨렸는데 그 뒤로는 작동했어요.|
+B|The battery may be loose inside.|배터리 접촉이 안 좋을 수 있어요.|
+A|Can you check it without deleting my photos?|사진을 지우지 않고 확인할 수 있나요?|
+B|Yes, we'll back up your data first.|네, 먼저 데이터를 백업해 드릴게요.|
+@ high | 배터리 교체의 경제성을 상담해요.
+A|The battery drains much faster than before.|배터리가 예전보다 훨씬 빨리 닳아요.|drain
+B|How old is the phone?|휴대폰을 산 지 얼마나 됐나요?|
+A|Almost three years.|거의 3년 됐어요.|
+B|Batteries lose capacity over time. A replacement costs sixty.|배터리는 시간이 지나면 용량이 줄어요. 교체는 6만 원입니다.|
+A|Is it worth repairing at that price?|그 가격이면 수리할 가치가 있을까요?|
+B|For another year of use, yes. A new phone costs far more.|1년 더 쓰실 거라면요. 새 폰은 훨씬 비싸니까요.|
+@ top | 반복되는 화면 문제의 원인을 함께 좁혀요.
+A|The screen flickers whenever I open a heavy app.|무거운 앱을 열면 화면이 깜빡여요.|whenever
+B|It sounds like a display connector issue.|디스플레이 연결 문제로 보입니다.|
+A|Is that a common problem with this model?|이 모델에서 흔한 문제인가요?|
+B|Fairly common after drops. We see several a week.|떨어뜨린 뒤 흔합니다. 일주일에 몇 대씩 봐요.|
+A|Would replacement solve it permanently?|교체하면 완전히 해결되나요?|
+B|Usually yes. I'd also update the software first.|보통은요. 먼저 소프트웨어 업데이트도 하겠습니다.|
+@ talk | birthday | 생일 파티에서 | 🎂 | 친구의 생일 파티에서 선물을 건네는 장면
+@ low | 축하 인사와 선물을 건네요.
+A|Happy birthday!|생일 축하해!|
+B|Thank you for coming.|와 줘서 고마워.|
+A|Here is a small gift.|작은 선물이야.|
+B|Can I open it now?|지금 열어 봐도 돼?|
+A|Sure.|그럼.|
+B|Wow, a book! I love it.|와, 책이다! 정말 좋아.|
+@ mid | 준비한 음식과 만든 과정을 이야기해요.
+A|Did you make this cake yourself?|이 케이크 직접 만든 거야?|
+B|Yes, it's my first time baking.|응, 처음 구워 봤어.|
+A|It looks great. How long did it take?|멋져 보여. 얼마나 걸렸어?|
+B|About two hours, including the cream.|크림까지 두 시간쯤.|
+A|I'll take a big piece.|나는 큰 조각으로 할게.|
+B|Please do. I hope it tastes okay.|그래 줘. 맛이 괜찮으면 좋겠다.|
+@ high | 깜짝 파티를 준비한 과정을 웃으며 이야기해요.
+A|I can't believe you kept the party a secret.|파티를 비밀에 부췄다니 믿기지 않아.|
+B|It was hard. You ask a lot of questions.|힘들었어. 너는 질문이 많으니까.|
+A|How did everyone manage to arrive early?|다들 어떻게 일찍 올 수 있었어?|manage to ~
+B|We told them the party started an hour earlier.|한 시간 일찍 시작한다고 알려 줬어.|
+A|That explains why I found no one at six.|6시에 아무도 없던 이유가 그거였구나.|
+B|Surprise! Now please cut the cake.|깜짝이야! 이제 케이크 좀 잘라 줘.|
+@ top | 나이와 지난 시간의 의미를 차분히 돌아봐요.
+A|Turning thirty makes me reflect on the last decade.|서른이 되니 지난 10년을 돌아보게 돼.|reflect on
+B|What stands out most to you?|가장 크게 남는 건 뭐야?|stand out
+A|I took fewer risks than I wish I had.|하고 싶었던 것보다 덜 도전했어.|
+B|That's a reason to take one now, isn't it?|그럼 지금 하나 도전할 이유가 되지?|
+A|Maybe. I've been putting off a job change.|아마도. 이직을 미뤄 왔어.|put off
+B|Then let's celebrate the start of that plan.|그럼 그 계획의 시작을 축하하자.|

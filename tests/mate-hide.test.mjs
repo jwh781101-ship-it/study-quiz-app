@@ -11,7 +11,7 @@ test('메이트 숨기기 설정은 이 기기에 저장되고 시작할 때 읽
 });
 
 test('숨기면 홈 카드, 하단 메뉴, 학습 보상 카드, 진행 화면 캐릭터가 나오지 않는다', () => {
-  assert.match(page, /\{!hideMate&&<section className="mate-dashboard mate-compact"/);
+  assert.match(page, /\{!hideMate[?&]<section className="mate-dashboard mate-compact"/);
   assert.match(page, /\.\.\.\(hideMate\?\[\]:\[\['mate','메이트'\]\]\)/);
   assert.match(page, /\{reward&&!hideMate&&<section className="reward-card"/);
   assert.match(page, /\{!hideMate&&<div style=\{\{width:150/);

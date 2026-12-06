@@ -1,0 +1,207 @@
+# 영어 문법 팩 원본 (1/4) — 20포인트 × 4레벨
+# 형식: @ grammar | id | 제목 / @ 레벨 / point·desc·wrong·right·why·tip / ex: 문장____|답|힌트
+@ grammar | be-verb | be동사
+@ low
+point: be동사 현재형 (am / is / are)
+desc: 주어에 따라 am, is, are 중 하나를 골라 씁니다. 주어의 상태나 신분을 말할 때 씁니다.
+wrong: I is a middle school student.
+right: I am a middle school student.
+why: 주어 I에는 am을 씁니다.
+tip: I는 am, he·she·it은 is, you·we·they는 are로 묶어서 외워요.
+ex: I ____ a middle school student.|am|주어는 I
+ex: She ____ my sister.|is|주어는 She
+ex: They ____ at school now.|are|주어는 They
+@ mid
+point: be동사의 부정문과 의문문
+desc: 부정문은 be동사 뒤에 not을 붙이고, 의문문은 be동사를 주어 앞으로 보냅니다.
+wrong: She not is at home.
+right: She is not at home.
+why: not은 be동사 뒤에 와야 합니다.
+tip: 의문문은 'Be동사 + 주어 ~?' 순서예요. Are you ready?
+ex: He ____ not my brother.|is|be동사 뒤 not
+ex: ____ you tired after the game?|Are|주어 you 앞 be동사
+ex: They ____ not in the classroom.|are|They에 맞는 be동사
+@ high
+point: be동사 + 형용사·전치사구
+desc: be동사 뒤에 형용사나 전치사구를 붙여 주어의 상태나 위치를 자세히 설명합니다.
+wrong: The keys are on the table is dirty.
+right: The keys on the table are dirty.
+why: 주어는 The keys이고 on the table은 주어를 꾸미는 말이라 동사는 are 하나만 씁니다.
+tip: 주어를 찾은 뒤 꾸미는 말을 걷어 내고 동사를 맞춰요.
+ex: The soup ____ too salty for me.|is|주어 The soup
+ex: My shoes ____ under the bed.|are|주어 My shoes
+ex: The room ____ very quiet in the morning.|is|주어 The room
+@ top
+point: be to 용법과 be supposed to
+desc: be to는 예정·의무를, be supposed to는 '~하기로 되어 있다'는 뜻을 나타냅니다.
+wrong: You are suppose to wear a helmet.
+right: You are supposed to wear a helmet.
+why: supposed는 -ed 형태로 굳어진 표현입니다.
+tip: be supposed to = should와 비슷하지만 '원래 그렇게 정해져 있다'는 느낌이에요.
+ex: The train ____ to arrive at six.|is|주어 The train
+ex: You ____ supposed to hand in the form today.|are|주어 You
+ex: We ____ to meet at the library at noon.|are|주어 We
+@ grammar | present-simple | 일반동사 현재형
+@ low
+point: 3인칭 단수 현재형 -s
+desc: 주어가 he, she, it처럼 한 사람·한 가지일 때 동사 뒤에 -s나 -es를 붙입니다.
+wrong: She go to school by bus.
+right: She goes to school by bus.
+why: 주어 She는 3인칭 단수라서 go가 goes로 바뀝니다.
+tip: He·She·It 뒤에서는 동사에 's 선물'을 준다고 기억해요.
+ex: My brother ____ soccer every Saturday.|plays|주어 My brother
+ex: She ____ her homework after dinner.|does|주어 She
+ex: The bus ____ at seven thirty.|leaves|주어 The bus
+@ mid
+point: do / does를 쓰는 부정문과 의문문
+desc: 일반동사의 부정문과 의문문은 do 또는 does를 빌려 만들고, 본동사는 원형을 씁니다.
+wrong: She doesn't likes coffee.
+right: She doesn't like coffee.
+why: does가 이미 3인칭을 표시하므로 본동사는 원형 like를 씁니다.
+tip: does가 나오면 뒤 동사는 꼭 원형! doesn't go, Does he know?
+ex: He ____ not play tennis on Mondays.|does|주어 He
+ex: ____ you finish your project yesterday?|Did|과거 시제 의문문
+ex: They ____ not live in Seoul.|do|주어 They
+@ high
+point: 빈도부사의 위치
+desc: always, usually, often, sometimes, never 같은 빈도부사는 일반동사 앞, be동사 뒤에 둡니다.
+wrong: She plays always the piano after school.
+right: She always plays the piano after school.
+why: 빈도부사는 일반동사 앞에 옵니다.
+tip: '일반동사 앞, be동사 뒤'만 기억하면 순서가 거의 맞아요.
+ex: He ____ forgets his umbrella.|never|일반동사 앞
+ex: They are ____ late for class.|usually|be동사 뒤
+ex: I ____ walk to school in good weather.|often|일반동사 앞
+@ top
+point: do를 이용한 동사 강조
+desc: 긍정문에서 동사를 강조할 때 do/does/did를 동사원형 앞에 둡니다.
+wrong: I did finished my homework.
+right: I did finish my homework.
+why: 강조의 do 뒤에는 동사원형이 옵니다.
+tip: '정말로 ~했다'는 뜻을 살릴 때 did + 동사원형을 써요.
+ex: I ____ like this song very much.|do|현재 강조
+ex: She ____ call you last night.|did|과거 강조
+ex: They ____ want to join the trip.|do|현재 강조
+@ grammar | plural | 명사 복수형
+@ low
+point: 규칙 복수형 -s / -es
+desc: 대부분의 명사는 -s를 붙이고, s·x·ch·sh로 끝나면 -es를 붙입니다.
+wrong: I bought two book and three pen.
+right: I bought two books and three pens.
+why: 둘 이상을 셀 때는 명사에 복수형을 씁니다.
+tip: 숫자가 보이면 명사 뒤에 s가 있는지 먼저 확인해요.
+ex: There are many ____ in the park.|trees|tree의 복수
+ex: I need two ____ for the boxes.|boxes|box의 복수
+ex: She has three ____ in her bag.|watches|watch의 복수
+@ mid
+point: 불규칙 복수형
+desc: child→children, man→men, foot→feet, mouse→mice처럼 규칙과 다르게 바뀌는 명사가 있습니다.
+wrong: There are three childs in the room.
+right: There are three children in the room.
+why: child의 복수형은 children입니다.
+tip: 자주 나오는 불규칙 복수는 따로 묶어서 소리 내어 외워요.
+ex: Two ____ are playing in the yard.|children|child의 복수
+ex: I washed my ____ before dinner.|feet|foot의 복수
+ex: The cat caught two ____.|mice|mouse의 복수
+@ high
+point: 셀 수 없는 명사
+desc: information, advice, furniture, news는 셀 수 없는 명사라 -s를 붙이지 않고 an도 쓰지 않습니다.
+wrong: She gave me some useful advices.
+right: She gave me some useful advice.
+why: advice는 셀 수 없는 명사라 복수형이 없습니다.
+tip: 'a piece of advice', 'two pieces of furniture'처럼 조각을 세어요.
+ex: The teacher gave us helpful ____.|information|셀 수 없는 명사
+ex: We bought new ____ for the living room.|furniture|셀 수 없는 명사
+ex: That is good ____ for you.|news|셀 수 없는 명사
+@ top
+point: 복수형에 따라 뜻이 달라지는 명사
+desc: custom(풍습)→customs(관세), good(좋은)→goods(상품), glass(유리)→glasses(안경)처럼 복수형이 다른 뜻을 갖습니다.
+wrong: I paid the custom at the airport.
+right: I paid the customs at the airport.
+why: 공항에서 내는 세금은 customs(관세)입니다.
+tip: 상점에서 보는 goods, 얼굴에 쓰는 glasses처럼 생활 속 예로 기억해요.
+ex: The ____ arrived at the port yesterday.|goods|상품
+ex: He cannot read without his ____.|glasses|안경
+ex: The ____ office checked our bags.|customs|관세
+@ grammar | articles | 관사
+@ low
+point: 부정관사 a / an
+desc: 처음 언급하는 셀 수 있는 단수 명사 앞에는 a를, 모음 소리로 시작하면 an을 씁니다.
+wrong: She is a engineer.
+right: She is an engineer.
+why: engineer는 모음 소리 /e/로 시작해 an을 씁니다.
+tip: 글자가 아니라 소리가 기준이에요. an hour, a university.
+ex: He is ____ honest student.|an|모음 소리
+ex: I saw ____ dog in the park.|a|처음 언급하는 단수
+ex: It took ____ hour to finish.|an|hour는 모음 소리
+@ mid
+point: 정관사 the의 기본 용법
+desc: 이미 언급했거나 서로 아는 대상을 가리킬 때, 또는 유일한 것 앞에 the를 씁니다.
+wrong: I bought a book. A book was very heavy.
+right: I bought a book. The book was very heavy.
+why: 두 번째 문장의 book은 이미 언급한 특정 책이라 the를 씁니다.
+tip: '아까 그거'라고 손가락으로 가리킬 수 있으면 the라고 생각해요.
+ex: I met a girl. ____ girl was my new neighbor.|The|이미 언급한 대상
+ex: ____ sun rises in the east.|The|유일한 것
+ex: Please close ____ door behind you.|the|서로 아는 문
+@ high
+point: 서수·최상급·유일한 대상 앞의 the
+desc: first, second 같은 서수, 최상급, 그리고 세상에 하나뿐인 대상 앞에는 the를 씁니다.
+wrong: This is my first time to see a snow.
+right: This is the first time I have seen snow.
+why: 서수 first 앞에는 the를 쓰고, snow는 셀 수 없으므로 a를 쓰지 않습니다.
+tip: 'the + 서수', 'the + 최상급'은 거의 공식처럼 붙어 다녀요.
+ex: This is ____ first time I have tried kimchi.|the|서수 앞
+ex: She is ____ tallest girl in our class.|the|최상급 앞
+ex: He was ____ only person who knew the answer.|the|유일한 대상
+@ top
+point: the + 형용사·비교급의 특수 용법
+desc: the rich처럼 the + 형용사는 '~한 사람들'을, the more ~ the more는 '~할수록 더 ~하다'를 뜻합니다.
+wrong: Rich should help poor.
+right: The rich should help the poor.
+why: 형용사 앞에 the를 붙여 '~한 사람들'이라는 집단을 나타냅니다.
+tip: 'the + 비교급, the + 비교급'은 수학 공식처럼 순서를 그대로 외워요.
+ex: ____ rich should help those in need.|The|'부유한 사람들'
+ex: ____ more you practice, the better you become.|The|the more ~ the more
+ex: He is ____ taller of the two brothers.|the|둘 중 더 큰 쪽
+@ grammar | pronouns | 대명사
+@ low
+point: 인칭대명사와 소유격
+desc: 주어 자리에는 I, you, he, she, it, we, they를, 명사 앞에는 my, your, his, her, its, our, their를 씁니다.
+wrong: Me am a student.
+right: I am a student.
+why: 주어 자리에는 주격 I를 씁니다.
+tip: 주어 자리는 I, 명사 앞은 my로 짝을 지어 외워요.
+ex: ____ is my best friend.|She|주어 자리
+ex: This is ____ new bicycle.|my|명사 앞 소유격
+ex: ____ dog is very friendly.|Their|명사 앞 소유격
+@ mid
+point: 목적격과 소유대명사
+desc: 동사나 전치사 뒤에는 me, him, them을, '내 것'을 뜻할 때는 mine, yours, his를 씁니다.
+wrong: Please give the book to I.
+right: Please give the book to me.
+why: 전치사 to 뒤에는 목적격 me를 씁니다.
+tip: '~의 것'은 소유격에 s를 붙인 mine, yours, hers로 기억해요.
+ex: This pencil is ____.|mine|내 것
+ex: I saw ____ at the station.|him|목적격
+ex: The blue bag is ____.|hers|그녀의 것
+@ high
+point: 재귀대명사
+desc: 주어와 목적어가 같을 때 myself, yourself, himself처럼 재귀대명사를 씁니다.
+wrong: She hurt her while cooking.
+right: She hurt herself while cooking.
+why: 주어 She와 다친 대상이 같으므로 herself를 씁니다.
+tip: by myself는 '혼자서', enjoy yourself는 '즐겁게 보내'라는 뜻이에요.
+ex: He introduced ____ to the class.|himself|주어와 같은 대상
+ex: I made this cake ____.|myself|내가 직접
+ex: They enjoyed ____ at the festival.|themselves|주어와 같은 대상
+@ top
+point: one / it / that의 지시
+desc: 앞에 나온 셀 수 있는 명사를 반복하지 않을 때 one, 특정한 것을 가리킬 때 it, 비교에서 앞의 명사를 받을 때 that을 씁니다.
+wrong: I need a pen. Do you have it?
+right: I need a pen. Do you have one?
+why: 아무 펜이나 하나를 뜻하므로 one을 씁니다.
+tip: '아무거나 하나'는 one, '그것'은 it으로 구분해요.
+ex: These shoes are too small. I need bigger ____.|ones|복수 명사 대신
+ex: The weather here is warmer than ____ in Seoul.|that|비교에서 앞 명사 대신
+ex: I lost my umbrella, so I bought ____.|one|같은 종류 하나

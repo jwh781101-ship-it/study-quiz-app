@@ -1,0 +1,206 @@
+# 영어 문법 팩 원본 (2/4)
+@ grammar | present-progressive | 현재진행형
+@ low
+point: 현재진행형 be + -ing
+desc: 지금 하고 있는 일은 be동사 뒤에 동사-ing를 붙여 나타냅니다.
+wrong: She study now.
+right: She is studying now.
+why: '지금 공부하는 중'이라는 뜻이므로 is studying을 씁니다.
+tip: now, right now, at the moment가 보이면 진행형을 먼저 떠올려요.
+ex: He ____ watching television now.|is|주어 He
+ex: They ____ playing in the yard.|are|주어 They
+ex: I ____ writing a letter.|am|주어 I
+@ mid
+point: 현재진행형의 부정문과 의문문
+desc: 부정문은 be동사 뒤에 not을, 의문문은 be동사를 주어 앞으로 보내 만듭니다.
+wrong: Are you listen to me?
+right: Are you listening to me?
+why: 진행형 의문문은 be동사 + 주어 + -ing 순서입니다.
+tip: 'Be동사 + 주어 + -ing?' 공식을 그대로 따라 써요.
+ex: She ____ not sleeping right now.|is|부정문 be동사
+ex: ____ they waiting for the bus?|Are|의문문 be동사
+ex: I ____ not eating lunch at the moment.|am|부정문 be동사
+@ high
+point: 현재진행형과 현재형의 차이
+desc: 지금 순간의 일은 진행형, 반복되는 습관이나 사실은 현재형으로 씁니다.
+wrong: I am usually walking to school.
+right: I usually walk to school.
+why: usually가 있는 반복 습관은 현재형으로 씁니다.
+tip: now면 진행형, every day·usually면 현재형으로 갈라요.
+ex: Look! It ____ raining outside.|is|지금 순간
+ex: My father ____ to work by subway every day.|goes|반복 습관
+ex: She ____ dinner right now.|is cooking|지금 순간
+@ top
+point: 진행형에 쓰지 않는 상태동사
+desc: know, like, want, have(소유), believe 같은 상태동사는 진행형으로 쓰지 않습니다.
+wrong: I am knowing the answer.
+right: I know the answer.
+why: know는 상태를 나타내므로 진행형으로 쓰지 않습니다.
+tip: '알고 있다·좋아한다·원한다'는 상태라서 -ing가 어색해요.
+ex: She ____ the answer now.|knows|상태동사
+ex: I ____ a new bicycle.|have|소유
+ex: They ____ to visit the museum.|want|상태동사
+@ grammar | past-tense | 과거형
+@ low
+point: 규칙 동사의 과거형 -ed
+desc: 대부분의 동사는 -ed를 붙여 과거를 나타내고, 마지막 자음을 두 번 쓰는 경우도 있습니다.
+wrong: We visit the museum yesterday.
+right: We visited the museum yesterday.
+why: yesterday가 있으므로 과거형 visited를 씁니다.
+tip: yesterday, last week, ago가 보이면 동사에 -ed가 있는지 확인해요.
+ex: I ____ my homework last night.|finished|finish의 과거
+ex: They ____ in the park yesterday.|played|play의 과거
+ex: She ____ for the bus for ten minutes.|waited|wait의 과거
+@ mid
+point: 불규칙 동사의 과거형
+desc: go→went, see→saw, eat→ate, buy→bought처럼 형태가 바뀌는 동사는 따로 외워야 합니다.
+wrong: I goed to the market yesterday.
+right: I went to the market yesterday.
+why: go의 과거형은 went입니다.
+tip: 자주 쓰는 불규칙 동사 20개를 표로 만들어 소리 내어 읽어요.
+ex: She ____ a new bag last week.|bought|buy의 과거
+ex: We ____ a great movie yesterday.|saw|see의 과거
+ex: He ____ rice for lunch.|ate|eat의 과거
+@ high
+point: used to + 동사원형
+desc: used to는 '예전에는 ~했다(지금은 아니다)'는 과거의 습관이나 상태를 나타냅니다.
+wrong: I used to playing the piano.
+right: I used to play the piano.
+why: used to 뒤에는 동사원형이 옵니다.
+tip: used to = '지금은 안 하는 옛날 습관'이라고 기억해요.
+ex: She ____ to live in Busan.|used|과거의 상태
+ex: We ____ to walk to school.|used|과거의 습관
+ex: He ____ not to like vegetables.|used|과거의 부정
+@ top
+point: 과거완료 had + p.p.
+desc: 과거의 어떤 일보다 더 먼저 일어난 일은 had + 과거분사로 나타냅니다.
+wrong: When I arrived, the movie already started.
+right: When I arrived, the movie had already started.
+why: 영화가 시작된 일이 도착보다 먼저였으므로 과거완료를 씁니다.
+tip: '더 먼저 일어난 일'에 had + p.p.를 쓰고 before, already와 자주 만나요.
+ex: She ____ finished her homework before dinner.|had|도착보다 먼저
+ex: The train ____ left when we got there.|had|더 이전의 일
+ex: I ____ never seen snow before that trip.|had|경험의 과거완료
+@ grammar | future | 미래 표현
+@ low
+point: will + 동사원형
+desc: 앞으로의 일이나 즉석에서 정한 계획은 will + 동사원형으로 말합니다.
+wrong: I will to call you later.
+right: I will call you later.
+why: will 뒤에는 to 없이 동사원형을 씁니다.
+tip: will 뒤에는 항상 동사원형! will go, will help.
+ex: I ____ help you with the boxes.|will|즉석의 도움
+ex: It ____ rain tomorrow.|will|앞으로의 일
+ex: We ____ meet at the library at five.|will|약속
+@ mid
+point: be going to + 동사원형
+desc: 이미 마음먹은 계획이나 근거 있는 예측은 be going to로 말합니다.
+wrong: She is going to buys a new phone.
+right: She is going to buy a new phone.
+why: be going to 뒤에는 동사원형이 옵니다.
+tip: '이미 정해 둔 계획'은 going to, '그때그때 정한 일'은 will이 자연스러워요.
+ex: We ____ going to visit our grandparents this weekend.|are|주어 We
+ex: He ____ going to study abroad next year.|is|주어 He
+ex: Look at those clouds. It ____ going to rain.|is|근거 있는 예측
+@ high
+point: 현재진행형으로 나타내는 미래
+desc: 가까운 미래의 확정된 약속은 현재진행형으로 표현할 수 있습니다.
+wrong: I am meet my friend tomorrow.
+right: I am meeting my friend tomorrow.
+why: 확정된 약속을 진행형으로 표현할 때는 -ing 형태를 씁니다.
+tip: tomorrow, next week가 있어도 '이미 잡아 둔 약속'이면 진행형을 써요.
+ex: I ____ seeing the dentist at three.|am|확정된 약속
+ex: They ____ leaving for Jeju on Friday.|are|확정된 약속
+ex: She ____ having dinner with us tonight.|is|확정된 약속
+@ top
+point: 미래완료와 미래진행
+desc: 미래의 어떤 시점까지 끝나는 일은 will have p.p., 그 시점에 진행 중인 일은 will be -ing로 씁니다.
+wrong: By next year, I will finish this book.
+right: By next year, I will have finished this book.
+why: by next year까지 끝내는 일이므로 미래완료를 씁니다.
+tip: by + 시점이면 미래완료, at + 시점이면 미래진행을 먼저 의심해요.
+ex: By 2030, they ____ have built the new bridge.|will|미래완료 조동사
+ex: At eight tonight, I ____ be studying.|will|미래진행
+ex: She ____ have left by the time we arrive.|will|미래완료
+@ grammar | modals | 조동사
+@ low
+point: can (능력·허락)
+desc: can은 '~할 수 있다'는 능력이나 '~해도 된다'는 허락을 나타냅니다.
+wrong: She can plays the violin.
+right: She can play the violin.
+why: 조동사 can 뒤에는 동사원형이 옵니다.
+tip: 조동사 뒤는 언제나 동사원형! can go, must eat.
+ex: I ____ swim very well.|can|능력
+ex: ____ I use your phone for a minute?|Can|허락 요청
+ex: He ____ speak three languages.|can|능력
+@ mid
+point: must / should
+desc: must는 강한 의무, should는 '~하는 게 좋다'는 권고를 나타냅니다.
+wrong: You should to see a doctor.
+right: You should see a doctor.
+why: should 뒤에는 to 없이 동사원형을 씁니다.
+tip: must는 꼭 해야 하는 일, should는 충고라고 구분해요.
+ex: You ____ wear a helmet when you ride.|must|강한 의무
+ex: You ____ get more sleep before the exam.|should|권고
+ex: Students ____ not use phones during the test.|must|금지
+@ high
+point: may / might (추측)
+desc: may와 might는 '~일지도 모른다'는 추측을 나타내며 might가 조금 더 약합니다.
+wrong: It may rains this afternoon.
+right: It may rain this afternoon.
+why: may 뒤에는 동사원형이 옵니다.
+tip: may는 허락, might는 약한 추측으로 자주 구분해요.
+ex: She ____ be at the library now.|may|추측
+ex: It ____ snow later tonight.|might|약한 추측
+ex: ____ I open the window?|May|정중한 허락
+@ top
+point: 조동사 + have p.p.
+desc: 과거에 대한 후회나 추측은 must have p.p., should have p.p., can't have p.p.로 표현합니다.
+wrong: You should studied harder.
+right: You should have studied harder.
+why: 과거에 하지 않은 일에 대한 후회는 should have p.p.로 씁니다.
+tip: 'should have p.p.'는 '했어야 했는데 안 했다'는 아쉬움이에요.
+ex: He ____ have missed the bus.|must|강한 추측
+ex: I ____ have called you earlier.|should|후회
+ex: She ____ have finished so quickly.|can't|불가능한 추측
+@ grammar | comparative | 비교급
+@ low
+point: 비교급 -er than
+desc: 짧은 형용사는 -er를 붙이고 뒤에 than을 써서 두 대상을 비교합니다.
+wrong: My bag is more light than yours.
+right: My bag is lighter than yours.
+why: light는 짧은 형용사라 lighter로 비교급을 만듭니다.
+tip: 짧은 단어는 -er, 긴 단어는 more로 나눠요.
+ex: This road is ____ than that one.|wider|wide의 비교급
+ex: My sister is ____ than me.|taller|tall의 비교급
+ex: Today is ____ than yesterday.|colder|cold의 비교급
+@ mid
+point: more + 긴 형용사
+desc: beautiful, important, interesting처럼 긴 형용사는 앞에 more를 붙여 비교급을 만듭니다.
+wrong: This book is interestinger than that one.
+right: This book is more interesting than that one.
+why: interesting은 긴 형용사라 more를 앞에 붙입니다.
+tip: 음절이 세 개 이상이면 more를 먼저 떠올려요.
+ex: The test was ____ difficult than I expected.|more|긴 형용사
+ex: Her dress is ____ beautiful than mine.|more|긴 형용사
+ex: This problem is ____ important than that one.|more|긴 형용사
+@ high
+point: as ~ as (원급 비교)
+desc: 두 대상이 정도가 같을 때 as + 형용사 + as를 씁니다.
+wrong: He is as taller as his brother.
+right: He is as tall as his brother.
+why: as ~ as 사이에는 원급 형용사를 씁니다.
+tip: as 사이에는 비교급이 아니라 원급이 들어가요.
+ex: This box is as ____ as that one.|heavy|원급
+ex: She sings as ____ as her sister.|well|원급 부사
+ex: The movie was not as ____ as I thought.|good|원급
+@ top
+point: the + 비교급, the + 비교급
+desc: '~하면 할수록 더 ~하다'는 뜻으로 the + 비교급 절이 두 번 이어집니다.
+wrong: More you study, more you learn.
+right: The more you study, the more you learn.
+why: 비교급 앞에 the를 붙여 '~할수록'의 뜻을 만듭니다.
+tip: 두 번째 절도 the + 비교급으로 짝을 맞춰요.
+ex: ____ earlier you leave, the sooner you arrive.|The|첫 번째 절
+ex: The more you practice, ____ better you get.|the|두 번째 절
+ex: ____ older I get, the more I understand my parents.|The|첫 번째 절

@@ -1,0 +1,146 @@
+# 영어 회화 팩 원본 (2/4)
+@ talk | weather-talk | 날씨 이야기 | ☔ | 아침에 날씨를 보고 하루 계획을 정하는 장면
+@ low | 오늘 날씨와 옷차림을 말해요.
+A|It's very cold today.|오늘 정말 춥다.|
+B|Yes. Wear a warm coat.|응. 따뜻한 외투를 입어.|
+A|Is it going to snow?|눈이 올까?|Is it going to ~?
+B|I think so. Look at the sky.|그럴 것 같아. 하늘 좀 봐.|
+A|Let's go home early.|일찍 집에 가자.|
+B|Good idea. The wind is strong.|좋은 생각이야. 바람이 세.|
+@ mid | 예보를 보고 계획을 바꿔요.
+A|Did you hear the forecast for tomorrow?|내일 예보 들었어?|
+B|They said it will rain in the afternoon.|오후에 비가 온대.|
+A|Then we should move the picnic inside.|그럼 소풍을 실내로 옮겨야겠다.|
+B|Or we could go on Sunday instead.|아니면 일요일로 미룰 수도 있어.|Or we could ~
+A|Sunday is supposed to be sunny.|일요일은 맑을 거래.|be supposed to ~
+B|Let's decide after checking again tonight.|오늘 밤에 다시 확인하고 정하자.|
+@ high | 기온 변화와 전선의 움직임을 이야기해요.
+A|The temperature dropped ten degrees overnight.|밤사이 기온이 10도나 떨어졌어.|
+B|I know. I wasn't prepared for this wind.|그러게. 이 바람은 예상 못 했어.|
+A|Apparently a cold front is moving south.|한파 전선이 남쪽으로 내려온대.|
+B|Will it last through the weekend?|주말까지 이어질까?|
+A|They expect it to clear by Saturday afternoon.|토요일 오후에는 갤 것이라고 해.|
+B|Then I'll bring an extra jacket just in case.|그럼 혹시 모르니 재킷을 하나 더 챙길게.|just in case
+@ top | 기후와 생활의 영향을 분석하듯 이야기해요.
+A|This summer has been unusually dry, hasn't it?|올여름은 유난히 건조하지 않아?|
+B|Yes, the reservoir is at its lowest level in years.|응, 저수지가 몇 년 만에 가장 낮아.|
+A|Farmers in the area must be struggling.|이 지역 농민들은 힘들겠어.|
+B|They are. Some fields have already been lost.|그래. 이미 망친 밭도 있어.|
+A|Do you think the drought will affect prices?|가뭄이 물가에 영향을 줄 것 같아?|
+B|It almost certainly will, especially for vegetables.|특히 채소 가격에 거의 확실히 영향을 주겠지.|
+@ talk | park | 공원 산책길에서 | 🌳 | 주말 오후, 공원을 걷다 나누는 대화
+@ low | 공원에서 보고 느낀 것을 말해요.
+A|Let's sit on the bench.|벤치에 앉자.|
+B|Okay. The trees are beautiful.|좋아. 나무가 예쁘다.|
+A|Do you hear the birds?|새소리 들려?|
+B|Yes, they are singing.|응, 노래하고 있어.|
+A|I like this park.|나는 이 공원이 좋아.|
+B|Me too. It is quiet here.|나도. 여기는 조용해.|
+@ mid | 산책로와 주변 풍경을 이야기해요.
+A|How long is this walking path?|이 산책로는 얼마나 길어?|
+B|About two kilometers, I think.|2킬로미터쯤 될 거야.|
+A|That's perfect for a short walk.|짧게 걷기 딱 좋네.|
+B|Let's follow the river to the bridge.|강을 따라 다리까지 가 보자.|
+A|We might see the ducks near the water.|물가에서 오리를 볼 수 있을지도 몰라.|might ~
+B|I brought some bread for them.|오리에게 줄 빵을 좀 가져왔어.|
+@ high | 공원이 바뀐 과정과 바람을 이야기해요.
+A|This park used to be a parking lot.|이 공원은 원래 주차장이었대.|used to be
+B|Really? The city turned it into green space.|정말? 시가 녹지로 바꾼 거구나.|
+A|They planted over a hundred trees here.|여기에 나무를 백 그루가 넘게 심었대.|
+B|It has made the neighborhood much cooler in summer.|덕분에 여름에 동네가 훨씬 시원해졌어.|
+A|I wish they would add more benches.|벤치를 더 놓아 주면 좋겠어.|I wish ~
+B|There's a meeting about the park next week.|다음 주에 공원에 관한 회의가 있어.|
+@ top | 운동 습관과 동기에 대해 깊이 이야기해요.
+A|Do you come here to run often?|여기 자주 달리러 와?|
+B|Three times a week, usually before work.|주로 출근 전에 일주일에 세 번.|
+A|That explains why you look so energetic.|그래서 그렇게 활기차 보이는구나.|That explains why ~
+B|Honestly, it's the only time I can think clearly.|솔직히 그때만 머리가 맑아져.|
+A|I've been meaning to start exercising again.|나도 다시 운동을 시작하려던 참이야.|have been meaning to
+B|Start with a short loop and build from there.|짧은 코스로 시작해서 늘려 가.|
+@ talk | pet-shop | 동물 가게에서 | 🐶 | 반려동물을 고르고 관리법을 묻는 장면
+@ low | 동물의 생김새와 이름을 말해요.
+A|Look at that small dog!|저 작은 강아지 좀 봐!|
+B|It is very cute.|정말 귀엽다.|
+A|Can I touch it?|만져 봐도 돼요?|
+B|Yes, but be gentle.|네, 부드럽게요.|
+A|What is its name?|이름이 뭐예요?|
+B|His name is Bomi.|보미예요.|
+@ mid | 목적에 맞는 동물과 돌봄을 상담해요.
+A|I'm looking for a quiet pet for my grandmother.|할머니께 드릴 조용한 반려동물을 찾고 있어요.|
+B|A cat might suit her better than a dog.|개보다 고양이가 더 맞을 수 있어요.|A might suit ~ better
+A|Do these cats need much care?|이 고양이들은 손이 많이 가나요?|
+B|They need food, water, and a clean litter box daily.|매일 먹이와 물, 화장실 청소가 필요해요.|
+A|How old is this one?|이 아이는 몇 살이에요?|
+B|She's two and very calm.|두 살이고 아주 차분해요.|
+@ high | 반려동물의 건강 문제를 상담해요.
+A|My dog has been scratching a lot lately.|우리 개가 요즘 자꾸 긁어요.|have been ~ing
+B|Could be a skin allergy or fleas.|피부 알레르기나 벼룩일 수 있어요.|
+A|I changed his food last month.|지난달에 사료를 바꿨어요.|
+B|That may be the cause. Try the old food for a week.|그게 원인일 수 있어요. 일주일 동안 예전 사료를 주세요.|
+A|Should I bring him in for a checkup?|검진을 받으러 데려와야 할까요?|
+B|Yes, if it doesn't improve in three days.|네, 사흘 안에 나아지지 않으면요.|
+@ top | 입양 조건과 준비를 진지하게 이야기해요.
+A|I'm considering adopting a rescue dog.|유기견을 입양할까 고민 중이에요.|consider ~ing
+B|That's wonderful. Have you owned a dog before?|좋은 생각이에요. 예전에 개를 키우신 적 있나요?|
+A|As a child, but not as an adult.|어릴 때요, 어른이 되고는 없어요.|
+B|Rescue dogs often need patience during the first month.|유기견은 첫 달에 인내가 필요한 경우가 많아요.|
+A|I work from home, so I can be there.|저는 재택근무라 곁에 있을 수 있어요.|
+B|Then you'd be a strong match. Let's fill out the form.|그럼 아주 좋은 조건이네요. 신청서를 작성해요.|
+@ talk | gym | 체육관에서 | ⚽ | 처음 온 헬스장에서 이용법을 묻는 장면
+@ low | 시설의 위치를 묻고 도움을 청해요.
+A|Is this your first time here?|여기 처음 왔어?|
+B|Yes. Where can I change clothes?|응. 옷은 어디서 갈아입어?|
+A|The locker room is over there.|탈의실은 저쪽이야.|
+B|Thank you. Is there a trainer?|고마워. 트레이너가 있어?|
+A|Yes, he is at the desk.|응, 저기 데스크에 있어.|
+B|I will ask him for help.|그분께 도움을 청할게.|
+@ mid | 운동 종류와 기구 사용법을 물어요.
+A|How often do you come to the gym?|헬스장에 얼마나 자주 와?|
+B|Three times a week, usually in the evening.|일주일에 세 번, 보통 저녁에.|
+A|Do you do cardio or weights?|유산소 해? 아니면 근력?|
+B|Mostly weights, with a short warm-up.|주로 근력 운동을 하고 준비 운동은 짧게 해.|
+A|Could you show me how to use this machine?|이 기계 사용법을 알려 줄 수 있어?|show me how to ~
+B|Sure. Start with a light weight and slow movement.|물론. 가벼운 무게로 천천히 시작해.|
+@ high | 부상과 회복 계획을 상담해요.
+A|I pulled a muscle in my shoulder last week.|지난주에 어깨 근육을 다쳤어.|pull a muscle
+B|You should rest it before lifting again.|다시 들기 전에 쉬어야 해.|
+A|Is there anything I can do in the meantime?|그동안 할 수 있는 운동이 있을까?|in the meantime
+B|Light stretching and walking are safe.|가벼운 스트레칭과 걷기는 안전해.|
+A|I don't want to lose all my progress.|진전을 다 잃고 싶지는 않아.|
+B|A week off won't hurt. Recovery is part of training.|일주일 쉬는 건 괜찮아. 회복도 훈련의 일부야.|
+@ top | 정체기를 벗어나는 방법을 함께 짜요.
+A|My training plateaued about a month ago.|한 달 전부터 훈련이 정체됐어.|plateau
+B|Have you changed your routine recently?|최근에 운동 루틴을 바꿨어?|
+A|Not really. I do the same sets every session.|별로. 매번 같은 세트만 해.|
+B|Your body adapts. Try new movements and vary the load.|몸이 적응해. 새로운 동작과 강도를 바꿔 봐.|
+A|Would a coach help me plan that properly?|코치가 제대로 계획하는 데 도움이 될까?|
+B|Definitely. Even two sessions can reset your program.|그럼. 두 번만 받아도 프로그램을 새로 짤 수 있어.|
+@ talk | concert | 음악회에서 | 🎵 | 공연 시작 전, 자리를 찾으며 나누는 대화
+@ low | 공연장에서 자리와 시간을 확인해요.
+A|The concert starts at seven.|콘서트는 7시에 시작해.|
+B|Let's find our seats.|자리를 찾자.|
+A|Where is section B?|B구역이 어디야?|
+B|It is near the front.|앞쪽에 있어.|
+A|I'm excited.|너무 신난다.|
+B|Me too. The band is great.|나도. 밴드가 정말 좋아.|
+@ mid | 표를 구한 과정과 곡을 이야기해요.
+A|Did you buy the tickets online?|표는 온라인으로 샀어?|
+B|Yes, but they sold out quickly.|응, 그런데 금방 매진됐어.|sell out
+A|We were lucky to get seats.|자리를 잡은 건 운이 좋았어.|
+B|The sound is better in the middle row.|가운데 줄이 음향이 더 좋아.|
+A|Do you know this song?|이 노래 알아?|
+B|Yes, it's their newest single.|응, 최신 싱글이야.|
+@ high | 공연장의 규모와 연주자를 이야기해요.
+A|I didn't expect the hall to be this full.|홀이 이렇게 가득 찰 줄 몰랐어.|didn't expect ~ to
+B|The orchestra has a strong following here.|그 관현악단은 이곳에서 팬층이 두터워.|
+A|The soloist is supposed to be excellent.|독주자가 아주 뛰어나대.|
+B|She won an international competition last year.|작년에 국제 대회에서 우승했어.|
+A|The acoustics in this hall are famous.|이 홀의 음향은 유명해.|
+B|That's why tickets are so hard to get.|그래서 표 구하기가 이렇게 어려운 거지.|
+@ top | 교향곡의 구조와 감상을 깊이 나눠요.
+A|Was this your first time hearing the symphony live?|교향곡을 직접 듣는 건 처음이었어?|
+B|Yes, and the second movement moved me.|응, 2악장이 정말 감동적이었어.|move someone
+A|The strings were remarkably precise.|현악 파트가 놀랍도록 정교했어.|
+B|The conductor kept the tempo steady throughout.|지휘자가 내내 박자를 안정적으로 유지했어.|
+A|I'd like to understand the structure better.|구조를 더 잘 이해하고 싶어.|
+B|There's a free lecture before the next concert.|다음 공연 전에 무료 강의가 있어.|

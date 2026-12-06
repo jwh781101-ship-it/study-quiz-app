@@ -1,0 +1,146 @@
+# 영어 회화 팩 원본 (4/4)
+@ talk | bus-stop | 버스 정류장에서 | 🚌 | 등교 시간, 버스를 기다리며 나누는 대화
+@ low | 버스 번호와 내릴 곳을 확인해요.
+A|Is this the bus to the station?|이 버스가 역에 가나요?|
+B|Yes, it is number 12.|네, 12번이에요.|
+A|How long does it take?|얼마나 걸려요?|
+B|About ten minutes.|10분쯤 걸려요.|
+A|Where should I get off?|어디서 내려야 해요?|
+B|At the third stop.|세 번째 정류장에서 내리세요.|
+@ mid | 지연과 대안을 함께 생각해요.
+A|Have you been waiting long?|오래 기다렸어?|
+B|Almost fifteen minutes. The bus is late.|거의 15분. 버스가 늦네.|
+A|There is usually one every ten minutes.|보통 10분마다 한 대씩 와.|
+B|Traffic must be bad today.|오늘 차가 많이 막히나 봐.|must be
+A|We might miss the beginning of the movie.|영화 시작을 놓칠지도 몰라.|
+B|Let's take a taxi if it doesn't come in five.|5분 안에 안 오면 택시 타자.|
+@ high | 더 빠른 경로와 하차 지점을 비교해요.
+A|Do you know if this bus goes downtown?|이 버스가 도심으로 가나요?|
+B|It does, but it takes a long way around.|가긴 하는데 멀리 돌아가요.|
+A|Is there a faster option from here?|여기서 더 빠른 방법이 있나요?|
+B|The subway is faster, but you'd have to walk ten minutes.|지하철이 빠른데 10분 걸어야 해요.|
+A|Which stop should I get off at for city hall?|시청에 가려면 어느 역에서 내려야 하나요?|
+B|Get off at the fourth stop and take exit two.|네 번째 역에서 내려서 2번 출구로 나오세요.|
+@ top | 주말 운행 간격을 고려해 계획을 세워요.
+A|Does this bus run on weekends?|이 버스 주말에도 다니나요?|
+B|Less often. There's one every forty minutes.|덜 다녀요. 40분마다 한 대예요.|
+A|That's quite a gap. Is a taxi a better idea?|간격이 꽤 크네요. 택시가 나을까요?|
+B|After ten, taxis are hard to find on this road.|10시 이후엔 이 길에서 택시 잡기 어려워요.|
+A|Then I'd better plan around the bus schedule.|그럼 버스 시간표에 맞춰 계획하는 게 좋겠네요.|plan around
+B|Exactly. The last one leaves at eleven twenty.|맞아요. 막차는 11시 20분에 출발해요.|
+@ talk | library | 도서관에서 | 📚 | 책을 빌리고 열람실 이용을 묻는 장면
+@ low | 책의 위치와 대출 기간을 물어요.
+A|Excuse me, where are the English books?|실례지만, 영어 책은 어디에 있나요?|
+B|They are on the second floor.|2층에 있어요.|
+A|Can I borrow this book?|이 책 빌릴 수 있나요?|
+B|Yes, for two weeks.|네, 2주 동안요.|
+A|Do I need a card?|카드가 필요한가요?|
+B|Yes, please show your ID.|네, 신분증을 보여 주세요.|
+@ mid | 대출 한도와 연장 방법을 확인해요.
+A|I'd like to borrow these two books.|이 책 두 권을 빌리고 싶어요.|
+B|You already have three books out.|이미 세 권을 대출 중이시네요.|
+A|What is the limit?|한도가 어떻게 되나요?|
+B|Five books for two weeks each.|두 주씩 다섯 권까지요.|
+A|Can I renew them online?|온라인으로 연장할 수 있나요?|renew
+B|Yes, once, unless someone has reserved them.|네, 예약된 책이 아니면 한 번 가능해요.|
+@ high | 보고서 자료와 열람실 이용을 문의해요.
+A|I'm looking for materials about Korean history.|한국사 자료를 찾고 있어요.|
+B|Are you interested in a particular period?|특정 시대에 관심이 있으신가요?|
+A|The late nineteenth century, for a school report.|학교 보고서라 19세기 후반이요.|
+B|We have a good collection on that shelf.|저 서가에 좋은 자료가 있어요.|
+A|Can I use the reading room without a membership?|회원 아니어도 열람실을 쓸 수 있나요?|
+B|Yes, but borrowing requires an ID card.|네, 다만 대출은 신분증이 필요해요.|
+@ top | 논문 자료와 외부 접속 권한을 확인해요.
+A|Could you help me find sources for an academic paper?|학술 논문 자료를 찾도록 도와주실 수 있나요?|
+B|Certainly. Which databases have you already searched?|물론이죠. 어떤 데이터베이스를 이미 검색하셨나요?|
+A|Only the general catalog, not the journal archive.|일반 목록만요, 저널 아카이브는요.|
+B|You can access the archive from any terminal here.|이곳 어느 단말기에서든 아카이브에 접속할 수 있어요.|
+A|Do off-campus users get the same access?|외부 이용자도 같은 접속 권한이 있나요?|
+B|Not to journals, but the reading room is open to all.|저널은 안 되지만 열람실은 모두에게 열려 있어요.|
+@ talk | city-tour | 관광 안내소에서 | 🏙️ | 하루 일정을 짜기 위해 안내를 받는 장면
+@ low | 투어와 표 가격을 물어요.
+A|Is there a bus tour in this city?|이 도시에 버스 투어가 있나요?|
+B|Yes, it leaves every hour.|네, 매시간 출발해요.|
+A|How much is the ticket?|표는 얼마예요?|
+B|Twenty thousand won.|2만 원이에요.|
+A|Does it stop at the museum?|박물관에 서나요?|
+B|Yes, it stops there for thirty minutes.|네, 30분간 정차해요.|
+@ mid | 꼭 볼 곳과 이동 시간을 확인해요.
+A|What are the must-see places in this city?|이 도시에서 꼭 봐야 할 곳은 어디예요?|
+B|The old market and the riverside park are popular.|옛 시장과 강변 공원이 인기예요.|
+A|Can I see both in one afternoon?|한나절에 둘 다 볼 수 있나요?|
+B|Yes, they're about fifteen minutes apart.|네, 차로 15분 거리예요.|
+A|Is there a map with walking routes?|도보 경로가 표시된 지도가 있나요?|
+B|Here is one, and the app works offline too.|여기 하나 있고, 앱은 오프라인에서도 돼요.|
+@ high | 하루 일정의 우선순위를 상담해요.
+A|We only have one day here. What would you recommend?|여기 하루만 있어요. 뭘 추천하시나요?|What would you recommend?
+B|Start with the palace early, before the crowds arrive.|사람이 붐비기 전에 아침 일찍 궁부터 시작하세요.|
+A|Is it far from the station?|역에서 먼가요?|
+B|Ten minutes by subway. Buy a day pass at the machine.|지하철로 10분이에요. 기계에서 일일권을 사세요.|
+A|What about lunch nearby?|근처 점심은 어떤가요?|
+B|The alley behind the palace has small, local restaurants.|궁 뒤 골목에 작은 현지 식당들이 있어요.|
+@ top | 관광지 밖의 동네를 둘러보고 싶어 해요.
+A|I'd like to see the city beyond the main attractions.|주요 명소 말고도 도시를 보고 싶어요.|beyond
+B|Then I'd suggest the industrial district by the canal.|그럼 운하 옆 산업 지구를 권합니다.|
+A|That sounds unusual. What's there to see?|특이하네요. 뭘 볼 수 있나요?|
+B|Renovated factories, small galleries, and a good coffee scene.|개조된 공장과 작은 갤러리, 괜찮은 커피 문화가 있어요.|
+A|Is it safe to walk around in the evening?|저녁에 걸어 다녀도 안전한가요?|
+B|Yes, it's well lit and fairly quiet on weekdays.|네, 조명이 좋고 평일엔 꽤 조용해요.|
+@ talk | lost-item | 분실물 센터에서 | 🧳 | 잃어버린 물건을 찾으러 온 장면
+@ low | 잃어버린 물건의 색과 내용을 말해요.
+A|I lost my bag on the bus.|버스에서 가방을 잃어버렸어요.|
+B|What color is it?|무슨 색인가요?|
+A|It is black.|검은색이에요.|
+B|What is inside?|안에 뭐가 있나요?|
+A|My wallet and a book.|지갑과 책이요.|
+B|Please wait a moment.|잠시만 기다려 주세요.|
+@ mid | 이용한 노선과 시간, 물건의 특징을 설명해요.
+A|I think I left my umbrella on the train.|기차에 우산을 두고 내린 것 같아요.|
+B|Which line and what time?|몇 호선, 몇 시쯤인가요?|
+A|Line two, around three o'clock.|2호선, 3시쯤이에요.|
+B|Can you describe it?|어떤 우산인지 설명해 주시겠어요?|describe
+A|It's blue with a wooden handle.|나무 손잡이가 달린 파란 우산이에요.|
+B|We'll call you if it arrives.|도착하면 연락드릴게요.|
+@ high | 택시에서 둔 물건의 확인 절차를 물어요.
+A|My phone was left in a taxi last night.|어젯밤 택시에 휴대폰을 두고 내렸어요.|
+B|Do you remember the taxi company or plate number?|택시 회사나 차량 번호를 기억하시나요?|
+A|Only that it was white and paid by card.|하얀 차였고 카드로 결제한 것만 기억해요.|
+B|The card record may show the driver's details.|카드 기록에서 기사 정보가 나올 수 있어요.|
+A|Should I contact the company directly?|회사에 직접 연락해야 할까요?|
+B|Yes, and file a report so the phone is registered.|네, 신고서를 내서 휴대폰을 등록해 두세요.|
+@ top | 소유 확인 절차와 수령 방법을 확인해요.
+A|I'm here about a laptop left at the security desk.|보안 데스크에 두고 간 노트북 때문에 왔어요.|
+B|When was it handed in, and what does it look like?|언제 맡겨졌고 어떻게 생겼나요?|
+A|Yesterday evening. Gray case, a sticker on the lid.|어제 저녁이요. 회색 케이스에 뚜껑에 스티커가 있어요.|
+B|Can you unlock it to confirm ownership?|소유 확인을 위해 잠금을 풀어 주실 수 있나요?|
+A|The battery is dead, but I have the serial number.|배터리가 다 됐지만 일련번호는 있어요.|
+B|That's sufficient. Please sign here to collect it.|충분합니다. 여기에 서명하고 찾아가세요.|
+@ talk | online-class | 온라인 수업에서 | 💻 | 화상 수업에 접속해 수업을 진행하는 장면
+@ low | 소리와 화면 상태를 확인해요.
+A|Can you hear me?|제 목소리 들리나요?|
+B|Yes, I can hear you.|네, 들려요.|
+A|Please turn on your camera.|카메라를 켜 주세요.|
+B|Okay. Is my screen clear?|네. 화면 잘 보이나요?|
+A|Yes, it's fine.|네, 괜찮아요.|
+B|Let's start the lesson.|수업 시작해요.|
+@ mid | 연결 문제를 해결하고 대안을 찾아요.
+A|My internet keeps disconnecting during class.|수업 중에 인터넷이 자꾸 끊겨요.|keep ~ing
+B|Try moving closer to the router.|공유기 가까이로 옮겨 보세요.|
+A|I did, but it still freezes sometimes.|그래도 가끔 멈춰요.|
+B|You can join by phone if the video fails.|영상이 안 되면 전화로 접속해도 돼요.|
+A|Will I miss the shared screen?|공유 화면은 못 보게 되나요?|
+B|You can watch the recording later.|녹화본을 나중에 볼 수 있어요.|
+@ high | 늦은 이유를 설명하고 놓친 내용을 확인해요.
+A|Sorry I'm late. The meeting link didn't work.|늦어서 죄송해요. 회의 링크가 안 열렸어요.|
+B|No problem. We've only covered the introduction.|괜찮아요. 소개 부분만 했어요.|
+A|Could you share the slide I missed?|못 본 슬라이드를 공유해 주실 수 있나요?|
+B|I'll post it in the chat right now.|지금 채팅에 올릴게요.|
+A|Should I prepare anything for the next session?|다음 시간에 뭘 준비하면 될까요?|
+B|Read chapter three and bring one question.|3장을 읽고 질문 하나를 준비해 오세요.|
+@ top | 과제 조건을 정확히 확인하고 마무리해요.
+A|Before we finish, could we clarify the assignment?|마치기 전에 과제를 분명히 해도 될까요?|
+B|Of course. Which part is unclear?|물론입니다. 어느 부분이 불분명한가요?|
+A|Is the report individual or in pairs?|보고서는 개인인가요, 짝인가요?|
+B|In pairs, but each student submits a short reflection.|짝이지만 각자 짧은 소감문을 제출합니다.|
+A|And the deadline is next Friday at noon?|마감은 다음 주 금요일 정오인가요?|
+B|Correct. Late submissions lose ten percent.|맞습니다. 지각 제출은 10퍼센트 감점입니다.|

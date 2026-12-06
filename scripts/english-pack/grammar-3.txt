@@ -1,0 +1,247 @@
+# 영어 문법 팩 원본 (3/4)
+@ grammar | superlative | 최상급
+@ low
+point: 최상급 -est
+desc: 셋 이상 중에서 가장 ~한 것을 말할 때 짧은 형용사에 -est를 붙이고 앞에 the를 씁니다.
+wrong: She is tallest student in our class.
+right: She is the tallest student in our class.
+why: 최상급 앞에는 the를 붙입니다.
+tip: 최상급에는 the를 함께 붙여 '가장 ~한'으로 외워요.
+ex: He is the ____ boy in the class.|tallest|tall의 최상급
+ex: This is the ____ bag of all.|cheapest|cheap의 최상급
+ex: Winter is the ____ season here.|coldest|cold의 최상급
+@ mid
+point: most + 긴 형용사
+desc: 긴 형용사의 최상급은 the most + 형용사로 만듭니다.
+wrong: This is the interestingest book I have read.
+right: This is the most interesting book I have read.
+why: interesting은 긴 형용사라 the most를 앞에 씁니다.
+tip: 긴 형용사에는 -est 대신 most를 붙여요.
+ex: She is the ____ careful student in our group.|most|긴 형용사
+ex: This is the ____ expensive phone in the store.|most|긴 형용사
+ex: It was the ____ wonderful trip of my life.|most|긴 형용사
+@ high
+point: one of the + 최상급 + 복수명사
+desc: '가장 ~한 것들 중 하나'는 one of the + 최상급 + 복수 명사로 씁니다.
+wrong: Seoul is one of the biggest city in Korea.
+right: Seoul is one of the biggest cities in Korea.
+why: one of 뒤에는 복수 명사가 와야 합니다.
+tip: one of the 뒤에는 반드시 복수 명사! cities, books.
+ex: Jeju is one of the most popular ____ in Korea.|places|복수 명사
+ex: He is one of the best ____ on the team.|players|복수 명사
+ex: This is one of the oldest ____ in the city.|buildings|복수 명사
+@ top
+point: 최상급을 포함한 관용 표현
+desc: make the most of(최대한 활용하다), at best(기껏해야), not in the least(조금도 아니다)처럼 최상급이 굳어진 표현이 있습니다.
+wrong: We should make the best of this chance to practice.
+right: We should make the most of this chance to practice.
+why: '최대한 활용하다'는 make the most of입니다.
+tip: most는 '최대한', best는 '최선'이라는 느낌으로 구분해요.
+ex: She made the ____ of her short break.|most|최대한 활용
+ex: The repair will take a week at ____.|best|기껏해야
+ex: I am not in the ____ worried about the test.|least|조금도 아니다
+@ grammar | present-perfect | 현재완료
+@ low
+point: 경험을 나타내는 현재완료
+desc: '~해 본 적이 있다'는 경험은 have/has + 과거분사로 나타냅니다.
+wrong: I have went to Jeju twice.
+right: I have been to Jeju twice.
+why: '가 본 적이 있다'는 have been to를 씁니다.
+tip: 경험에는 ever, never, before가 자주 함께 와요.
+ex: I have ____ seen a real whale.|never|경험 없음
+ex: Have you ____ tried this food?|ever|경험 질문
+ex: She has ____ to Japan three times.|been|가 본 경험
+@ mid
+point: 계속을 나타내는 현재완료
+desc: 과거에 시작한 일이 지금까지 이어질 때 have + p.p. + for/since를 씁니다.
+wrong: I am living here for five years.
+right: I have lived here for five years.
+why: 5년 전부터 지금까지 이어지는 일이므로 현재완료를 씁니다.
+tip: for는 기간, since는 시작 시점과 짝을 이뤄요.
+ex: We have ____ in this house since 2019.|lived|계속
+ex: He has ____ English for three years.|studied|계속
+ex: They have been friends ____ childhood.|since|시작 시점
+@ high
+point: 완료·결과를 나타내는 현재완료
+desc: 방금 끝난 일은 just, 이미 끝난 일은 already, 아직 안 끝난 일은 yet과 함께 현재완료로 씁니다.
+wrong: I already finished my homework.
+right: I have already finished my homework.
+why: 이미 끝난 일이 현재와 이어질 때는 현재완료를 씁니다.
+tip: just, already, yet이 보이면 have + p.p.를 떠올려요.
+ex: She has ____ left the office.|just|방금
+ex: I have ____ eaten lunch, thank you.|already|이미
+ex: Have you finished your report ____?|yet|아직
+@ top
+point: 현재완료진행 have been -ing
+desc: 과거에 시작한 일이 지금도 계속되고 있음을 강조할 때 have been + -ing를 씁니다.
+wrong: I have been knowing him for years.
+right: I have known him for years.
+why: know는 상태동사라 진행형으로 쓰지 않습니다.
+tip: '계속 ~하는 중'은 have been -ing, 상태동사는 현재완료로 써요.
+ex: It ____ been raining since morning.|has|주어 It
+ex: They have ____ waiting for an hour.|been|현재완료진행
+ex: She has been ____ for the test all week.|studying|계속 공부 중
+@ grammar | passive | 수동태
+@ low
+point: 현재 수동태 be + p.p.
+desc: '~되다'는 be동사 + 과거분사로 나타내며, 행위자는 보통 생략합니다.
+wrong: This song is sing by many students.
+right: This song is sung by many students.
+why: 수동태에는 과거분사 sung을 씁니다.
+tip: 수동태는 'be + p.p. + (by 행위자)' 공식이에요.
+ex: English ____ spoken in many countries.|is|현재 수동
+ex: These cookies ____ made every morning.|are|복수 주어
+ex: The classroom ____ cleaned every day.|is|현재 수동
+@ mid
+point: 과거 수동태 was/were + p.p.
+desc: 과거에 일어난 일이 '~되었다'는 was/were + 과거분사로 씁니다.
+wrong: The bridge was build in 1990.
+right: The bridge was built in 1990.
+why: build의 과거분사는 built입니다.
+tip: 연도가 있으면 was/were + p.p.를 먼저 확인해요.
+ex: This school ____ built fifty years ago.|was|과거 수동
+ex: The trees ____ planted last spring.|were|복수 주어
+ex: The letter ____ sent yesterday.|was|과거 수동
+@ high
+point: by 생략과 4형식의 수동태
+desc: 행위자가 불분명하면 by를 생략하고, '사람에게 ~을 주다'는 수동태에서 사람을 주어로 세울 수 있습니다.
+wrong: I was given a book by he.
+right: I was given a book by him.
+why: by 뒤에는 목적격 him을 씁니다.
+tip: 'I was given ~'처럼 사람을 주어로 두면 자연스러운 경우가 많아요.
+ex: She ____ given a prize at the ceremony.|was|사람 주어 수동
+ex: We ____ taught how to use the machine.|were|사람 주어 수동
+ex: The window ____ broken last night.|was|행위자 불분명
+@ top
+point: get 수동태와 준동사의 수동
+desc: get + p.p.는 예상치 못한 일이 '~되다'는 뜻이고, to be p.p. / being p.p.는 준동사의 수동형입니다.
+wrong: He wants to be promote this year.
+right: He wants to be promoted this year.
+why: to부정사의 수동형은 to be + p.p.입니다.
+tip: get + p.p.는 '당하다'는 느낌, be + p.p.는 중립적인 느낌이에요.
+ex: My phone ____ stolen on the bus.|got|예상치 못한 일
+ex: She hates ____ interrupted while reading.|being|전치사 뒤 수동
+ex: The report needs to ____ finished by Friday.|be|to부정사 수동
+@ grammar | relative-pronoun | 관계대명사
+@ low
+point: 주격 관계대명사 who / which
+desc: 사람을 꾸미면 who, 사물을 꾸미면 which를 써서 앞의 명사를 설명합니다.
+wrong: The girl which is singing is my sister.
+right: The girl who is singing is my sister.
+why: 사람을 가리키므로 who를 씁니다.
+tip: 사람은 who, 사물은 which로 먼저 갈라요.
+ex: The man ____ lives next door is a teacher.|who|사람 주격
+ex: I read a book ____ was written in English.|which|사물 주격
+ex: The dog ____ is barking belongs to my neighbor.|which|동물 주격
+@ mid
+point: that과 목적격 관계대명사의 생략
+desc: 주격·목적격 모두 that을 쓸 수 있고, 목적격 관계대명사는 생략할 수 있습니다.
+wrong: This is the movie who I watched yesterday.
+right: This is the movie that I watched yesterday.
+why: 사물을 가리키는 목적격에는 that(또는 which)을 씁니다.
+tip: 목적격은 '동사 + 목적어' 자리가 비어 있으면 생략 가능해요.
+ex: The cake ____ she made was delicious.|that|목적격
+ex: I met a boy ____ can speak Japanese.|who|사람 주격
+ex: This is the pen ____ I lost.|that|목적격
+@ high
+point: whose / what
+desc: 소유를 나타내면 whose, '~하는 것'을 뜻하면 what을 씁니다.
+wrong: The boy who bag was lost is crying.
+right: The boy whose bag was lost is crying.
+why: '가방이 없어진 소년'처럼 소유를 나타낼 때 whose를 씁니다.
+tip: whose 뒤에는 명사가 바로 와요. whose bag, whose car.
+ex: I know a girl ____ father is a doctor.|whose|소유
+ex: ____ he said surprised everyone.|What|'~한 것'
+ex: This is the house ____ roof is red.|whose|소유
+@ top
+point: 전치사 + 관계대명사와 계속적 용법
+desc: 전치사가 관계대명사 앞에 오면 whom/which를 쓰고, 콤마 뒤 which는 앞 절 전체를 설명합니다.
+wrong: This is the person with who I work.
+right: This is the person with whom I work.
+why: 전치사 뒤 관계대명사는 whom을 씁니다.
+tip: 콤마 + which는 '그런데 그것은'으로 자연스럽게 이어 읽어요.
+ex: The teacher ____ whom we respect is retiring.|about|전치사 + whom
+ex: He passed the exam, ____ surprised us.|which|계속적 용법
+ex: This is the city in ____ I was born.|which|전치사 + which
+@ grammar | infinitive | to부정사
+@ low
+point: 명사적 용법의 to부정사
+desc: to + 동사원형이 주어·목적어·보어 자리에 들어가 '~하는 것'을 뜻합니다.
+wrong: I want go to the beach.
+right: I want to go to the beach.
+why: want의 목적어로 to부정사를 씁니다.
+tip: want, hope, plan 뒤에는 to부정사가 자연스러워요.
+ex: She decided ____ study harder.|to|목적어
+ex: ____ read books is my hobby.|To|주어
+ex: My goal is ____ become a doctor.|to|보어
+@ mid
+point: 형용사적 용법의 to부정사
+desc: 명사 뒤에서 '~할'이라는 뜻으로 명사를 꾸밉니다.
+wrong: I need something eat.
+right: I need something to eat.
+why: something을 꾸미는 to부정사가 필요합니다.
+tip: '먹을 것', '할 일'처럼 명사 뒤에 to를 붙여요.
+ex: I have a lot of homework ____ do.|to|명사 뒤 꾸밈
+ex: She is looking for a place ____ stay.|to|명사 뒤 꾸밈
+ex: Is there anything ____ drink?|to|명사 뒤 꾸밈
+@ high
+point: 부사적 용법의 to부정사
+desc: 목적·결과·감정의 원인을 나타내며 '~하기 위해', '~해서'로 해석합니다.
+wrong: I got up early for catch the bus.
+right: I got up early to catch the bus.
+why: 목적을 나타낼 때 to부정사를 씁니다.
+tip: '~하기 위해'는 to, '~때문에'는 감정 형용사 뒤 to로 기억해요.
+ex: She studied hard ____ pass the exam.|to|목적
+ex: I was happy ____ hear the news.|to|감정의 원인
+ex: He ran fast ____ catch the train.|to|목적
+@ top
+point: 의미상 주어와 완료부정사
+desc: to부정사의 주체가 다르면 for + 목적격을, 과거의 일을 나타낼 때는 to have p.p.를 씁니다.
+wrong: It is important for he to rest.
+right: It is important for him to rest.
+why: 의미상 주어 자리에는 목적격 him을 씁니다.
+tip: 'for + 목적격 + to ~'는 '~가 …하는 것'으로 읽어요.
+ex: It is hard ____ me to wake up early.|for|의미상 주어
+ex: She seems ____ have forgotten the appointment.|to|완료부정사
+ex: It was kind ____ you to help me.|of|성격을 나타내는 의미상 주어
+@ grammar | gerund | 동명사
+@ low
+point: 주어·목적어로 쓰는 동명사
+desc: 동사에 -ing를 붙인 동명사는 '~하는 것'이라는 뜻으로 주어나 목적어 자리에 쓰입니다.
+wrong: Swim is good exercise.
+right: Swimming is good exercise.
+why: 주어 자리에는 동명사 Swimming을 씁니다.
+tip: 문장 맨 앞에 동사가 오면 -ing로 바꿔 주세요.
+ex: ____ books is my favorite hobby.|Reading|주어
+ex: I enjoy ____ music after school.|listening|enjoy의 목적어
+ex: She finished ____ her homework.|doing|finish의 목적어
+@ mid
+point: 전치사 + 동명사
+desc: 전치사 뒤에는 동명사가 옵니다.
+wrong: He is good at play soccer.
+right: He is good at playing soccer.
+why: 전치사 at 뒤에는 동명사 playing이 옵니다.
+tip: 전치사 뒤에는 절대 동사원형이 오지 않아요.
+ex: Thank you for ____ me.|helping|전치사 for 뒤
+ex: She is interested in ____ pictures.|taking|전치사 in 뒤
+ex: They talked about ____ to Jeju.|going|전치사 about 뒤
+@ high
+point: 동명사와 to부정사의 의미 차이
+desc: stop -ing는 '~하던 것을 멈추다', stop to -는 '~하기 위해 멈추다'처럼 뜻이 달라집니다.
+wrong: He stopped to smoke and felt healthier.
+right: He stopped smoking and felt healthier.
+why: 담배를 끊었다는 뜻이므로 stop -ing를 씁니다.
+tip: remember/forget도 -ing는 과거, to는 미래 일로 갈려요.
+ex: I forgot ____ the door, so I went back.|locking|과거에 한 일
+ex: Remember ____ your umbrella tomorrow.|to bring|앞으로 할 일
+ex: She stopped ____ a rest.|to take|~하기 위해 멈춤
+@ top
+point: 동명사를 쓰는 관용 표현
+desc: look forward to -ing, be used to -ing, cannot help -ing처럼 동명사가 굳어진 표현이 있습니다.
+wrong: I look forward to see you again.
+right: I look forward to seeing you again.
+why: to가 전치사로 쓰여 뒤에 동명사가 옵니다.
+tip: look forward to의 to는 전치사라서 -ing가 와요.
+ex: I am looking forward to ____ from you.|hearing|전치사 to 뒤
+ex: She is used to ____ up early.|getting|be used to -ing
+ex: I couldn't help ____ at the joke.|laughing|cannot help -ing

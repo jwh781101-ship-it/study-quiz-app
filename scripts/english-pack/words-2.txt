@@ -1,0 +1,186 @@
+# 영어 단어 팩 원본 (2/4)
+@ topic | weather | 날씨와 계절 | ☀️
+@ low
+sunny|형용사|화창한|It is sunny, so let's play outside.|화창하니 밖에서 놀아요.
+rainy|형용사|비 오는|The rainy season starts in June.|장마는 6월에 시작해요.
+cloudy|형용사|흐린|The sky is cloudy this morning.|오늘 아침 하늘은 흐려요.
+windy|형용사|바람이 부는|It is too windy to open the window.|창문을 열기엔 바람이 너무 세요.
+hot|형용사|더운|Summer here is hot and wet.|이곳 여름은 덥고 습해요.
+cold|형용사|추운|My hands are cold in winter.|겨울에는 손이 시려워요.
+snow|명사|눈(날씨)|Snow covered the whole playground.|눈이 운동장 전체를 덮었어요.
+warm|형용사|따뜻한|Spring days are warm and bright.|봄날은 따뜻하고 밝아요.
+@ mid
+forecast|명사|예보|The forecast says it will rain tonight.|예보에 따르면 오늘 밤 비가 와요.
+temperature|명사|기온|The temperature dropped below zero.|기온이 영하로 떨어졌어요.
+season|명사|계절|Autumn is my favorite season.|가을은 내가 가장 좋아하는 계절이에요.
+umbrella|명사|우산|Take an umbrella just in case.|혹시 모르니 우산을 챙겨.
+humid|형용사|습한|The air feels humid before a storm.|폭풍 전에는 공기가 습하게 느껴져요.
+thunder|명사|천둥|The thunder woke the baby up.|천둥 소리에 아기가 깼어요.
+breeze|명사|산들바람|A cool breeze came from the sea.|바다에서 시원한 산들바람이 불었어요.
+freezing|형용사|얼어붙을 듯 추운|It was freezing outside this morning.|오늘 아침 밖은 얼어붙을 듯 추웠어요.
+@ high
+climate|명사|기후|The climate here is drier than in Seoul.|이곳 기후는 서울보다 건조해요.
+drought|명사|가뭄|The long drought damaged the crops.|긴 가뭄이 농작물을 망쳤어요.
+flood|명사|홍수|Heavy rain caused a flood in the town.|폭우로 마을에 홍수가 났어요.
+typhoon|명사|태풍|The typhoon is moving north slowly.|태풍이 천천히 북쪽으로 이동하고 있어요.
+humidity|명사|습도|High humidity makes the room uncomfortable.|습도가 높으면 방이 불쾌해져요.
+mild|형용사|온화한|We had a mild winter last year.|작년 겨울은 온화했어요.
+severe|형용사|심한, 극심한|The storm caused severe damage to the coast.|폭풍이 해안에 심한 피해를 냈어요.
+precipitation|명사|강수(량)|The area gets little precipitation in winter.|그 지역은 겨울에 강수량이 적어요.
+@ top
+greenhouse|명사|온실|Greenhouse gases trap heat in the atmosphere.|온실가스는 대기에 열을 가둬요.
+emission|명사|배출(량)|The city plans to cut carbon emissions.|그 도시는 탄소 배출을 줄일 계획이에요.
+carbon|명사|탄소|We should reduce our carbon footprint.|우리는 탄소 발자국을 줄여야 해요.
+unpredictable|형용사|예측하기 어려운|Mountain weather is often unpredictable.|산의 날씨는 흔히 예측하기 어려워요.
+catastrophic|형용사|재앙적인|The flood had catastrophic results.|그 홍수는 재앙적인 결과를 낳았어요.
+tropical|형용사|열대의|Tropical storms form over warm oceans.|열대 폭풍은 따뜻한 바다 위에서 생겨요.
+erosion|명사|침식|Heavy rain speeds up soil erosion.|폭우는 토양 침식을 앞당겨요.
+atmospheric|형용사|대기의|Scientists measure atmospheric pressure daily.|과학자들은 매일 대기압을 측정해요.
+@ topic | nature | 자연과 환경 | 🌳
+@ low
+tree|명사|나무|A tall tree stands by the gate.|문 옆에 키 큰 나무가 서 있어요.
+flower|명사|꽃|She picked a yellow flower.|그녀는 노란 꽃을 꺾었어요.
+river|명사|강|The river runs through the city.|강이 도시를 가로질러 흘러요.
+mountain|명사|산|We climbed the mountain before sunrise.|우리는 해 뜨기 전에 산에 올랐어요.
+sky|명사|하늘|The sky turned orange at sunset.|해 질 무렵 하늘이 주황색으로 변했어요.
+sea|명사|바다|The sea is calm today.|오늘 바다는 잔잔해요.
+grass|명사|풀, 잔디|The children sat on the grass.|아이들이 잔디에 앉았어요.
+leaf|명사|잎|A red leaf fell on my book.|빨간 잎이 내 책 위로 떨어졌어요.
+@ mid
+forest|명사|숲|We walked through a quiet forest.|우리는 조용한 숲을 걸었어요.
+island|명사|섬|The island is famous for its beaches.|그 섬은 해변으로 유명해요.
+valley|명사|계곡, 골짜기|A small village lies in the valley.|골짜기 안에 작은 마을이 있어요.
+waterfall|명사|폭포|The waterfall is twenty meters high.|그 폭포는 높이가 20미터예요.
+desert|명사|사막|Few plants grow in the desert.|사막에서는 식물이 거의 자라지 않아요.
+pond|명사|연못|Ducks are swimming in the pond.|오리들이 연못에서 헤엄치고 있어요.
+seed|명사|씨앗|Plant the seeds in spring.|봄에 씨앗을 심으세요.
+branch|명사|나뭇가지|A bird built a nest on the branch.|새가 나뭇가지에 둥지를 틀었어요.
+@ high
+ecosystem|명사|생태계|The wetland is a rich ecosystem.|그 습지는 풍요로운 생태계예요.
+habitat|명사|서식지|Logging destroys the animals' habitat.|벌목은 동물의 서식지를 파괴해요.
+species|명사|종|This species lives only on this island.|이 종은 이 섬에만 살아요.
+extinct|형용사|멸종한|The bird became extinct a century ago.|그 새는 한 세기 전에 멸종했어요.
+migrate|동사|이동하다, 철새처럼 옮겨 가다|Many birds migrate south in winter.|많은 새가 겨울에 남쪽으로 이동해요.
+coral|명사|산호|The coral reef is slowly losing color.|산호초가 서서히 색을 잃고 있어요.
+wilderness|명사|황야, 미개발 자연|They hiked into the wilderness for three days.|그들은 사흘 동안 황야로 들어가 걸었어요.
+vegetation|명사|초목, 식생|Thick vegetation covered the hillside.|빽빽한 초목이 비탈을 덮고 있었어요.
+@ top
+biodiversity|명사|생물 다양성|Protecting biodiversity keeps nature balanced.|생물 다양성을 지키면 자연이 균형을 이뤄요.
+symbiosis|명사|공생|Bees and flowers live in symbiosis.|꿀벌과 꽃은 공생 관계로 살아요.
+depletion|명사|고갈|Overfishing leads to the depletion of fish.|남획은 물고기 고갈로 이어져요.
+pristine|형용사|원시 상태의, 때 묻지 않은|The lake remains pristine and clear.|그 호수는 여전히 맑고 깨끗해요.
+endangered|형용사|멸종 위기의|The panda is an endangered animal.|판다는 멸종 위기 동물이에요.
+regeneration|명사|재생|Forest regeneration takes decades.|숲의 재생에는 수십 년이 걸려요.
+deforestation|명사|산림 벌채|Deforestation causes soil loss.|산림 벌채는 토양 유실을 일으켜요.
+thrive|동사|번성하다|These plants thrive in wet soil.|이 식물들은 젖은 흙에서 잘 자라요.
+@ topic | animals | 동물 | 🐾
+@ low
+dog|명사|개|My dog waits for me at the door.|우리 강아지는 문 앞에서 나를 기다려요.
+cat|명사|고양이|The cat is sleeping on the sofa.|고양이가 소파에서 자고 있어요.
+bird|명사|새|A bird is singing outside the window.|창밖에서 새가 노래하고 있어요.
+fish|명사|물고기|There are many fish in this river.|이 강에는 물고기가 많아요.
+rabbit|명사|토끼|The rabbit has long ears.|토끼는 귀가 길어요.
+cow|명사|소|The cow eats grass all day.|소는 하루 종일 풀을 먹어요.
+horse|명사|말|The horse ran across the field.|말이 들판을 가로질러 달렸어요.
+duck|명사|오리|A duck led her babies to the water.|오리가 새끼들을 물가로 데려갔어요.
+@ mid
+elephant|명사|코끼리|The elephant used its trunk to drink.|코끼리가 코로 물을 마셨어요.
+monkey|명사|원숭이|A monkey took the banana from the tree.|원숭이가 나무에서 바나나를 가져갔어요.
+tiger|명사|호랑이|The tiger is a strong hunter.|호랑이는 힘센 사냥꾼이에요.
+dolphin|명사|돌고래|A dolphin jumped beside the boat.|돌고래가 배 옆에서 뛰어올랐어요.
+penguin|명사|펭귄|Penguins live in cold places.|펭귄은 추운 곳에 살아요.
+sheep|명사|양|The farmer keeps twenty sheep.|농부는 양을 스무 마리 키워요.
+giraffe|명사|기린|A giraffe can reach high leaves.|기린은 높은 잎에 닿을 수 있어요.
+turtle|명사|거북|The turtle moved slowly toward the sea.|거북이 천천히 바다로 향했어요.
+@ high
+mammal|명사|포유류|A whale is the largest mammal.|고래는 가장 큰 포유류예요.
+reptile|명사|파충류|A snake is a reptile without legs.|뱀은 다리가 없는 파충류예요.
+insect|명사|곤충|Some insects help plants grow.|어떤 곤충은 식물이 자라도록 도와요.
+worm|명사|벌레, 지렁이|A worm came out after the rain.|비가 온 뒤 지렁이가 나왔어요.
+nest|명사|둥지|The bird built a nest in the tree.|새가 나무에 둥지를 틀었어요.
+fur|명사|털, 모피|The bear has thick brown fur.|그 곰은 두꺼운 갈색 털을 가졌어요.
+wing|명사|날개|The butterfly opened its wings.|나비가 날개를 폈어요.
+tail|명사|꼬리|The dog wagged its tail happily.|개가 기쁘게 꼬리를 흔들었어요.
+@ top
+nocturnal|형용사|야행성의|Owls are nocturnal animals.|부엉이는 야행성 동물이에요.
+camouflage|명사|위장|The insect's camouflage keeps it safe.|그 곤충의 위장은 몸을 보호해 줘요.
+domestication|명사|가축화, 길들임|The domestication of dogs began long ago.|개의 가축화는 오래전에 시작됐어요.
+hibernation|명사|겨울잠|Bears prepare for hibernation in autumn.|곰은 가을에 겨울잠을 준비해요.
+instinct|명사|본능|Birds build nests by instinct.|새는 본능으로 둥지를 지어요.
+livestock|명사|가축|The farm raises livestock and crops.|그 농장은 가축과 농작물을 키워요.
+venomous|형용사|독이 있는|A venomous snake was found in the garden.|정원에서 독사가 발견됐어요.
+carnivore|명사|육식 동물|A lion is a powerful carnivore.|사자는 힘센 육식 동물이에요.
+@ topic | sports | 스포츠와 취미 | ⚽
+@ low
+run|동사|달리다|I run for twenty minutes every day.|나는 매일 20분씩 달려요.
+jump|동사|뛰어오르다|The children jump on the sand.|아이들이 모래 위에서 뛰어놀아요.
+swim|동사|수영하다|I swim at the pool on weekends.|나는 주말에 수영장에서 수영해요.
+ball|명사|공|He threw the ball to his dog.|그는 개에게 공을 던졌어요.
+game|명사|경기, 게임|The game starts at seven.|경기는 7시에 시작해요.
+team|명사|팀|Our team has five players.|우리 팀은 선수가 다섯 명이에요.
+win|동사|이기다|I hope we win the match.|우리가 경기에서 이기길 바라요.
+play|동사|(운동을) 하다|We play badminton after school.|우리는 방과 후에 배드민턴을 해요.
+@ mid
+soccer|명사|축구|Soccer is the most popular sport here.|축구는 이곳에서 가장 인기 있는 운동이에요.
+baseball|명사|야구|My father watches baseball every night.|아버지는 매일 밤 야구를 보세요.
+badminton|명사|배드민턴|We played badminton in the park.|우리는 공원에서 배드민턴을 쳤어요.
+referee|명사|심판|The referee stopped the game.|심판이 경기를 중단시켰어요.
+score|명사|점수|The final score was three to one.|최종 점수는 3대 1이었어요.
+medal|명사|메달|She won a gold medal in swimming.|그녀는 수영에서 금메달을 땄어요.
+practice|명사|연습|Practice makes your skills better.|연습하면 실력이 늘어요.
+coach|명사|코치|The coach taught us how to pass.|코치가 패스하는 법을 가르쳐 줬어요.
+@ high
+tournament|명사|토너먼트, 대회|Our team won the school tournament.|우리 팀이 학교 대회에서 우승했어요.
+opponent|명사|상대, 반대편 선수|Know your opponent before the match.|경기 전에 상대를 파악하세요.
+endurance|명사|지구력|Long-distance runners need endurance.|장거리 선수에게는 지구력이 필요해요.
+offense|명사|공격|Their offense was faster than our defense.|상대 공격이 우리 수비보다 빨랐어요.
+defense|명사|수비|Good defense wins close games.|좋은 수비가 접전을 이겨 내게 해요.
+athlete|명사|운동선수|The athlete trains six hours a day.|그 선수는 하루 여섯 시간 훈련해요.
+stadium|명사|경기장|The stadium was full of fans.|경기장이 팬들로 가득했어요.
+warm-up|명사|준비 운동|Do a warm-up before you run.|달리기 전에 준비 운동을 하세요.
+@ top
+strategy|명사|전략|The coach changed his strategy at halftime.|감독은 전반 후 전략을 바꿨어요.
+momentum|명사|기세, 탄력|The team gained momentum after the goal.|그 팀은 골을 넣은 뒤 기세를 탔어요.
+doping|명사|도핑, 금지 약물 사용|The athlete was banned for doping.|그 선수는 도핑으로 자격 정지됐어요.
+sponsorship|명사|후원|The event depends on private sponsorship.|그 행사는 민간 후원에 기대고 있어요.
+underdog|명사|약자, 이길 확률이 낮은 쪽|Everyone loves an underdog who wins.|모두 이길 확률이 낮은 쪽의 승리를 좋아해요.
+agility|명사|민첩성|The goalkeeper showed great agility.|골키퍼가 뛰어난 민첩성을 보였어요.
+rival|명사|경쟁 상대|The two clubs have been rivals for years.|그 두 클럽은 수년째 경쟁 상대예요.
+sportsmanship|명사|스포츠 정신|She showed good sportsmanship after losing.|패배 후 그녀는 좋은 스포츠 정신을 보였어요.
+@ topic | music | 음악 | 🎵
+@ low
+song|명사|노래|This song makes me happy.|이 노래는 나를 기분 좋게 해요.
+sing|동사|노래하다|We sing together in music class.|우리는 음악 시간에 함께 노래해요.
+piano|명사|피아노|She plays the piano every evening.|그녀는 매일 저녁 피아노를 쳐요.
+guitar|명사|기타|He learned to play the guitar last year.|그는 작년에 기타를 배웠어요.
+drum|명사|드럼, 북|The drum is too loud for this room.|이 방에서는 드럼이 너무 시끄러워요.
+music|명사|음악|I listen to music while studying.|나는 공부하면서 음악을 들어요.
+dance|동사|춤추다|They dance at every school festival.|그들은 학교 축제마다 춤을 춰요.
+loud|형용사|시끄러운, 소리가 큰|The music was too loud at the party.|파티에서 음악이 너무 시끄러웠어요.
+@ mid
+concert|명사|음악회, 콘서트|We went to a concert last night.|우리는 어젯밤 콘서트에 갔어요.
+singer|명사|가수|The singer thanked the fans.|가수가 팬들에게 감사 인사를 했어요.
+melody|명사|선율, 멜로디|The melody stayed in my head all day.|그 멜로디가 하루 종일 머리에 맴돌았어요.
+lyric|명사|가사|The lyrics are about growing up.|가사는 성장에 관한 것이에요.
+band|명사|밴드|My friend plays in a school band.|내 친구는 학교 밴드에서 연주해요.
+audience|명사|관객|The audience clapped for a long time.|관객이 오랫동안 박수를 쳤어요.
+instrument|명사|악기|Can you play any musical instrument?|어떤 악기든 다룰 줄 알아요?
+rhythm|명사|리듬|Clap your hands to the rhythm.|리듬에 맞춰 손뼉을 쳐 보세요.
+@ high
+compose|동사|작곡하다|He composed a song for his mother.|그는 어머니를 위해 곡을 지었어요.
+orchestra|명사|관현악단|The orchestra practiced until midnight.|관현악단은 자정까지 연습했어요.
+harmony|명사|화음, 조화|The two voices made a beautiful harmony.|두 목소리가 아름다운 화음을 만들었어요.
+performance|명사|공연, 연주|Her performance received loud applause.|그녀의 연주는 큰 박수를 받았어요.
+album|명사|앨범|The band will release a new album soon.|그 밴드는 곧 새 앨범을 낼 거예요.
+genre|명사|장르|Jazz is a genre I want to learn.|재즈는 내가 배우고 싶은 장르예요.
+tune|명사|곡조, 멜로디|I know the tune but not the words.|곡조는 아는데 가사는 몰라요.
+chorus|명사|후렴|Everyone sang along with the chorus.|모두 후렴을 따라 불렀어요.
+@ top
+improvisation|명사|즉흥 연주|The jazz solo was pure improvisation.|그 재즈 솔로는 순수한 즉흥 연주였어요.
+acoustics|명사|음향|The hall has excellent acoustics.|그 홀은 음향이 뛰어나요.
+symphony|명사|교향곡|The symphony lasted almost an hour.|교향곡은 거의 한 시간 동안 이어졌어요.
+arrangement|명사|편곡|This arrangement is for two guitars.|이 편곡은 기타 두 대용이에요.
+vocalist|명사|보컬, 성악가|The vocalist has a deep voice.|그 보컬은 목소리가 낮아요.
+mainstream|형용사|주류의|Their music finally reached mainstream radio.|그들의 음악이 마침내 주류 라디오에 나왔어요.
+nostalgic|형용사|향수를 불러일으키는|That song sounds nostalgic to me.|그 노래는 나에게 향수를 불러일으켜요.
+catchy|형용사|귀에 착 붙는|The chorus is simple and catchy.|그 후렴은 단순하고 귀에 착 붙어요.

@@ -32,6 +32,6 @@ export function UsageDetail() {
   if (info.unlimited) return <p className="muted" style={{ margin: '12px 0 0' }}><b>오늘의 AI 사용</b> · 마스터 계정이라 횟수 제한이 없어요.</p>;
   return <div style={{ margin: '12px 0 0' }}>
     <p className="muted" style={{ margin: '0 0 6px' }}><b>오늘의 AI 사용</b> · {info.exhausted ? '한도에 도달했어요. 내일 오전 0시에 초기화돼요.' : '하루 ' + info.total + '회 중 ' + info.remaining + '회 남았어요. 내일 오전 0시에 초기화돼요.'}</p>
-    <p className="muted" style={{ margin: 0, fontSize: 13 }}>문제 만들기·문제 풀이·사진 채점·영어 학습은 1회, 주관식 답 채점은 4분의 1회로 세요.{info.plan === 'guest' ? ' 로그인하면 하루 5회까지 쓸 수 있고 기록도 이어져요.' : ''}</p>
+    <p className="muted" style={{ margin: 0, fontSize: 13 }}>문제 만들기·문제 풀이·사진 채점은 1회, 주관식 답 채점은 4분의 1회로 세요. 영어 학습은 미리 만든 자료라 사용 횟수를 쓰지 않아요.{info.plan === 'guest' ? ' 로그인하면 하루 5회까지 쓸 수 있고 기록도 이어져요.' : ''}</p>
   </div>;
 }

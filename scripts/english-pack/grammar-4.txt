@@ -1,0 +1,165 @@
+# 영어 문법 팩 원본 (4/4)
+@ grammar | conditionals | 조건문
+@ low
+point: if + 현재, will
+desc: 앞으로 일어날 조건과 결과는 if절에 현재형, 주절에 will을 씁니다.
+wrong: If it will rain, we will stay home.
+right: If it rains, we will stay home.
+why: if절에서는 미래의 일이라도 현재형을 씁니다.
+tip: 'if절은 현재, 결과는 will' 공식으로 외워요.
+ex: If you ____ hard, you will pass.|study|if절 현재형
+ex: We will go out if the weather ____ good.|is|if절 현재형
+ex: If she ____, I will tell her the news.|comes|if절 현재형
+@ mid
+point: if + 과거, would (가정)
+desc: 현재 사실의 반대를 가정할 때 if절에 과거형, 주절에 would + 동사원형을 씁니다.
+wrong: If I am you, I would apologize.
+right: If I were you, I would apologize.
+why: 현재 사실의 반대 가정에서는 I were를 씁니다.
+tip: 'If I were you'는 충고할 때 쓰는 굳은 표현이에요.
+ex: If I ____ rich, I would travel the world.|were|가정
+ex: She would come if she ____ time.|had|가정
+ex: If he studied, he ____ pass the test.|would|결과
+@ high
+point: unless / as long as
+desc: unless는 '~하지 않으면', as long as는 '~하는 한'이라는 조건을 나타냅니다.
+wrong: Unless you don't hurry, we will be late.
+right: Unless you hurry, we will be late.
+why: unless 자체에 '~하지 않으면'의 부정이 들어 있어 don't를 쓰지 않습니다.
+tip: unless = if not으로 바꿔 확인해요.
+ex: ____ you practice, you won't improve.|Unless|~하지 않으면
+ex: You can stay ____ you keep quiet.|as long as|~하는 한
+ex: We will cancel the trip ____ it rains.|if|조건
+@ top
+point: if 생략 도치와 혼합 가정법
+desc: if를 생략하면 Were I, Had I처럼 도치하고, 혼합 가정법은 과거와 현재의 조건·결과를 섞어 씁니다.
+wrong: If I had studied, I would have been a doctor now.
+right: If I had studied, I would be a doctor now.
+why: 과거의 조건과 현재의 결과가 섞이면 혼합 가정법으로 주절에 would + 동사원형을 씁니다.
+tip: Were I ~ = If I were ~, Had I ~ = If I had ~로 바꿔 읽어요.
+ex: ____ I you, I would take the offer.|Were|if 생략 도치
+ex: ____ I known earlier, I would have helped.|Had|if 생략 도치
+ex: If she had left earlier, she ____ be here now.|would|혼합 가정법
+@ grammar | participles | 분사
+@ low
+point: 현재분사 -ing의 형용사 역할
+desc: 동사에 -ing를 붙여 '~하고 있는'이라는 뜻으로 명사를 꾸밉니다.
+wrong: The man is stand at the door is my uncle.
+right: The man standing at the door is my uncle.
+why: '문에 서 있는 남자'는 현재분사 standing으로 꾸밉니다.
+tip: 명사 뒤에서 '~하고 있는'이면 -ing를 붙여요.
+ex: Look at the ____ baby.|sleeping|자고 있는
+ex: The girl ____ under the tree is my sister.|sitting|앉아 있는
+ex: I heard the ____ birds.|singing|노래하는
+@ mid
+point: 과거분사 -ed의 형용사 역할
+desc: 수동이나 완료의 뜻으로 명사를 꾸밀 때 과거분사를 씁니다.
+wrong: I bought a used car which it was imported.
+right: I bought an imported car.
+why: '수입된 차'는 과거분사 imported로 꾸밉니다.
+tip: '~된'은 과거분사, '~하는'은 현재분사로 갈라요.
+ex: This is a ____ window.|broken|깨진
+ex: The ____ food should be kept cold.|frozen|얼린
+ex: She wore a ____ dress.|handmade|손으로 만든
+@ high
+point: 분사구문
+desc: 접속사와 주어를 생략하고 동사를 -ing로 바꾸어 '~하면서, ~해서'의 뜻을 만듭니다.
+wrong: Because she was tired, she went to bed early. → Being tired, she went to bed early.
+right: Being tired, she went to bed early.
+why: Because she was tired를 분사구문으로 바꾸면 Being tired가 됩니다.
+tip: 분사구문의 주어는 문장 주어와 같아야 자연스러워요.
+ex: ____ tired, he went to bed early.|Being|이유
+ex: ____ the news, she called her mother.|Hearing|~하고 나서
+ex: ____ in a hurry, I forgot my wallet.|Being|이유
+@ top
+point: 독립분사구문과 완료분사구문
+desc: 분사구문의 주어가 문장 주어와 다르면 주어를 남기고, 앞선 시점은 Having + p.p.로 나타냅니다.
+wrong: Finished the work, we went home.
+right: Having finished the work, we went home.
+why: 일을 끝낸 것이 집에 간 것보다 먼저이므로 Having finished를 씁니다.
+tip: 시간 차이가 있으면 having p.p., 주어가 다르면 주어를 붙여요.
+ex: ____ finished the report, she left the office.|Having|먼저 끝난 일
+ex: The weather ____ fine, we went hiking.|being|독립분사구문
+ex: ____ all the windows closed, he left the room.|With|with + 명사 + 분사
+@ grammar | relative-adverb | 관계부사
+@ low
+point: 관계부사 where
+desc: 장소를 나타내는 명사 뒤에서 '~하는 곳'의 뜻으로 where를 씁니다.
+wrong: This is the house which I was born.
+right: This is the house where I was born.
+why: 장소를 나타내므로 where를 씁니다.
+tip: 'the place + where'는 함께 외워 두면 편해요.
+ex: This is the school ____ my mother works.|where|장소
+ex: I know a cafe ____ the coffee is cheap.|where|장소
+ex: That is the park ____ we met.|where|장소
+@ mid
+point: 관계부사 when
+desc: 시간을 나타내는 명사 뒤에서 '~하는 때'의 뜻으로 when을 씁니다.
+wrong: I remember the day which we first met.
+right: I remember the day when we first met.
+why: 시간을 나타내므로 when을 씁니다.
+tip: the day, the time 뒤에는 when이 자연스러워요.
+ex: I remember the day ____ we first met.|when|시간
+ex: This is the season ____ flowers bloom.|when|시간
+ex: Do you know the time ____ the store opens?|when|시간
+@ high
+point: 관계부사 why / how
+desc: 이유를 나타내면 why, 방법을 나타내면 how를 씁니다. the way와 how는 함께 쓰지 않습니다.
+wrong: I don't know the reason why is he angry.
+right: I don't know the reason why he is angry.
+why: 관계부사 뒤에는 '주어 + 동사' 순서가 옵니다.
+tip: 'the reason why', 'the way how'처럼 묶지 말고 하나만 골라요.
+ex: Tell me the reason ____ you were late.|why|이유
+ex: This is ____ we solved the problem.|how|방법
+ex: I don't understand ____ he left so early.|why|이유
+@ top
+point: 복합관계부사
+desc: wherever, whenever, however는 '어디서든, 언제든, 아무리 ~해도'라는 뜻으로 두 절을 이어 줍니다.
+wrong: However hard is it, don't give up.
+right: However hard it is, don't give up.
+why: wherever는 '어디를 가든'이라는 뜻으로 쓰입니다.
+tip: -ever가 붙으면 '아무리 ~해도'라는 양보의 느낌이 살아요.
+ex: ____ you go, remember to call me.|Wherever|어디든
+ex: You can come ____ you like.|whenever|언제든
+ex: ____ hard it is, don't give up.|However|아무리 ~해도
+@ grammar | indirect-question | 간접의문문과 도치
+@ low
+point: 간접의문문의 어순
+desc: '~인지 안다/묻는다'처럼 문장 안에 들어간 의문문은 '의문사 + 주어 + 동사' 순서로 씁니다.
+wrong: Do you know where is the station?
+right: Do you know where the station is?
+why: 간접의문문은 의문사 뒤에 주어, 그다음 동사 순서입니다.
+tip: 의문사 뒤에서 '주어 + 동사'로 돌려놓는 것이 핵심이에요.
+ex: Tell me where you ____ from.|come|간접의문문 어순
+ex: I don't know what he ____.|wants|간접의문문 어순
+ex: Do you know how old ____ is?|she|간접의문문 어순
+@ mid
+point: if / whether 간접의문문
+desc: 예·아니오로 답하는 질문을 간접의문문으로 바꾸면 if 또는 whether를 씁니다.
+wrong: I wonder if is he coming.
+right: I wonder if he is coming.
+why: if 뒤에는 '주어 + 동사' 순서가 옵니다.
+tip: 'I wonder if ~'는 '~인지 궁금해'라는 회화 표현이에요.
+ex: I wonder ____ she will join us.|if|예·아니오 질문
+ex: Ask him ____ he finished the work.|whether|예·아니오 질문
+ex: I am not sure ____ it is true.|if|불확실
+@ high
+point: 부정어의 도치
+desc: Never, Rarely, Not until 같은 부정어가 문장 앞에 오면 '조동사 + 주어 + 동사' 순서로 도치합니다.
+wrong: Never I have seen such a big tree.
+right: Never have I seen such a big tree.
+why: 부정어 Never가 문장 앞에 왔으므로 have가 주어 앞으로 나갑니다.
+tip: 부정어가 앞에 오면 의문문처럼 순서를 뒤집어요.
+ex: Never ____ I heard such a story.|have|부정어 도치
+ex: Rarely ____ he speak in public.|does|부정어 도치
+ex: Not until noon ____ she wake up.|did|부정어 도치
+@ top
+point: so / neither 도치와 강조 도치
+desc: '나도 그래'는 So + 조동사 + 주어, '나도 안 그래'는 Neither + 조동사 + 주어로 말합니다.
+wrong: I like apples. So I do.
+right: I like apples. So do I.
+why: 앞 문장의 동사에 맞춰 So do I로 응답합니다.
+tip: 앞 문장에 be동사면 So am I, 일반동사면 So do I로 맞춰요.
+ex: She can swim. So ____ I.|can|능력 동의
+ex: I don't like coffee. Neither ____ she.|does|부정 동의
+ex: He went home, and so ____ I.|did|과거 동의

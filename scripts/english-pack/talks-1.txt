@@ -1,0 +1,147 @@
+# 영어 회화 팩 원본 (1/4) — 20상황 × 4레벨, A로 시작하는 6~8줄 대화
+# 형식: @ talk | id | 상황 | 이모지 | 설명 / @ 레벨 | 핵심 포인트 / 화자|영어|해석|핵심표현(선택)
+@ talk | classroom | 학교 교실에서 | 🏫 | 수업이 시작되기 전, 새로 온 친구와 인사하는 장면
+@ low | 짧고 쉬운 인사와 소개 표현을 익혀요.
+A|Hi, I'm Jinu. Are you new?|안녕, 나는 지누야. 너 새로 왔어?|I'm ~
+B|Yes, I am. My name is Sara.|응, 맞아. 내 이름은 사라야.|My name is ~
+A|Nice to meet you, Sara.|만나서 반가워, 사라.|
+B|Nice to meet you, too.|나도 반가워.|
+A|This is your desk.|여기가 네 책상이야.|This is ~
+B|Thank you. Do we have homework today?|고마워. 오늘 숙제 있어?|Do we have ~?
+@ mid | 과제와 방과 후 계획을 묻고 답해요.
+A|Did you finish the science assignment?|과학 과제 끝냈어?|finish the assignment
+B|Not yet. I'm still writing the report.|아직. 보고서를 아직 쓰고 있어.|
+A|The deadline is tomorrow, right?|마감이 내일이지?|The deadline is ~
+B|Yes, so I'll stay in the library after school.|응, 그래서 방과 후에 도서관에 있을 거야.|
+A|Do you want to study together?|같이 공부할래?|Do you want to ~?
+B|That would help a lot. Let's meet at four.|그럼 많이 도움이 될 거야. 네 시에 만나자.|
+@ high | 동아리 선택과 고민을 자연스럽게 나눠요.
+A|Have you decided which club to join this semester?|이번 학기 동아리 뭐 들을지 정했어?|decide which ~
+B|I'm thinking about the debate club, but I'm not sure.|토론 동아리를 생각 중인데 확실하지 않아.|
+A|You're good at speaking in front of people.|너는 사람들 앞에서 말하는 걸 잘하잖아.|
+B|Maybe, but I get nervous when I have to argue.|글쎄, 토론할 때는 긴장돼.|
+A|Why don't you come to one meeting and see?|한 번 모임에 와서 보는 게 어때?|Why don't you ~?
+B|That sounds like a reasonable way to decide.|그게 합리적으로 결정하는 방법 같아.|
+@ top | 발표 준비와 역할 분담을 협의해요.
+A|The presentation moved to Thursday, didn't it?|발표가 목요일로 옮겨졌지?|
+B|Yes, which gives us two more days to revise.|응, 덕분에 고칠 시간이 이틀 더 생겼어.|
+A|I'd rather use the time to check our data.|나는 그 시간에 데이터를 점검하는 게 낫겠어.|I'd rather ~
+B|Agreed. The conclusion still feels a bit weak.|동의해. 결론이 아직 좀 약한 느낌이야.|
+A|Let's divide the sections and review each other's work.|부분을 나눠서 서로 검토하자.|
+B|Good plan. I'll send you my part by tonight.|좋은 계획이야. 내 부분은 오늘 밤까지 보낼게.|
+@ talk | family-dinner | 가족 저녁 식사 | 🍽️ | 저녁 식탁에서 하루 일과를 나누는 장면
+@ low | 식사 자리에서 쓰는 짧은 요청 표현을 익혀요.
+A|Dinner is ready. Please sit down.|저녁 준비됐어. 앉아라.|
+B|It smells good. What is it?|냄새 좋다. 뭐야?|
+A|It's chicken soup.|닭 수프야.|
+B|Can I have some water, please?|물 좀 줄래?|Can I have ~?
+A|Sure. Here you are.|그래. 여기 있어.|Here you are.
+B|Thank you. Let's eat.|고마워. 먹자.|
+@ mid | 학교 생활을 묻고 격려하는 표현을 배워요.
+A|How was school today?|오늘 학교 어땠어?|
+B|It was okay. We had a math test.|괜찮았어. 수학 시험이 있었어.|
+A|Do you think you did well?|잘 본 것 같아?|
+B|I'm not sure about the last question.|마지막 문제는 확실하지 않아.|
+A|Don't worry. You studied hard.|걱정 마. 열심히 공부했잖아.|
+B|Thanks, Mom. That makes me feel better.|고마워, 엄마. 기분이 좀 나아진다.|That makes me feel ~
+@ high | 손님 맞이와 역할을 나누는 대화를 익혀요.
+A|Grandma is coming this weekend, isn't she?|이번 주말에 할머니 오시지?|
+B|Yes, she arrives on Saturday morning.|응, 토요일 아침에 도착하셔.|
+A|Should we prepare her favorite dishes?|할머니가 좋아하시는 음식을 준비할까?|Should we ~?
+B|That would make her happy. Let's cook together.|그러면 좋아하실 거야. 같이 요리하자.|
+A|I can make the soup if you buy the ingredients.|재료만 사 오면 내가 국을 끓일 수 있어.|
+B|Deal. I'll make a list right after dinner.|좋아. 저녁 먹고 바로 목록을 만들게.|
+@ top | 가족이 함께하는 시간의 의미를 이야기해요.
+A|It's rare for all four of us to sit down together.|우리 네 명이 다 같이 앉는 건 드문 일이야.|It's rare for ~ to
+B|Work and school keep pulling us in different directions.|일과 학교 때문에 각자 다른 방향으로 바빠서 말이야.|
+A|Still, we should make time like this more often.|그래도 이런 시간을 더 자주 만들어야 해.|
+B|I agree. Even one meal a week would help.|동의해. 일주일에 한 번이라도 좋아.|
+A|Then let's pick a fixed day and protect it.|그럼 정해진 날을 골라서 꼭 지키자.|
+B|Sunday evening works for me.|나는 일요일 저녁이 괜찮아.|~ works for me
+@ talk | restaurant | 식당에서 주문하기 | 🍳 | 점심시간, 메뉴를 보고 주문하는 장면
+@ low | 메뉴를 요청하고 간단히 주문해요.
+A|Hello. Can I have a menu, please?|안녕하세요. 메뉴판 좀 주세요.|
+B|Here you are. What would you like?|여기 있어요. 뭘 드시겠어요?|What would you like?
+A|I'd like the chicken, please.|치킨으로 주세요.|I'd like ~
+B|Would you like something to drink?|음료는 드시겠어요?|
+A|Just water, please.|물만 주세요.|
+B|Okay. Your food will be ready soon.|네. 음식이 곧 나옵니다.|
+@ mid | 주문을 바꾸고 요청 사항을 말해요.
+A|Are you ready to order?|주문하시겠어요?|
+B|Yes, I'll have the pasta and a salad.|네, 파스타와 샐러드로 할게요.|I'll have ~
+A|Would you like the dressing on the side?|드레싱은 따로 드릴까요?|on the side
+B|Yes, please. And no cheese on the pasta.|네, 그리고 파스타에 치즈는 빼 주세요.|
+A|Of course. Anything else?|물론이죠. 더 필요한 건 없으세요?|
+B|That's all, thank you.|그게 다예요, 감사합니다.|
+@ high | 오늘의 메뉴를 묻고 맛을 확인해요.
+A|Have you had a chance to look at the menu?|메뉴를 보실 시간이 있으셨나요?|have a chance to ~
+B|Yes, could you tell me what today's special is?|네, 오늘의 특선이 뭔지 알려 주시겠어요?|
+A|It's grilled fish with seasonal vegetables.|제철 채소를 곁들인 구운 생선입니다.|
+B|That sounds good. Is it spicy?|좋네요. 매운가요?|
+A|Not at all. The sauce is mild and a little sweet.|전혀요. 소스는 순하고 약간 달아요.|
+B|Then I'll take it. And a glass of sparkling water.|그럼 그걸로 할게요. 탄산수 한 잔도 주세요.|I'll take it.
+@ top | 식이 제한을 정중히 확인하고 배려를 요청해요.
+A|Before we order, do you have any vegetarian options?|주문 전에 채식 메뉴가 있나요?|
+B|Certainly. The mushroom risotto is made without meat.|물론입니다. 버섯 리조또는 고기 없이 만듭니다.|
+A|Does it contain dairy? One of us can't have it.|유제품이 들어가나요? 한 분이 못 드셔서요.|
+B|I can ask the kitchen to prepare it without butter.|주방에 버터 없이 준비해 달라고 할 수 있습니다.|
+A|That would be very helpful. Thank you for checking.|그래 주시면 큰 도움이 되겠네요. 확인해 주셔서 감사합니다.|
+B|No problem. I'll make a note so there is no mistake.|별말씀을요. 실수가 없도록 메모해 두겠습니다.|
+@ talk | airport | 공항에서 | ✈️ | 체크인 카운터에서 짐을 부치는 장면
+@ low | 공항에서 길과 시간을 묻는 표현을 익혀요.
+A|Where is the check-in desk?|체크인 카운터가 어디예요?|
+B|It's over there, next to the gate.|저쪽 게이트 옆에 있어요.|
+A|Thank you. What time does the plane leave?|고마워요. 비행기는 몇 시에 떠나요?|
+B|It leaves at three.|3시에 출발해요.|
+A|Do I need to show my passport?|여권을 보여줘야 하나요?|
+B|Yes, please have it ready.|네, 준비해 주세요.|
+@ mid | 좌석과 수하물 규정을 확인해요.
+A|I'd like to check in for the flight to Jeju.|제주행 항공편 체크인하고 싶어요.|check in for ~
+B|May I see your passport and ticket?|여권과 티켓을 보여 주시겠어요?|
+A|Here they are. Can I have a window seat?|여기요. 창가 자리로 받을 수 있을까요?|
+B|Let me check. Yes, 12A is available.|확인해 볼게요. 네, 12A가 가능합니다.|
+A|Great. How many bags can I check?|좋아요. 짐은 몇 개까지 부칠 수 있나요?|
+B|One bag is included. The gate closes at 2:30.|한 개가 포함됩니다. 탑승구는 2시 30분에 닫습니다.|
+@ high | 환승이 늦어졌을 때 도움을 요청해요.
+A|Excuse me, my connecting flight was delayed.|실례합니다, 제 환승편이 지연됐어요.|
+B|I'm sorry about that. May I see your boarding pass?|죄송합니다. 탑승권을 보여 주시겠어요?|
+A|Here it is. Will I still make the next flight?|여기요. 다음 비행기는 탈 수 있을까요?|Will I make ~?
+B|You have forty minutes, so please go to gate 18.|40분이 남아 있으니 18번 게이트로 가세요.|
+A|Could you tell the gate that I'm on my way?|제가 가고 있다고 게이트에 알려 주실 수 있나요?|
+B|I'll send a message now. Please hurry.|지금 연락하겠습니다. 서두르세요.|
+@ top | 수하물 분실을 차분히 설명하고 해결책을 구해요.
+A|I'm concerned that my luggage hasn't arrived.|제 짐이 도착하지 않아 걱정입니다.|I'm concerned that ~
+B|Let me check the tag number on your claim ticket.|수하물표의 태그 번호를 확인해 볼게요.|
+A|It's 0472. The bag is dark blue with a red strap.|0472입니다. 짐은 빨간 끈이 달린 진남색 가방이에요.|
+B|It appears to have stayed in Tokyo.|도쿄에 남아 있는 것으로 보입니다.|
+A|What are my options? I need it for a meeting tomorrow.|어떻게 할 수 있나요? 내일 회의에 필요해요.|
+B|We can deliver it to your hotel by morning.|아침까지 호텔로 배송해 드릴 수 있습니다.|
+@ talk | hospital | 병원 접수처에서 | 🏥 | 증상을 말하고 진료를 받는 장면
+@ low | 아픈 곳을 간단히 말해요.
+A|I have a headache and a fever.|머리가 아프고 열이 나요.|I have a ~
+B|Please sit down. When did it start?|앉으세요. 언제부터 그랬나요?|
+A|It started last night.|어젯밤부터요.|
+B|Do you have a cough, too?|기침도 있나요?|
+A|Yes, a little.|네, 조금요.|
+B|The doctor will see you soon.|의사 선생님이 곧 진찰하실 거예요.|
+@ mid | 예약과 증상을 설명해요.
+A|I'd like to make an appointment with the doctor.|의사 선생님 진료 예약을 하고 싶어요.|make an appointment
+B|What seems to be the problem?|어디가 불편하신가요?|
+A|I hurt my ankle while playing soccer.|축구하다가 발목을 다쳤어요.|
+B|Can you walk on it?|걸을 수 있나요?|
+A|Only slowly, and it hurts a lot.|천천히만 걸을 수 있고 많이 아파요.|
+B|Please fill in this form and wait a moment.|이 양식을 작성하고 잠시 기다려 주세요.|
+@ high | 증상의 기간과 복용한 약을 설명해요.
+A|I've had a sore throat for almost a week.|거의 일주일째 목이 아파요.|I've had ~ for
+B|Have you taken any medicine for it?|약을 드셔 보셨나요?|
+A|Only cough drops, but they didn't help much.|기침 사탕만 먹었는데 별로 도움이 안 됐어요.|
+B|Do you also have a fever or body aches?|열이나 몸살도 있으신가요?|
+A|I felt hot last night, but not today.|어젯밤에는 열이 났는데 오늘은 없어요.|
+B|The doctor will check your throat and temperature.|의사가 목과 체온을 확인할 거예요.|
+@ top | 알레르기와 검사 일정을 정확히 확인해요.
+A|My doctor referred me here for further tests.|추가 검사를 위해 의사 선생님이 이곳으로 보내셨어요.|refer A to B
+B|I have the referral letter. Are you allergic to anything?|의뢰서가 있습니다. 알레르기가 있으신가요?|
+A|Penicillin. It gave me a rash last year.|페니실린이요. 작년에 발진이 났어요.|
+B|Thank you for telling me. We'll note it clearly.|알려 주셔서 감사합니다. 분명히 기록하겠습니다.|
+A|Will the test results be available this week?|검사 결과가 이번 주에 나올까요?|
+B|Most results take three days, so Friday at the earliest.|대부분 사흘이 걸리니 빨라야 금요일입니다.|

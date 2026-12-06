@@ -1,0 +1,186 @@
+# 영어 단어 팩 원본 (3/4)
+@ topic | movies | 영화 | 🎬
+@ low
+movie|명사|영화|We watched a funny movie last night.|우리는 어젯밤 웃긴 영화를 봤어요.
+camera|명사|카메라|He bought a small camera for the trip.|그는 여행용으로 작은 카메라를 샀어요.
+funny|형용사|웃긴|The ending was really funny.|결말이 정말 웃겼어요.
+story|명사|이야기, 줄거리|The story is about two friends.|그 이야기는 두 친구에 관한 거예요.
+watch|동사|보다|I watch movies with English subtitles.|나는 영어 자막으로 영화를 봐요.
+popcorn|명사|팝콘|We shared a large popcorn.|우리는 큰 팝콘을 나눠 먹었어요.
+hero|명사|주인공, 영웅|The hero saves the town at the end.|주인공이 마지막에 마을을 구해요.
+ending|명사|결말|I did not expect that ending.|그런 결말은 예상하지 못했어요.
+@ mid
+director|명사|감독|The director is famous for action films.|그 감독은 액션 영화로 유명해요.
+character|명사|등장인물, 캐릭터|My favorite character is the old teacher.|내가 가장 좋아하는 인물은 늙은 선생님이에요.
+scene|명사|장면|That scene made the whole audience laugh.|그 장면에 관객 전체가 웃었어요.
+subtitle|명사|자막|Korean subtitles helped me understand.|한국어 자막이 이해에 도움이 됐어요.
+animation|명사|애니메이션|The animation looked very realistic.|그 애니메이션은 아주 사실적으로 보였어요.
+documentary|명사|다큐멘터리|We watched a documentary about whales.|우리는 고래에 관한 다큐멘터리를 봤어요.
+plot|명사|줄거리|The plot was simple but touching.|줄거리는 단순했지만 감동적이었어요.
+script|명사|대본|The actors read the script before filming.|배우들은 촬영 전에 대본을 읽었어요.
+@ high
+suspense|명사|긴장감, 서스펜스|The film keeps the audience in suspense.|그 영화는 관객을 긴장하게 만들어요.
+climax|명사|절정, 클라이맥스|The climax happens on the bridge.|절정 장면은 다리 위에서 벌어져요.
+cast|명사|출연진|The cast includes several new actors.|출연진에는 신인 배우가 여럿 있어요.
+sequel|명사|속편|The sequel was better than the first film.|속편이 1편보다 나았어요.
+cinematic|형용사|영화 같은|The camera work is truly cinematic.|카메라 작업이 정말 영화 같아요.
+remake|명사|리메이크|This remake changed the original story.|이 리메이크는 원작 이야기를 바꿨어요.
+screenplay|명사|각본|She won an award for her screenplay.|그녀는 각본으로 상을 받았어요.
+blockbuster|명사|대작, 흥행 영화|The blockbuster opened in every theater.|그 대작은 모든 극장에서 개봉했어요.
+@ top
+protagonist|명사|주인공|The protagonist struggles with his past.|주인공은 과거와 씨름해요.
+narrative|명사|서사, 이야기 구조|The narrative moves between two centuries.|그 서사는 두 세기를 오가요.
+allegory|명사|우화, 풍유|The film is an allegory about power.|그 영화는 권력에 관한 우화예요.
+foreshadow|동사|복선을 깔다|The first scene foreshadows the ending.|첫 장면이 결말의 복선을 깔아요.
+satirical|형용사|풍자적인|The comedy is satirical but warm.|그 코미디는 풍자적이지만 따뜻해요.
+acclaimed|형용사|호평받은|The acclaimed drama won three prizes.|호평받은 그 드라마는 상을 세 개 받았어요.
+adaptation|명사|각색|The adaptation leaves out the last chapter.|그 각색은 마지막 장을 빼버렸어요.
+montage|명사|몽타주|A short montage shows the hero growing up.|짧은 몽타주가 주인공의 성장을 보여 줘요.
+@ topic | shopping | 쇼핑 | 🛍️
+@ low
+shop|명사|가게|The shop closes at nine.|그 가게는 9시에 문을 닫아요.
+money|명사|돈|I saved money for a new bike.|나는 새 자전거를 사려고 돈을 모았어요.
+buy|동사|사다|I want to buy this notebook.|이 공책을 사고 싶어요.
+price|명사|가격|The price is higher than I thought.|가격이 생각보다 비싸요.
+cheap|형용사|싼|This bag is cheap but strong.|이 가방은 싸지만 튼튼해요.
+expensive|형용사|비싼|That jacket is too expensive for me.|그 재킷은 나에게 너무 비싸요.
+coin|명사|동전|He paid with coins in his pocket.|그는 주머니의 동전으로 값을 치렀어요.
+sale|명사|할인 판매|The winter sale starts tomorrow.|겨울 할인 판매가 내일 시작해요.
+@ mid
+discount|명사|할인|Students get a ten percent discount.|학생은 10퍼센트 할인을 받아요.
+customer|명사|손님, 고객|The customer asked for a smaller size.|손님이 더 작은 사이즈를 요청했어요.
+receipt|명사|영수증|Keep the receipt in case you return it.|반품할 때를 대비해 영수증을 보관하세요.
+refund|명사|환불|I received a full refund.|나는 전액 환불을 받았어요.
+brand|명사|브랜드|This brand is popular among students.|이 브랜드는 학생들 사이에서 인기가 많아요.
+size|명사|크기, 치수|Do you have this in a larger size?|이거 더 큰 사이즈 있나요?
+delivery|명사|배송|Delivery takes two to three days.|배송은 이틀에서 사흘 걸려요.
+cart|명사|장바구니|I put two books in my cart.|나는 책 두 권을 장바구니에 담았어요.
+@ high
+bargain|명사|싸게 산 물건, 흥정|This coat was a real bargain.|이 코트는 정말 싸게 산 물건이었어요.
+warranty|명사|품질 보증|The warranty covers repairs for one year.|품질 보증으로 1년 동안 수리를 받을 수 있어요.
+purchase|명사|구매|Keep your purchase receipt for a week.|구매 영수증을 일주일 보관하세요.
+installment|명사|할부|She paid for the laptop in monthly installments.|그녀는 노트북을 매달 할부로 갚았어요.
+inventory|명사|재고|The store checked its inventory online.|그 가게는 온라인으로 재고를 확인했어요.
+voucher|명사|상품권, 이용권|I used a voucher for lunch.|나는 점심에 이용권을 사용했어요.
+retail|명사|소매업|Retail prices rose before the holiday.|연휴 전에 소매 가격이 올랐어요.
+negotiate|동사|협상하다|We negotiated a lower price.|우리는 더 낮은 가격으로 협상했어요.
+@ top
+inflation|명사|물가 상승, 인플레이션|Inflation made everything more expensive.|물가 상승으로 모든 것이 비싸졌어요.
+consumerism|명사|소비 지향주의|The film criticizes modern consumerism.|그 영화는 현대의 소비 지향주의를 비판해요.
+counterfeit|형용사|위조의|The market was selling counterfeit bags.|그 시장은 위조 가방을 팔고 있었어요.
+expenditure|명사|지출|Monthly expenditure should stay under budget.|월 지출은 예산 아래로 유지해야 해요.
+reimbursement|명사|환급|Travel costs need a reimbursement request.|여행 경비는 환급 신청이 필요해요.
+subscription|명사|정기 구독|I canceled my streaming subscription.|나는 스트리밍 구독을 해지했어요.
+loyalty|명사|충성도, 단골|The store rewards customer loyalty.|그 가게는 고객 충성도에 보상을 줘요.
+markup|명사|가격 인상분, 마진|The markup on drinks is quite high.|음료의 마진은 꽤 높아요.
+@ topic | jobs | 직업과 일 | 💼
+@ low
+job|명사|직업, 일자리|She found a job near her home.|그녀는 집 근처에서 일자리를 구했어요.
+work|동사|일하다|My father works from morning to evening.|아버지는 아침부터 저녁까지 일하세요.
+office|명사|사무실|The office is quiet in the morning.|사무실은 아침에 조용해요.
+nurse|명사|간호사|The nurse checked my temperature.|간호사가 내 체온을 재었어요.
+cook|명사|요리사|The cook made soup for everyone.|요리사가 모두를 위해 수프를 만들었어요.
+farmer|명사|농부|The farmer grows rice and beans.|농부는 쌀과 콩을 재배해요.
+driver|명사|운전기사|The bus driver waited for the students.|버스 기사가 학생들을 기다렸어요.
+police|명사|경찰|The police helped us find the way.|경찰이 길을 찾도록 도와줬어요.
+@ mid
+engineer|명사|엔지니어|My cousin is a software engineer.|내 사촌은 소프트웨어 엔지니어예요.
+designer|명사|디자이너|The designer chose simple colors.|디자이너는 단순한 색을 골랐어요.
+salary|명사|급여|He earns a good salary now.|그는 이제 급여를 잘 받아요.
+interview|명사|면접|I have a job interview tomorrow.|나는 내일 면접이 있어요.
+career|명사|경력, 직업 생활|She wants a career in medicine.|그녀는 의료 분야에서 경력을 쌓고 싶어해요.
+employee|명사|직원|Every employee gets a name tag.|모든 직원이 이름표를 받아요.
+employer|명사|고용주|My employer allows flexible hours.|우리 고용주는 유연 근무를 허용해요.
+hire|동사|고용하다|The company plans to hire two people.|그 회사는 두 명을 고용할 계획이에요.
+@ high
+profession|명사|전문 직업|Teaching is a demanding profession.|교사는 요구가 많은 전문 직업이에요.
+qualification|명사|자격 요건|This job requires a teaching qualification.|이 일에는 교사 자격 요건이 필요해요.
+promotion|명사|승진|He received a promotion last month.|그는 지난달 승진했어요.
+resume|명사|이력서|Send your resume by Friday.|금요일까지 이력서를 보내세요.
+workload|명사|업무량|The new system reduced our workload.|새 시스템이 업무량을 줄여 줬어요.
+colleague|명사|동료|My colleague helped me finish the report.|동료가 보고서 마무리를 도와줬어요.
+retire|동사|은퇴하다|My parents plan to retire next year.|부모님은 내년에 은퇴할 계획이에요.
+freelance|형용사|프리랜서의|She works as a freelance translator.|그녀는 프리랜서 번역가로 일해요.
+@ top
+entrepreneurship|명사|창업 정신|The school teaches entrepreneurship to teens.|그 학교는 청소년에게 창업 정신을 가르쳐요.
+outsourcing|명사|외주|The firm saved money through outsourcing.|그 회사는 외주를 통해 비용을 아꼈어요.
+productivity|명사|생산성|Short breaks can raise productivity.|짧은 휴식이 생산성을 높일 수 있어요.
+remuneration|명사|보수, 보상|Workers asked for fair remuneration.|노동자들은 공정한 보수를 요구했어요.
+turnover|명사|이직률|High turnover hurts small companies.|높은 이직률은 소기업에 타격을 줘요.
+incentive|명사|장려금, 유인|Bonuses are an incentive to work harder.|보너스는 더 열심히 일하게 하는 유인이에요.
+autonomy|명사|자율성|Good managers give their teams autonomy.|좋은 관리자는 팀에 자율성을 줘요.
+recruit|동사|채용하다|The hospital is recruiting new nurses.|그 병원은 신규 간호사를 채용하고 있어요.
+@ topic | technology | 기술과 인터넷 | 💻
+@ low
+phone|명사|전화기, 휴대폰|My phone is almost out of power.|내 휴대폰이 거의 방전됐어요.
+computer|명사|컴퓨터|I use a computer for homework.|나는 숙제할 때 컴퓨터를 써요.
+screen|명사|화면|Do not look at the screen too long.|화면을 너무 오래 보지 마세요.
+click|동사|클릭하다|Click the button to save the file.|파일을 저장하려면 버튼을 클릭하세요.
+internet|명사|인터넷|The internet is slow in this building.|이 건물에서는 인터넷이 느려요.
+photo|명사|사진|She took a photo of the sunset.|그녀는 노을 사진을 찍었어요.
+video|명사|영상|The video explains how to cook it.|그 영상은 요리법을 설명해 줘요.
+charge|동사|충전하다|I need to charge my phone.|휴대폰을 충전해야 해요.
+@ mid
+password|명사|비밀번호|Choose a password that is hard to guess.|추측하기 어려운 비밀번호를 고르세요.
+download|동사|내려받다|Download the file before class.|수업 전에 파일을 내려받으세요.
+upload|동사|올리다, 업로드하다|Please upload your photo here.|여기에 사진을 올려 주세요.
+software|명사|소프트웨어|The school installed new software.|학교가 새 소프트웨어를 설치했어요.
+website|명사|웹사이트|The library website shows due dates.|도서관 웹사이트에서 반납일을 볼 수 있어요.
+device|명사|기기|This device connects to Wi-Fi easily.|이 기기는 와이파이에 쉽게 연결돼요.
+battery|명사|배터리|My battery lasts about a day.|내 배터리는 하루 정도 가요.
+update|명사|업데이트|The app needs an update.|그 앱은 업데이트가 필요해요.
+@ high
+algorithm|명사|알고리즘|The algorithm suggests videos you may like.|그 알고리즘은 좋아할 만한 영상을 추천해요.
+automation|명사|자동화|Automation changed the way factories work.|자동화는 공장의 일하는 방식을 바꿨어요.
+encryption|명사|암호화|Encryption protects your messages.|암호화는 메시지를 보호해 줘요.
+database|명사|데이터베이스|Student records are kept in a database.|학생 기록은 데이터베이스에 보관돼요.
+bandwidth|명사|대역폭|Video calls need more bandwidth.|영상 통화는 더 많은 대역폭이 필요해요.
+interface|명사|인터페이스, 화면 구성|The new interface is easier to use.|새 인터페이스는 쓰기 더 쉬워요.
+digital|형용사|디지털의|Most students use digital textbooks.|대부분의 학생이 디지털 교과서를 써요.
+innovation|명사|혁신|Small ideas can lead to big innovation.|작은 아이디어가 큰 혁신으로 이어질 수 있어요.
+@ top
+surveillance|명사|감시|The city uses cameras for surveillance.|그 도시는 감시용 카메라를 사용해요.
+obsolescence|명사|진부화, 구식이 됨|Phones are designed for quick obsolescence.|휴대폰은 빠른 진부화를 전제로 설계돼요.
+vulnerability|명사|취약점|The update fixed a security vulnerability.|그 업데이트가 보안 취약점을 고쳤어요.
+generative|형용사|생성형의|Generative tools can write and draw.|생성형 도구는 글도 쓰고 그림도 그려요.
+optimization|명사|최적화|Search optimization takes steady effort.|검색 최적화에는 꾸준한 노력이 필요해요.
+scalability|명사|확장성|The team tested the app's scalability.|그 팀은 앱의 확장성을 시험했어요.
+ubiquitous|형용사|어디에나 있는|Smartphones are ubiquitous in schools.|스마트폰은 학교에서 어디에나 있어요.
+malfunction|명사|고장, 오작동|A malfunction stopped the whole system.|오작동으로 시스템 전체가 멈췄어요.
+@ topic | emotions | 감정과 성격 | 😊
+@ low
+happy|형용사|행복한|I am happy to see my friends again.|친구들을 다시 만나서 행복해요.
+sad|형용사|슬픈|The movie has a sad ending.|그 영화는 슬픈 결말이에요.
+angry|형용사|화난|He was angry about the broken window.|그는 깨진 창문에 화가 났어요.
+tired|형용사|피곤한|I feel tired after the long test.|긴 시험 후에 피곤해요.
+scared|형용사|무서운, 겁먹은|The little boy was scared of the dark.|어린 소년은 어둠을 무서워했어요.
+excited|형용사|신이 난|We are excited about the school trip.|우리는 수학여행에 신이 났어요.
+love|명사|사랑|Her love for music started early.|음악에 대한 그녀의 사랑은 일찍 시작됐어요.
+smile|동사|미소 짓다|She smiled at the new student.|그녀는 새 학생에게 미소 지었어요.
+@ mid
+nervous|형용사|긴장한|I get nervous before speaking in class.|나는 수업에서 발표하기 전에 긴장해요.
+proud|형용사|자랑스러운|My parents are proud of my effort.|부모님은 내 노력을 자랑스러워하세요.
+lonely|형용사|외로운|He felt lonely in the new school.|그는 새 학교에서 외로움을 느꼈어요.
+surprised|형용사|놀란|I was surprised by the early snow.|이른 눈에 나는 놀랐어요.
+jealous|형용사|질투하는|She felt jealous of her friend's prize.|그녀는 친구의 상이 부러워 질투했어요.
+grateful|형용사|감사하는|I am grateful for your help.|도와주셔서 감사해요.
+worried|형용사|걱정하는|My mother was worried about the storm.|어머니는 폭풍을 걱정하셨어요.
+calm|형용사|차분한|Stay calm and read the question again.|차분하게 문제를 다시 읽으세요.
+@ high
+anxious|형용사|불안한|She felt anxious about the interview.|그녀는 면접 앞두고 불안했어요.
+frustrated|형용사|답답한, 좌절한|He was frustrated by the slow internet.|그는 느린 인터넷에 답답해했어요.
+embarrassed|형용사|당황한, 창피한|I was embarrassed when I forgot her name.|그녀의 이름을 잊어 창피했어요.
+disappointed|형용사|실망한|We were disappointed by the result.|우리는 결과에 실망했어요.
+curious|형용사|호기심 많은|Curious students ask good questions.|호기심 많은 학생은 좋은 질문을 해요.
+confident|형용사|자신감 있는|Practice makes you confident.|연습이 자신감을 만들어 줘요.
+sensitive|형용사|민감한|He is sensitive to loud noise.|그는 큰 소리에 민감해요.
+relieved|형용사|안도한|I was relieved to hear the good news.|좋은 소식을 듣고 안도했어요.
+@ top
+empathy|명사|공감|Good friends show empathy.|좋은 친구는 공감을 보여 줘요.
+resentment|명사|분개, 원망|Resentment grew between the brothers.|형제 사이에 원망이 쌓였어요.
+nostalgia|명사|향수|Old photos fill me with nostalgia.|옛 사진은 나를 향수에 젖게 해요.
+ambivalence|명사|양가 감정|She felt ambivalence about moving away.|그녀는 이사에 대해 양가 감정을 느꼈어요.
+resilience|명사|회복 탄력성|Children show great resilience after setbacks.|아이들은 좌절 뒤에 큰 회복 탄력성을 보여요.
+insecurity|명사|불안감, 열등감|His insecurity made him quiet in class.|그의 불안감 때문에 그는 수업에서 조용했어요.
+overwhelm|동사|압도하다|Too much homework can overwhelm students.|숙제가 너무 많으면 학생들을 압도할 수 있어요.
+indifferent|형용사|무관심한|He seemed indifferent to the news.|그는 그 소식에 무관심해 보였어요.

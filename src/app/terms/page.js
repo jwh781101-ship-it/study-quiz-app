@@ -19,7 +19,7 @@ export default function TermsPage() {
         <li style={styles.li}>“이용자”란 이 약관에 따라 서비스를 이용하는 회원과 비회원을 말합니다.</li>
         <li style={styles.li}>“회원”이란 Google 로그인으로 계정을 연결하고 학습 기록을 동기화하는 이용자를 말합니다.</li>
         <li style={styles.li}>“학습 기록”이란 오답노트, 학습 통계, 학습 메이트 상태, 목표일 등 이용자의 학습 과정에서 생성되는 정보를 말합니다.</li>
-        <li style={styles.li}>“AI 기능”이란 학습 사진·텍스트를 바탕으로 문제 생성, 풀이, 채점, 해설, 영어 학습 자료를 만들어 주는 기능을 말합니다.</li>
+        <li style={styles.li}>“AI 기능”이란 학습 사진·텍스트를 바탕으로 문제 생성, 풀이, 채점, 해설을 만들어 주는 기능을 말합니다.</li>
       </ul>
 
       <h2 style={styles.h2}>3. 약관의 변경</h2>
@@ -34,7 +34,7 @@ export default function TermsPage() {
         <li style={styles.li}>문제 풀이와 단계별 해설 제공</li>
         <li style={styles.li}>사진 속 답안 채점 및 문항별 결과 제공</li>
         <li style={styles.li}>오답노트, 학습 통계, 학습 메이트, 목표일 관리</li>
-        <li style={styles.li}>영어 단어·회화·문법 학습 자료 제공</li>
+        <li style={styles.li}>영어 단어·회화·문법 학습 자료(미리 준비된 콘텐츠) 제공</li>
         <li style={styles.li}>회원의 학습 기록 기기 간 동기화</li>
       </ul>
       <p style={styles.p}>
