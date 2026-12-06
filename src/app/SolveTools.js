@@ -146,7 +146,7 @@ export function CropDialog({ image, multi = false, grade, onGrade, onCancel, onC
   const adjust = '빨간 박스를 끌어 옮기고 모서리를 끌어 크기를 바꿀 수 있어요.';
   const guide = full ? (multi ? '이 사진은 통째로 풀어요. 아래 버튼으로 정해 주세요.' : '사진 속 문제를 모두 풀어요. 아래 버튼을 눌러 주세요.')
     : dragging ? '손을 떼면 정해져요.'
-    : multiPick ? picks.length + '개 영역을 골랐어요. 위에서부터 이어 한 번에 푼어요. 있는 구역을 다시 누르면 빠져요.'
+    : multiPick ? picks.length + '개 영역을 골랐어요. 위에서부터 이어 한 번에 풀어요. 있는 구역을 다시 누르면 빠져요.'
     : ready ? (picked ? picked + (useAi ? '번' : '구역') + '을 골랐어요. 다른 구역을 더 누르면 여러 개를 한 번에 풀 수 있어요. ' : '영역을 정했어요. ') + adjust
     : rect ? '영역이 너무 작아요. 다시 드래그해 주세요.'
     : auto ? (ai === 'loading' ? 'AI가 더 정확히 찾고 있어요. 그동안 폰이 찾은 영역을 눌러 골라도 돼요.' : list.length ? '구역 버튼이나 사진 속 문제를 눌러 고르세요. 여러 개를 누른 뒤 한 번에 풀 수 있어요. 틀리면 수동 영역으로 그려도 돼요.' : found === null ? '폰이 문제를 찾고 있어요…' : '자동으로 찾지 못했어요. 수동 영역을 눌러 직접 그려 주세요.')
