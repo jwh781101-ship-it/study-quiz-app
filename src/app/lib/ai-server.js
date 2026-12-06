@@ -472,8 +472,9 @@ export function validQuiz(data,count,source,strict=true,questionType='mixed'){
  if(!text(data.topic)||!Array.isArray(data.questions)||data.questions.length!==count)return false;const ids=new Set(),questions=new Set();
  // 문제 유형을 직접 고른 경우에는 모든 문항이 그 유형이어야 한다.
  const requiredType={choice:'객관식',short:'단답형',essay:'서술형'}[questionType];
- for(const q of data.questions){if(!q||!Number.isSafeInteger(q.id)||ids.has(q.id)||!['객관식','서술형','단답형'].includes(q.type)||(requiredType&&q.type!==requiredType)||![q.question,q.answer,q.explanation,q.source_quote].every(text)||questions.has(normalize(q.question)))return false;ids.add(q.id);questions.add(normalize(q.question));
- if(!normalize(source).includes(normalize(q.source_quote)))return false;
+ for(const q of data.questions){if(!q||!Number.isSafeInteger(q.id)||ids.has(q.id)||!['객관식','서술형','단답형'].includes(q.type)||(requiredType&&q.type!==requiredType)||![q.question,q.answer,q.explanation].every(text)||questions.has(normalize(q.question)))return false;ids.add(q.id);questions.add(normalize(q.question));
+ // strict(학습 자료 모드)에서만 source_quote가 원문에 실제로 있는지 확인한다. 주제 모드(strict=false)에는 비교할 원문이 없다.
+ if(strict&&(!text(q.source_quote)||!normalize(source).includes(normalize(q.source_quote))))return false;
  if(q.type==='객관식'){if(!Array.isArray(q.options)||q.options.length<(questionType==='choice'?4:5)||q.options.length>5||!q.options.every(text)||new Set(q.options.map(stripOption)).size!==q.options.length||!q.options.includes(q.answer))return false;}else if(q.options!==null)return false;
  }return true;
 }

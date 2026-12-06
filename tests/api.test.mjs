@@ -29,6 +29,46 @@ test('quota enforced before AI',async()=>{row.daily_count=60;assert.equal((await
 test('verified quiz accepted with schema and new model',async()=>{queue.push(model({error:'',...quiz()}),model({ok:true,issues:[],verified_ids:[1,2,3]}));const r=await POST(req(quizBody()));assert.equal(r.status,200);assert.equal((await r.json()).meta.verified,true);assert.equal(calls.length,2);assert.equal(calls[0].model,'claude-sonnet-5-5');assert.ok(calls[0].output_config.format.schema);assert.equal(row.daily_count,4);});
 test('AI reviewer failure blocks result',async()=>{queue.push(model({error:'',...quiz()}),model({ok:false,issues:[{id:2,reason:'multiple answers'}],verified_ids:[1,3]}),model({error:'',...quiz()}),model({ok:false,issues:[{id:2,reason:'multiple answers'}],verified_ids:[1,3]}));assert.equal((await POST(req(quizBody()))).status,422);});
 test('단원·주제만 입력해도 주제 모드로 출제한다',async()=>{const topic='일차부등식의 활용';const quizTopic={...quiz(),questions:quiz().questions.map(item=>({...item,source_quote:topic}))};queue.push(model({error:'',...quizTopic}),model({ok:true,issues:[],verified_ids:[1,2,3]}));const body={...quizBody(),sourceText:topic,settings:{...quizBody().settings,subject:'수학',scope:'image_plus'}};const r=await POST(req(body));assert.equal(r.status,200);const prompt=JSON.stringify(calls[0]);assert.match(prompt,/사용자가 학습 원문 대신 주제/);assert.match(prompt,/학년·과목 설정과 주제\(단원\) 문구에 맞춰/);assert.equal(calls.length,2);});
+
+test('단원만 골라 10문제 객관식을 내도 자료 인용 검사를 요구하지 않는다',async()=>{
+ const topic='전기와 자기';
+ const options=['① 전류의 세기','② 전압의 크기','③ 저항의 크기','④ 전류의 방향','⑤ 전력의 양'];
+ const questions=Array.from({length:10},(_,i)=>({id:i+1,type:'객관식',question:'전기와 자기 '+(i+1)+'번 문항',options,answer:'① 전류의 세기',explanation:'전류의 세기는 1초 동안 도선을 지난 전하의 양이다.',source_quote:i%2?'전기 회로에서 전류는 +극에서 -극으로 흐른다.':''}));
+ queue.push(model({error:'',topic:'전기와 자기',questions}),model({ok:true,issues:[],verified_ids:questions.map(q=>q.id)}));
+ const body={operation:'quiz',sourceText:topic,settings:{grade:'중2',subject:'과학',difficulty:'medium',scope:'image_only',questionCount:10,questionType:'choice',englishType:'mixed'}};
+ const r=await POST(req(body));
+ assert.equal(r.status,200);
+ const d=await r.json();
+ assert.equal(d.questions.length,10);
+ assert.ok(d.questions.every(q=>q.type==='객관식'&&q.source_quote===topic),'자료 근거 자리에는 고른 단원 이름을 남긴다');
+ assert.equal(calls.length,2);
+ const task=JSON.parse(calls[0].messages[0].content).task;
+ assert.match(task,/사용자가 학습 원문 대신 주제/);
+ assert.match(task,/핵심 개념 안에 두고/);
+ const reviewTask=JSON.parse(calls[1].messages[0].content).task;
+ assert.doesNotMatch(reviewTask,/정확한 원문 인용/);
+ assert.match(reviewTask,/객관식 5개 보기/);
+});
+
+test('관련 개념 포함 설정의 단원 출제도 인용 없이 끝까지 진행한다',async()=>{
+ const topic='전기와 자기';
+ const questions=Array.from({length:3},(_,i)=>({id:i+1,type:'객관식',question:'전기와 자기 확장 '+(i+1),options:['① 자기장','② 전압','③ 저항','④ 전류','⑤ 전력'],answer:'① 자기장',explanation:'전류가 흐르는 도선 주위에는 자기장이 생긴다.',source_quote:'전류가 흐르는 도선 주위에는 자기장이 생긴다.'}));
+ queue.push(model({error:'',topic:'전기와 자기',questions}),model({ok:true,issues:[],verified_ids:[1,2,3]}));
+ const body={operation:'quiz',sourceText:topic,settings:{grade:'중2',subject:'과학',difficulty:'medium',scope:'image_plus',questionCount:3,questionType:'choice',englishType:'mixed'}};
+ const r=await POST(req(body));
+ assert.equal(r.status,200);
+ assert.equal((await r.json()).questions.length,3);
+ assert.match(JSON.parse(calls[0].messages[0].content).task,/관련된 개념까지 넓혀서/);
+});
+
+test('긴 학습 자료에서는 원문에 없는 인용을 계속 거부한다',async()=>{
+ const bad=quiz();bad.questions[0].source_quote='원문에 전혀 없는 문장';
+ queue.push(model({error:'',...bad}));
+ const r=await POST(req({...quizBody(),sourceText:material}));
+ assert.equal(r.status,422);
+ assert.equal(calls.length,1);
+ assert.match((await r.json()).error,/자료 인용/);
+});
 test('missing verification id blocks result',async()=>{queue.push(model({error:'',...quiz()}),model({ok:true,issues:[],verified_ids:[1,2]}),model({error:'',...quiz()}),model({ok:true,issues:[],verified_ids:[1,2]}));assert.equal((await POST(req(quizBody()))).status,422);});
 test('max tokens blocks partial data',async()=>{queue.push({stop_reason:'max_tokens',content:[{type:'text',text:JSON.stringify({error:'',...quiz()})}]});assert.equal((await POST(req(quizBody()))).status,502);});
 test('refusal is not a quiz',async()=>{queue.push({stop_reason:'refusal',content:[{type:'text',text:'no'}]});assert.equal((await POST(req(quizBody()))).status,502);});
@@ -203,9 +243,10 @@ test('quiz spreads the answer across every position of a five-question set',asyn
  for(const q of d.questions){assert.equal(q.options[0][0],'①');assert.deepEqual(q.options.map(o=>o[0]),['①','②','③','④','⑤']);assert.ok(q.options.includes(q.answer));assert.equal(q.answer.replace(/^[①②③④⑤]\s*/,''),'산소');}
  assert.equal(calls.length,2);assert.equal(row.daily_count,4);
 });
+const material='광합성에서 산소를 생성한다. 식물은 빛 에너지를 이용해 양분을 만들고 그 과정에서 산소를 내보낸다. 잎의 엽록체에서 일어나며 햇빛이 있을 때 활발하다.';
 test('quiz prompt asks for similar option length and no position-dependent choices',async()=>{
  queue.push(model({error:'',...quiz()}),model({ok:true,issues:[],verified_ids:[1,2,3]}));
- await POST(req(quizBody()));
+ await POST(req({...quizBody(),sourceText:material}));
  const task=JSON.parse(calls[0].messages[0].content).task;
  assert.match(task,/글자 수·문체·구체성을 서로 비슷하게/);assert.match(task,/정답만 유독 길거나 자세하게 쓰지 마세요/);
  assert.match(task,/위의 모두/);assert.match(task,/모두 고르시오/);assert.match(task,/보기 번호\(①~⑤\)를 쓰지 말고/);

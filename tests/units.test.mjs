@@ -59,3 +59,20 @@ test('문제 만들기 화면은 사진이 없을 때 단원 칩을 보여 주�
   assert.match(server, /sourceText\.length<=80/);
   assert.match(server, /학년·과목 설정과 주제\(단원\) 문구에 맞춰/);
 });
+
+test('학년·과목·단원 칩은 사진 버튼 바로 아래, 학습 내용 입력칸 바로 위에 놓인다', () => {
+  const page = read('src/app/page.js');
+  const gallery = page.indexOf('갤러리 선택');
+  const grade = page.indexOf('htmlFor="grade"');
+  const subject = page.indexOf('htmlFor="subject"');
+  const chips = page.indexOf('단원·주제 빠른 선택');
+  const source = page.indexOf('htmlFor="source"');
+  const settings = page.indexOf('맞춤 출제 설정');
+  assert.ok(gallery > 0 && grade > gallery, '학년 선택은 사진 버튼 아래에 있어야 한다');
+  assert.ok(subject > grade && chips > subject, '과목 선택 아래에 단원 칩이 와야 한다');
+  assert.ok(source > chips, '단원 칩 바로 아래에 학습 내용 입력칸이 와야 한다');
+  assert.ok(settings > source, '난이도·문제 수 같은 설정은 입력칸 아래에 남는다');
+  assert.equal(page.split('id="grade"').length - 1, 1, '학년 선택은 한 곳에만 둔다');
+  assert.equal(page.split('id="subject"').length - 1, 1, '과목 선택은 한 곳에만 둔다');
+  assert.doesNotMatch(page, /setScope\('image_plus'\)/, '출제 범위를 사용자 선택과 다르게 바꾸지 않는다');
+});
