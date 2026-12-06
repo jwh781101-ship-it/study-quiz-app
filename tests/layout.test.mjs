@@ -106,8 +106,8 @@ test('v2: 한 줄 간격으로 붙은 선택지(①②)는 새 문제로 나누�
   const p = page(300, 420);
   let y = 30;
   for (let n = 0; n < 3; n++) {
-    digitLine(p, 24, y); textLine(p, 44, y + 12, 150); y += 24;
-    for (let k = 0; k < 4; k++) { box(p, 44, y, 7, 8); textLine(p, 56, y, 100); y += 12; }
+    digitLine(p, 24, y); textLine(p, 44 + (y * 7) % 5, y + 12, 150); y += 24;
+    for (let k = 0; k < 4; k++) { box(p, 44, y, 7, 8); textLine(p, 56 + (y * 7) % 5, y, 100); y += 12; }
     y += 24;
   }
   const blocks = layout.detectFromGray(p.g, p.W, p.H);
@@ -128,4 +128,24 @@ test('v2: 단 사이 빈틈이 얇아도 두 단을 나누고, 맨 아래 쪽 �
 
 test('v2: 새 검출기는 필요한 도구를 내보낸다', () => {
   for (const name of ['thinLineRows', 'rotateGray', 'estimateSkew', 'paperBounds', 'removeLongRuns', 'findColumnGap', 'segmentBlocks', 'detectFromGray', 'inkFromGray']) assert.equal(typeof layout[name], 'function', name);
+});
+
+test('v3: 살짝 기운 긴 세로선(종이 테두리)은 지우고 글씨는 남긴다', () => {
+  const W = 200, H = 400;
+  const ink = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) { const x = Math.round(30 + y * 0.02); ink[y * W + x] = 1; ink[y * W + x + 1] = 1; }   // 1.1도 기운 선
+  for (let x = 80; x < 140; x++) for (let y = 100; y < 108; y++) ink[y * W + x] = 1;                                // 글씨 덩어리
+  const kept = layout.removeTiltedVerticals([ink], W, H);
+  assert.ok(kept >= 1);
+  let line = 0, text = 0;
+  for (let y = 0; y < H; y++) { const x = Math.round(30 + y * 0.02); line += ink[y * W + x]; }
+  for (let x = 80; x < 140; x++) for (let y = 100; y < 108; y++) text += ink[y * W + x];
+  assert.equal(line, 0);
+  assert.equal(text, 60 * 8);
+});
+
+test('v3: 글줄 끝이 들쭉날쭉할 뿐인 한 단짜리 페이지를 두 단으로 오인하지 않는다', () => {
+  const p = page(300, 400);
+  for (let i = 0; i < 12; i++) { const y = 30 + i * 28; textLine(p, 30 + (y * 7) % 5, y, 150); textLine(p, 30 + (y * 3) % 5, y + 12, 70 + (i % 3) * 20); }
+  assert.equal(layout.findColumnGap(layout.inkFromGray(p.g, p.W, p.H), p.W, p.H), null);
 });
