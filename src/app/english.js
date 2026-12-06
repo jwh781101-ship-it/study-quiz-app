@@ -371,8 +371,8 @@ export default function EnglishLearning({ onBack }) {
                                 <SpeakButton text={line.en} />
                               </div>
                               <p style={{ margin:0, fontSize:12, color:"#777" }}>{line.kr}</p>
+                              {line.key && <span style={{ display:"inline-block", marginTop:6, fontSize:11, background:isA?"#c7d2fe":"#a7f3d0", color:isA?"#4338ca":"#065f46", padding:"2px 8px", borderRadius:20, fontWeight:700 }}>📌 {line.key}</span>}
                             </div>
-                            {line.key && <span style={{ fontSize:11, background:isA?"#c7d2fe":"#a7f3d0", color:isA?"#4338ca":"#065f46", padding:"2px 8px", borderRadius:20, fontWeight:700 }}>📌 {line.key}</span>}
                           </div>
                         </div>
                       </div>
