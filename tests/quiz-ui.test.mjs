@@ -102,3 +102,26 @@ test('wrong note shows the correct answer for short and essay items',()=>{
  assert.match(wrong,/item\.answer/);
  assert.match(wrong,/item\.myAnswer/);
 });
+
+test('결과 카드·채점 안내·복습 문구·통계 라벨의 어순과 표현',()=>{
+ assert.match(page,/quiz\.questions\.length\}문제 중 \{quiz\.questions\.filter\(q=>results\[q\.id\]\?\.result==='정답'\)\.length\}문제 정답/);
+ assert.match(page,/quiz\.questions\.some\(q=>q\.type==='서술형'\)&&scoredScores\.length>0/);
+ assert.match(page,/평균 \{Math\.round\(scoreSum\/scoredScores\.length\)\}점 · 총점 \{scoreSum\}점 \/ \{scoredScores\.length\*100\}점/);
+ assert.match(page,/busy\.includes\('채점'\) \? '화면을 떠나도 채점은 계속되고, 돌아오면 결과를 보여드려요\.'/);
+ assert.match(wrong,/다음 복습은 내일 나와요\./);
+ assert.match(wrong,/다음 복습은 ' \+ daysBetween\(dateKey\(\), info\.nextDue\) \+ '일 뒤에 나와요\.'/);
+ assert.doesNotMatch(wrong,/내일에/);
+ const stats=fs.readFileSync(new URL('../src/app/StudyStats.js',import.meta.url),'utf8');
+ assert.match(stats,/\{data\.total\}문제 · 정답 \{data\.correct\}개/);
+});
+
+test('개인정보처리방침과 약관에 사업자 정보와 아이디 가입이 반영된다',()=>{
+ const privacy=fs.readFileSync(new URL('../src/app/privacy/page.js',import.meta.url),'utf8');
+ const terms=fs.readFileSync(new URL('../src/app/terms/page.js',import.meta.url),'utf8');
+ assert.match(privacy,/사업자등록번호: 414-05-69130/);
+ assert.match(privacy,/상호: 워니메이커스/);
+ assert.match(privacy,/경기도 하남시 미사강변대로 270/);
+ assert.match(privacy,/통신판매업 신고번호: 해당 없음/);
+ assert.match(terms,/아이디 만들기\(이메일 없이 가입\)/);
+ assert.doesNotMatch(terms,/회원가입은 Google 로그인으로 이루어지며/);
+});
