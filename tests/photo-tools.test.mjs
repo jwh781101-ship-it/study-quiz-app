@@ -70,8 +70,8 @@ test('판독 규칙은 그림 문제를 포기하지 않고 그림 해석을 적
 test('풀이 화면은 영역 선택, 촬영 점검, 단계별 보기, 다른 AI 재시도, 작은 사진 확대를 연결한다', () => {
   assert.match(solver, /import \{ CropDialog, Highlight, StepViewer \} from '\.\/SolveTools';/);
   assert.match(solver, /analyzePhoto\(blob\)/);
-  assert.match(solver, /cropFromBlob\(blob,rect,\{enhance\}\)/);
-  assert.match(solver, /cropSupplement\(text,\{brief\}\)/);
+  assert.match(solver, /cropManyFromBlob\(blob,rect,\{enhance\}\)/);
+  assert.match(solver, /cropSupplement\(text,\{brief,multi:Array\.isArray\(rect\)\}\)/);
   assert.match(solver, /engine:'alt'/);
   assert.match(solver, /out\.reason==='small'\)out=await enlargeTiles\(/);
   assert.match(solver, /\{stepMode\?<StepViewer text=\{result\.response\}\/>:<NaturalResponse text=\{result\.response\}\/>\}/);
@@ -177,4 +177,24 @@ test('자동 영역은 폰이 바로 찾아 무료로 보여 주고 AI는 버튼
 test('찾은 영역에는 번호 줄이 잘리지 않게 위아래·좌우 여유를 준다', () => {
   assert.match(route, /const px=Math\.max\(0,x-0\.01\),py=Math\.max\(0,y-0\.012\);/);
   assert.match(route, /h:r3\(Math\.min\(1-py,h\+0\.022\+\(y-py\)\)\)/);
+});
+
+test('구역을 여러 개 골라 위에서 아래로 이어 붙여 한 번에 푼다', () => {
+  assert.match(tools2, /const \[picks, setPicks\] = useState\(\[\]\)/);
+  assert.match(tools2, /const selectProblem = \(p, curRect = rect\) =>/);
+  assert.match(tools2, /if \(isOn\(p\)\) \{/);
+  assert.match(tools2, /aria-pressed=\{isOn\(p\)\}/);
+  assert.match(tools2, /const ready = !full && !dragging && \(multiPick \|\| /);
+  assert.match(tools2, /onConfirm\(multiPick \? orderedRects : rect, enhance\)/);
+  assert.match(tools2, /'선택한 ' \+ picks\.length \+ '개 영역 풀기'/);
+  assert.match(tools2, /multiPick && !full && picks\.map\(q =>/);
+  const pt = read('src/app/lib/photo-tools.js');
+  assert.match(pt, /export async function cropManyFromBlob\(blob, rects, /);
+  assert.match(pt, /if \(list\.length <= 1\) return cropFromBlob\(/);
+  assert.match(pt, /count: parts\.length/);
+  const multi = hints.cropSupplement('7번', { multi: true });
+  assert.ok(multi.includes(hints.CROP_INSTRUCTION) && multi.includes(hints.MULTI_CROP_INSTRUCTION) && multi.endsWith(hints.UNREADABLE_INSTRUCTION));
+  assert.ok(!hints.cropSupplement('7번').includes(hints.MULTI_CROP_INSTRUCTION));
+  assert.ok(hints.cropSupplement('가'.repeat(9000), { multi: true }).length <= 5000);
+  assert.match(solver, /cropSupplement\(text,\{brief:brief,multi:|cropSupplement\(text,\{brief,multi:/);
 });
