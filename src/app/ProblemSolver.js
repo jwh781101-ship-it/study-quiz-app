@@ -28,7 +28,7 @@ function NaturalResponse({text}) {
   if(header&&separator&&header.length===separator.length&&separator.every(cell=>/^:?-{3,}:?$/.test(cell))) {
    const rows=[];let j=i+2;
    while(j<lines.length){const row=tableCells(lines[j]);if(!row||row.length!==header.length)break;rows.push(row);j++}
-   blocks.push(<div key={i} style={{maxWidth:'100%',overflowX:'auto',margin:'12px 0'}}><table style={{borderCollapse:'collapse',minWidth:'100%',width:'max-content',textAlign:'left'}}><thead><tr>{header.map((cell,n)=><th key={n} style={{border:'1px solid #c9d7d0',padding:'8px 10px',verticalAlign:'top'}}>{inline(cell)}</th>)}</tr></thead><tbody>{rows.map((row,n)=><tr key={n}>{row.map((cell,k)=><td key={k} style={{border:'1px solid #c9d7d0',padding:'8px 10px',verticalAlign:'top'}}>{inline(cell)}</td>)}</tr>)}</tbody></table></div>);i=j-1;continue;
+   blocks.push(<div key={i} style={{maxWidth:'100%',overflowX:'auto',margin:'12px 0'}}><table style={{borderCollapse:'collapse',minWidth:'100%',width:'max-content',textAlign:'left'}}><thead><tr>{header.map((cell,n)=><th key={n} style={{border:'1px solid #cbd5e1',padding:'8px 10px',verticalAlign:'top'}}>{inline(cell)}</th>)}</tr></thead><tbody>{rows.map((row,n)=><tr key={n}>{row.map((cell,k)=><td key={k} style={{border:'1px solid #cbd5e1',padding:'8px 10px',verticalAlign:'top'}}>{inline(cell)}</td>)}</tr>)}</tbody></table></div>);i=j-1;continue;
   }
   const heading=lines[i].match(/^ {0,3}(#{1,6})[ \t]+(.*)$/),item=lines[i].match(/^(\s*)([-+*]|\d+[.)])[ \t]+(.*)$/);
   if(heading)blocks.push(<div role="heading" aria-level={heading[1].length} key={i} style={{fontSize:heading[1].length<=2?'1.2em':'1.08em',fontWeight:700,margin:'12px 0 4px'}}>{inline(heading[2])}</div>);
