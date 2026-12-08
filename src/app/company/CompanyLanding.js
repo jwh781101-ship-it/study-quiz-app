@@ -83,6 +83,26 @@ const PRODUCTS = [
     b: '#e8c07d',
   },
   {
+    name: '빠른 메모', en: 'Quick Memo', url: 'https://jwh781101-ship-it.github.io/quick-memo/', linkLabel: '빠른 메모 열기', state: '공개 서비스',
+    desc: '생각과 할 일을 간편하게 기록하는 메모 앱입니다. 계정을 통해 여러 기기에서 메모를 이어서 확인할 수 있습니다.',
+    tags: ['메모', '계정 동기화', 'PWA'], a: '#e6b64c', b: '#f6dc80',
+  },
+  {
+    name: '한눈에 주식', en: 'Stockboard', url: 'https://jwh781101-ship-it.github.io/stockboard/', linkLabel: '한눈에 주식 열기', state: '공개 서비스',
+    desc: '관심 종목과 투자 현황을 한눈에 살펴볼 수 있도록 만든 주식 관리 앱입니다.',
+    tags: ['관심 종목', '투자 현황', '모바일 웹'], a: '#42b99a', b: '#66a8f6',
+  },
+  {
+    name: '운동 코치', en: 'Morning Coach', url: 'https://jwh781101-ship-it.github.io/morning-coach/', linkLabel: '운동 코치 열기', state: '공개 서비스',
+    desc: '운동을 쉽게 시작하고 꾸준히 이어갈 수 있도록 돕는 모바일 운동 도우미입니다.',
+    tags: ['운동 안내', '모바일 웹', '생활 도구'], a: '#ec735d', b: '#ffb466',
+  },
+  {
+    name: '게임 허브', en: 'Game Hub', url: 'https://script.google.com/macros/s/AKfycbxul94SBRdzluRNEiDFYcbet_rXecijCcsO6RO-UigHnnNj8tw8-wdxmidKB7rC27ov-w/exec', linkLabel: '게임 허브 열기', state: '공개 서비스',
+    desc: '직접 만든 캐주얼 게임들을 모아 즐기고 기록과 순위를 살펴볼 수 있는 게임 허브입니다.',
+    tags: ['캐주얼 게임', '랭킹', '웹 게임'], a: '#a075ef', b: '#f59ac5',
+  },
+  {
     name: '노조 · 업무 자동화 툴',
     en: 'Operations Toolkit',
     url: null,
@@ -426,14 +446,13 @@ export default function CompanyLanding() {
                 소프트웨어 제품 스튜디오 · Since 2026
               </span>
               <h1 className="wm-h1 wm-reveal" style={{ '--d': '80ms' }}>
-                반복되는 업무를,
+                좋은 아이디어를
                 <br />
-                <span className="wm-grad">제품이 되게</span> 만듭니다.
+                <span className="wm-grad">쓸 수 있는 제품</span>으로.
               </h1>
               <p className="wm-lead wm-reveal" style={{ '--d': '160ms' }}>
-                워니메이커스는 AI 기반 SaaS를 직접 기획하고 만들어 운영하는 소프트웨어 스튜디오입니다.
-                자체 서비스를 돌리며 검증한 설계·개발·운영 방식을 그대로 홈페이지, 조직 운영 시스템,
-                업무 자동화와 AI 앱에 적용합니다.
+                홈페이지부터 업무 시스템, AI 앱까지.
+                워니메이커스가 직접 기획하고 만들며 운영합니다.
               </p>
               <div className="wm-cta wm-reveal" style={{ '--d': '240ms' }}>
                 <a
@@ -451,14 +470,9 @@ export default function CompanyLanding() {
               </p>
             </div>
 
-            <div className="wm-hero-visual wm-reveal" style={{ '--d': '200ms' }}>
-              <Terminal />
-              <div className="wm-float wm-float-a">
-                <span className="wm-pulse" /> 3개 서비스 정상 응답
-              </div>
-              <div className="wm-float wm-float-b">Next.js · Vercel · Supabase</div>
-            </div>
+
           </div>
+          <span className="wm-photo-credit">이해를 돕기 위한 참고 이미지 · Unsplash</span>
         </section>
 
         {/* ---------------- Stats ---------------- */}
@@ -467,9 +481,9 @@ export default function CompanyLanding() {
             <div className="wm-stats wm-reveal">
               <div className="wm-stat">
                 <div className="wm-stat-n">
-                  <Counter to={4} suffix="종" />
+                  <Counter to={PRODUCTS.length} suffix="개" />
                 </div>
-                <p>직접 기획·개발·운영 중인 자체 서비스</p>
+                <p>직접 기획하고 개발한 제품과 도구</p>
               </div>
               <div className="wm-stat">
                 <div className="wm-stat-n">
@@ -544,8 +558,7 @@ export default function CompanyLanding() {
                 직접 만들고, 직접 운영합니다.
               </h2>
               <p className="wm-sec-desc">
-                외주로 끝나는 결과물이 아니라, 사용자가 매일 쓰는 제품을 스스로 굴립니다. 그 경험이
-                다음 프로젝트의 설계와 일정에 그대로 반영됩니다.
+                공부와 요리, 메모와 운동, 조직 업무까지. 일상과 현장에서 필요한 것을 직접 만들었습니다.
               </p>
             </div>
 
@@ -1050,4 +1063,35 @@ const CSS = `
   .wm-root *,.wm-root *::before,.wm-root *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0ms!important}
   .wm-reveal{opacity:1!important;transform:none!important;filter:none!important}
 }
+
+/* 실사 중심 회사 소개 화면 */
+.wm-bg{display:none}
+.wm-nav{background:rgba(10,23,20,.94)}
+.wm-logo-mark{background:#d7f5b0;color:#14221b;border-radius:4px;box-shadow:none}
+.wm-btn{background:#d7f5b0;color:#14221b;box-shadow:none;border-radius:4px}
+.wm-btn-ghost{background:rgba(10,20,18,.3);color:#fff;border:1px solid rgba(255,255,255,.7)}
+.wm-hero{min-height:calc(100svh - 70px);display:flex;align-items:center;padding:100px 0 110px;background:linear-gradient(90deg,rgba(5,15,15,.88),rgba(5,15,15,.38)),linear-gradient(0deg,rgba(4,13,12,.65),transparent 48%),url('https://images.unsplash.com/photo-1606857521015-7f9fcf423740?fm=jpg&q=80&w=2000') center/cover no-repeat}
+.wm-hero-in{display:block}
+.wm-hero-copy{max-width:710px}
+.wm-badge{border:0;padding:0;background:none;color:#d7f5b0;letter-spacing:.08em}
+.wm-h1{font-size:clamp(2.7rem,6.6vw,5.8rem);line-height:1.16;letter-spacing:-.065em}
+.wm-grad{background:none;color:#d7f5b0;-webkit-text-fill-color:#d7f5b0}
+.wm-lead{color:#f2f5ef;font-size:18px;max-width:570px}
+.wm-micro,.wm-micro a{color:#e7eee8}
+.wm-stats-sec{background:#111c19;padding:34px 0}
+#capabilities{background:#f2f2eb;color:#19251e}
+#capabilities .wm-eyebrow{color:#4f7059}
+#capabilities .wm-grad-soft{background:none;color:#506b58;-webkit-text-fill-color:#506b58}
+#capabilities .wm-sec-desc,#capabilities .wm-cap-desc{color:#536159}
+#capabilities .wm-caps{gap:1px;background:#cdd5cb}
+#capabilities .wm-cap{background:#f2f2eb;border:0;border-radius:0;box-shadow:none}
+#capabilities .wm-cap-sub{color:#687c6e}
+#capabilities .wm-cap-ico{background:#e0e9db;color:#456950;border-color:#cbd8c8;box-shadow:none}
+#capabilities .wm-cap-num{color:rgba(28,55,37,.08)}
+#capabilities .wm-chips li{background:#e9eee6;border-color:#d0dacf;color:#425e4a}
+@media(max-width:760px){.wm-hero{min-height:calc(90svh - 70px);padding:80px 0}.wm-lead{font-size:16px}.wm-h1{font-size:clamp(2.3rem,10vw,3.3rem)}}
+
+.wm-root a.wm-btn{color:#14221b}
+.wm-root a.wm-btn-ghost{color:#fff}
+.wm-photo-credit{position:absolute;right:28px;bottom:18px;font-size:11px;color:#fff;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:3px}
 `;
