@@ -6,10 +6,10 @@ export const metadata = {
   description: '사진으로 만드는 나만의 학습 문제. 공부할수록 성장하는 학습 메이트와 함께해요.',
   manifest: '/manifest.webmanifest',
   icons: { icon: '/quiz-favicon.png', apple: '/quiz-apple.png' },
-  appleWebApp: { capable: true, title: 'AI시험도우미', statusBarStyle: 'default' },
+  appleWebApp: { capable: true, title: 'AI시험도우미', statusBarStyle: 'black' },
 };
 
-export const viewport = { themeColor: '#f6f7fb' };
+export const viewport = { themeColor: '#0a1714' };
 
 export default function RootLayout({ children }) {
   return (
