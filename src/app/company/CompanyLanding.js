@@ -472,6 +472,7 @@ export default function CompanyLanding() {
 
 
           </div>
+          <span className="wm-photo-credit">이해를 돕기 위한 참고 이미지 · Unsplash</span>
         </section>
 
         {/* ---------------- Stats ---------------- */}
@@ -1089,4 +1090,8 @@ const CSS = `
 #capabilities .wm-cap-num{color:rgba(28,55,37,.08)}
 #capabilities .wm-chips li{background:#e9eee6;border-color:#d0dacf;color:#425e4a}
 @media(max-width:760px){.wm-hero{min-height:calc(90svh - 70px);padding:80px 0}.wm-lead{font-size:16px}.wm-h1{font-size:clamp(2.3rem,10vw,3.3rem)}}
+
+.wm-root a.wm-btn{color:#14221b}
+.wm-root a.wm-btn-ghost{color:#fff}
+.wm-photo-credit{position:absolute;right:28px;bottom:18px;font-size:11px;color:#fff;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:3px}
 `;
