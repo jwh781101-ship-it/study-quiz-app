@@ -381,3 +381,26 @@ input,textarea,select{font-weight:500}
 
 .row.chips>*{flex:0 1 auto}
 .row.chips .choice{min-width:0;line-height:1.4;word-break:keep-all}
+
+/* 상단 로그인 버튼과 로그인 시트 */
+.topin{flex-wrap:wrap;gap:6px 10px}
+.top-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.top-login{min-height:44px;border:0;border-radius:12px;padding:9px 16px;background:#4c63df;color:#fff;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
+@media(max-width:380px){.top-login{padding:9px 12px}.top-actions{gap:6px}}
+.login-sheet{position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center}
+.login-sheet-body{width:min(100%,520px);max-height:92vh;overflow:auto;background:#fff;color:#18202f;border-radius:22px 22px 0 0;padding:18px 18px calc(26px + env(safe-area-inset-bottom))}
+.login-sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.login-sheet-head h2{margin:0;font-size:20px}
+@media(min-width:761px){.login-sheet{align-items:center}.login-sheet-body{border-radius:22px}}
+/* 나의 공부 설정의 테마 고르기 */
+.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(min-width:561px){.theme-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.theme-opt{position:relative;text-align:left;display:flex;flex-direction:column;gap:4px;padding:10px;border:2px solid #e1e6f0;border-radius:16px;background:#fff;color:#18202f;min-height:44px;cursor:pointer}
+.theme-opt.on{border-color:#4c63df;box-shadow:0 0 0 3px rgba(76,99,223,.14)}
+.theme-opt b{font-size:15px}
+.theme-opt small{font-size:12px;color:#586477;line-height:1.35}
+.theme-swatch{display:flex;align-items:flex-end;height:48px;border-radius:10px;overflow:hidden;background:var(--s0);margin-bottom:4px}
+.theme-swatch i{flex:1;height:62%}
+.theme-swatch i:nth-child(1){background:var(--s1)}
+.theme-swatch i:nth-child(2){background:var(--s2)}
+.theme-check{position:absolute;top:8px;right:8px;font-size:11px;font-weight:800;color:#fff;background:#4c63df;border-radius:999px;padding:2px 8px}
