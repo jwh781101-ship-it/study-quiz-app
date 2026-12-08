@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from './supabase';
 import { checkUsername, checkPassword, normalizeUsername, usernameToEmail, isIdAccountEmail, looksLikeEmail, normalizeEmail, checkEmail } from './lib/account-id';
 
-const box = { marginTop: 14, paddingTop: 14, borderTop: '1px solid #e3e8f4' };
+const box = { marginTop: 14, paddingTop: 14, borderTop: '1px solid #deecdb' };
 const tabRow = { display: 'flex', gap: 8, marginBottom: 12 };
 
 export function LoginPanel({ onMessage }) {
@@ -106,8 +106,8 @@ export function LoginPanel({ onMessage }) {
         {notice && <p className="muted" role="status">{notice}</p>}
         <button className="primary" type="submit" disabled={busy} style={{ marginTop: 10 }}>{busy ? '잠시만요...' : mode === 'signup' ? '아이디 만들고 시작하기' : mode === 'reset' ? '재설정 메일 받기' : '로그인'}</button>
       </form>
-      {mode === 'login' ? <p className="muted" style={{ margin: '10px 0 0' }}><button type="button" className="linkish" onClick={() => switchMode('reset')} style={{ border: 0, background: 'none', padding: 0, color: '#334e7d', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}>비밀번호를 잊었나요?</button></p>
-        : mode === 'reset' ? <p className="muted" style={{ margin: '10px 0 0' }}><button type="button" className="linkish" onClick={() => switchMode('login')} style={{ border: 0, background: 'none', padding: 0, color: '#334e7d', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}>로그인으로 돌아가기</button></p>
+      {mode === 'login' ? <p className="muted" style={{ margin: '10px 0 0' }}><button type="button" className="linkish" onClick={() => switchMode('reset')} style={{ border: 0, background: 'none', padding: 0, color: '#2e5642', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}>비밀번호를 잊었나요?</button></p>
+        : mode === 'reset' ? <p className="muted" style={{ margin: '10px 0 0' }}><button type="button" className="linkish" onClick={() => switchMode('login')} style={{ border: 0, background: 'none', padding: 0, color: '#2e5642', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}>로그인으로 돌아가기</button></p>
         : null}
       {mode === 'login' && <p className="muted" style={{ margin: '6px 0 0' }}>구글로 만든 계정도 위에 이메일을 넣어 비밀번호로 들어올 수 있어요. 비밀번호를 만든 적이 없다면 Google로 로그인해 주세요.</p>}
     </div>

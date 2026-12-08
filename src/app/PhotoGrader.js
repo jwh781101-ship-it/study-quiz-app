@@ -195,28 +195,28 @@ export default function PhotoGrader({ onBack }) {
       @keyframes photo-grader-draw { to { stroke-dashoffset: 0; } }
       .photo-grader-mark { stroke-dasharray: 100; stroke-dashoffset: 100; animation: photo-grader-draw .7s ease-out forwards; }
       @media (prefers-reduced-motion: reduce) { .photo-grader-mark { animation: none; stroke-dashoffset: 0; } }
-      .grade-sheet { position: relative; width: 100%; line-height: 0; margin: 14px 0 6px; border: 1px solid #e1e5ed; border-radius: 14px; overflow: hidden; background: #fff; }
+      .grade-sheet { position: relative; width: 100%; line-height: 0; margin: 14px 0 6px; border: 1px solid #e0e7df; border-radius: 14px; overflow: hidden; background: #fff; }
       .grade-sheet img { display: block; width: 100%; height: auto; }
       .grade-sheet svg { position: absolute; inset: 0; width: 100%; height: 100%; }
       .grade-head { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
       .grade-head h2 { margin: 0 0 4px; }
       .grade-save { flex: none; min-height: 44px; padding: 0 14px; font-size: 13px; }
       .grade-summary { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 10px 0 2px; font-size: 13px; font-weight: 700; color: #b31822; background: #fdeff0; border: 1px solid #f6d4d7; border-radius: 10px; padding: 7px 11px; }
-      .grade-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #515d70; margin: 8px 0 0; }
+      .grade-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #4f6057; margin: 8px 0 0; }
       .grade-legend b { color: #b31822; font-size: 15px; margin-right: 3px; }
       .grade-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 9px; }
-      .grade-row { width: 100%; text-align: left; background: #fff; border: 1px solid #e1e5ed; border-radius: 14px; padding: 13px 14px; font: inherit; color: inherit; display: grid; gap: 4px; min-height: 0; }
+      .grade-row { width: 100%; text-align: left; background: #fff; border: 1px solid #e0e7df; border-radius: 14px; padding: 13px 14px; font: inherit; color: inherit; display: grid; gap: 4px; min-height: 0; }
       .grade-row:hover { border-color: #d9a6aa; }
       .grade-row.on { border-color: ${MARK_COLOR}; background: #fff7f7; box-shadow: 0 0 0 2px rgba(207,31,42,.12); }
       .grade-row-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .grade-row-head strong { font-size: 15px; }
-      .grade-tag { font-size: 12px; font-weight: 700; border-radius: 8px; padding: 3px 8px; background: #eef0f5; color: #374357; }
+      .grade-tag { font-size: 12px; font-weight: 700; border-radius: 8px; padding: 3px 8px; background: #eef1ec; color: #36463e; }
       .grade-tag.correct { background: #fdecee; color: #b31822; }
-      .grade-tag.incorrect, .grade-tag.unanswered { background: #f4f5f8; color: #374357; }
+      .grade-tag.incorrect, .grade-tag.unanswered { background: #f4f6f3; color: #36463e; }
       .grade-tag.unclear { background: #fff4e2; color: #8a5a12; }
       .grade-answer { font-size: 12px; font-weight: 700; color: #b31822; margin-left: auto; }
-      .grade-line { font-size: 14px; color: #3a465a; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
-      .grade-explain { color: #515d70; }
+      .grade-line { font-size: 14px; color: #394941; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .grade-explain { color: #4f6057; }
       .grade-hint { font-size: 12px; color: #7a4b50; font-weight: 600; }
       .grade-notice { font-size: 12px; color: #7a4b50; line-height: 1.5; }
     `}</style>

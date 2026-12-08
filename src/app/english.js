@@ -41,15 +41,15 @@ function loadPack(name) {
 
 const CSS = `
   .eng-root, .eng-root * { box-sizing: border-box; }
-  .eng-root { color:#1e293b; line-height:1.6; overflow-wrap:anywhere; }
+  .eng-root { color:#1e2c25; line-height:1.6; overflow-wrap:anywhere; }
   .eng-root button, .eng-root input { font-family:inherit; }
   .eng-root button { min-height:44px; min-width:44px; }
-  .eng-root button:focus-visible, .eng-root input:focus-visible { outline:3px solid #4f46e5 !important; outline-offset:3px; }
+  .eng-root button:focus-visible, .eng-root input:focus-visible { outline:3px solid #2c5a40 !important; outline-offset:3px; }
   .eng-root input { min-width:0; font-size:16px !important; }
   .eng-root p { line-height:1.65; }
-  .eng-root .eng-toggle { border:0; background:transparent; color:#4338ca; cursor:pointer; font-weight:700; text-align:left; padding:8px 4px; }
-  .eng-root .eng-tabs { scrollbar-width:thin; scrollbar-color:#a5b4fc transparent; }
-  .eng-root .card { background:#fff; border:1px solid #e2e8f0; border-radius:18px; padding:20px; box-shadow:0 8px 24px rgba(30,41,59,0.05); margin-bottom:12px; }
+  .eng-root .eng-toggle { border:0; background:transparent; color:#305945; cursor:pointer; font-weight:700; text-align:left; padding:8px 4px; }
+  .eng-root .eng-tabs { scrollbar-width:thin; scrollbar-color:#8fc3a9 transparent; }
+  .eng-root .card { background:#fff; border:1px solid #e2eae0; border-radius:18px; padding:20px; box-shadow:0 8px 24px rgba(30,44,37,0.05); margin-bottom:12px; }
   .eng-btn { border:none; border-radius:12px; cursor:pointer; font-family:inherit; transition:all 0.15s; }
   .eng-btn:active { transform:scale(0.97); }
   .eng-notice { display:flex; flex-direction:column; align-items:stretch; gap:10px; padding:14px 16px; border-radius:14px; margin-bottom:12px; font-size:13px; line-height:1.6; }
@@ -76,7 +76,7 @@ function SpeakButton({ text }) {
     window.speechSynthesis.speak(utterance);
   };
   return (
-    <button type="button" onClick={speak} aria-label={`영어 발음 듣기: ${text}`} className="eng-btn" style={{ width:32, height:32, background:speaking?"#dbeafe":"#eff6ff", border:`1.5px solid ${speaking?"#3b82f6":"#bfdbfe"}`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:15, flexShrink:0 }}>
+    <button type="button" onClick={speak} aria-label={`영어 발음 듣기: ${text}`} className="eng-btn" style={{ width:32, height:32, background:speaking?"#dfecdc":"#f2f7ef", border:`1.5px solid ${speaking?"#2c5a40":"#c8dfc3"}`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:15, flexShrink:0 }}>
       {speaking ? "🔊" : "🔈"}
     </button>
   );
@@ -87,7 +87,7 @@ function Notice({ tone = "info", title, children, actionLabel, onAction }) {
     ? { background:"#fef2f2", border:"1px solid #fecaca", color:"#b91c1c" }
     : tone === "warn"
       ? { background:"#fffbeb", border:"1px solid #fde68a", color:"#92400e" }
-      : { background:"#eef2ff", border:"1px solid #d6dcff", color:"#3730a3" };
+      : { background:"#eef4eb", border:"1px solid #cfe3cb", color:"#284a39" };
   return (
     <div className="eng-notice" role={tone === "error" ? "alert" : "status"} style={palette}>
       <div>
@@ -242,22 +242,22 @@ export default function EnglishLearning({ onBack }) {
   const grammarRight = grammarPack ? grammarPack.exercises.filter((ex, i) => grammarAnswerMatches(fillAnswers[i], ex.answer, ex.answers)).length : 0;
 
   return (
-    <div className="eng-root" style={{ minHeight:"100vh", background:"#f1f5f9", fontFamily:"'Noto Sans KR','Apple SD Gothic Neo',sans-serif", paddingBottom:40 }}>
+    <div className="eng-root" style={{ minHeight:"100vh", background:"#f2f5f0", fontFamily:"'Noto Sans KR','Apple SD Gothic Neo',sans-serif", paddingBottom:40 }}>
       <style>{CSS}</style>
 
-      <div style={{ background:"#fff", borderBottom:"1px solid #e2e8f0", padding:"16px 20px 14px", position:"sticky", top:0, zIndex:100 }}>
+      <div style={{ background:"#fff", borderBottom:"1px solid #e2eae0", padding:"16px 20px 14px", position:"sticky", top:0, zIndex:100 }}>
         <div style={{ maxWidth:640, margin:"0 auto", display:"flex", alignItems:"center", gap:12 }}>
-          <button type="button" onClick={onBack} aria-label="뒤로 가기" style={{ width:36, height:36, borderRadius:10, border:"1.5px solid #cbd5e1", background:"#fff", cursor:"pointer", fontSize:18 }}>←</button>
-          <div style={{ width:38, height:38, borderRadius:12, background:"linear-gradient(135deg,#3b82f6,#4f46e5)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:20 }}>🇺🇸</div>
+          <button type="button" onClick={onBack} aria-label="뒤로 가기" style={{ width:36, height:36, borderRadius:10, border:"1.5px solid #c9d7d0", background:"#fff", cursor:"pointer", fontSize:18 }}>←</button>
+          <div style={{ width:38, height:38, borderRadius:12, background:"linear-gradient(135deg,#2c5a40,#2c5a40)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:20 }}>🇺🇸</div>
           <div>
-            <h1 style={{ margin:0, fontSize:17, fontWeight:800, color:"#1e293b" }}>영어 학습</h1>
-            <p style={{ margin:0, fontSize:11, color:"#64748b" }}>{today} · AI 0회</p>
+            <h1 style={{ margin:0, fontSize:17, fontWeight:800, color:"#1e2c25" }}>영어 학습</h1>
+            <p style={{ margin:0, fontSize:11, color:"#62786d" }}>{today} · AI 0회</p>
             <UsageBadge style={{ marginTop:4 }} />
           </div>
           {quizTotal > 0 && (
-            <div style={{ marginLeft:"auto", background:"#eef2ff", borderRadius:12, padding:"4px 12px", display:"flex", alignItems:"center", gap:4 }}>
+            <div style={{ marginLeft:"auto", background:"#eef4eb", borderRadius:12, padding:"4px 12px", display:"flex", alignItems:"center", gap:4 }}>
               <span style={{ fontSize:14 }}>🏆</span>
-              <span style={{ fontSize:13, fontWeight:800, color:"#4f46e5" }}>{quizScore}/{quizTotal}</span>
+              <span style={{ fontSize:13, fontWeight:800, color:"#2c5a40" }}>{quizScore}/{quizTotal}</span>
             </div>
           )}
         </div>
@@ -266,11 +266,11 @@ export default function EnglishLearning({ onBack }) {
       <div style={{ maxWidth:640, margin:"0 auto", padding:"16px 16px 0" }}>
 
         <div className="card" style={{ padding:"14px 16px" }}>
-          <p style={{ margin:"0 0 10px", fontSize:12, fontWeight:800, color:"#64748b", textTransform:"uppercase", letterSpacing:1 }}>레벨 선택</p>
+          <p style={{ margin:"0 0 10px", fontSize:12, fontWeight:800, color:"#62786d", textTransform:"uppercase", letterSpacing:1 }}>레벨 선택</p>
           <div className="eng-levels" role="group" aria-label="레벨 선택" style={{ display:"flex", gap:8 }}>
             {LEVELS.map(item => (
               <button key={item.id} type="button" aria-pressed={level===item.id} onClick={()=>chooseLevel(item.id)} className="eng-btn"
-                style={{ flex:1, padding:"10px 8px", background:level===item.id?item.bg:"#f8fafc", border:`2px solid ${level===item.id?item.color:"transparent"}`, color:level===item.id?item.color:"#64748b", textAlign:"center" }}>
+                style={{ flex:1, padding:"10px 8px", background:level===item.id?item.bg:"#f8faf7", border:`2px solid ${level===item.id?item.color:"transparent"}`, color:level===item.id?item.color:"#62786d", textAlign:"center" }}>
                 <div style={{ fontSize:20, marginBottom:2 }}>{item.emoji}</div>
                 <div style={{ fontSize:13, fontWeight:800 }}>{item.label}</div>
                 <div style={{ fontSize:10, opacity:0.7 }}>{item.desc}</div>
@@ -279,10 +279,10 @@ export default function EnglishLearning({ onBack }) {
           </div>
         </div>
 
-        <nav className="eng-tabs" aria-label="영어 학습 메뉴" style={{ display:"flex", gap:4, background:"#fff", border:"1px solid #e2e8f0", borderRadius:16, padding:5, marginBottom:14, boxShadow:"0 8px 24px rgba(30,41,59,0.05)", overflowX:"auto" }}>
+        <nav className="eng-tabs" aria-label="영어 학습 메뉴" style={{ display:"flex", gap:4, background:"#fff", border:"1px solid #e2eae0", borderRadius:16, padding:5, marginBottom:14, boxShadow:"0 8px 24px rgba(30,44,37,0.05)", overflowX:"auto" }}>
           {TABS.map(tab => (
             <button key={tab.id} type="button" aria-pressed={activeTab===tab.id} onClick={()=>openTab(tab.id)} className="eng-btn"
-              style={{ flex:"1 0 auto", padding:"8px 10px", fontSize:11, fontWeight:activeTab===tab.id?800:500, background:activeTab===tab.id?"#4f46e5":"transparent", color:activeTab===tab.id?"#fff":"#64748b", textAlign:"center", minWidth:56 }}>
+              style={{ flex:"1 0 auto", padding:"8px 10px", fontSize:11, fontWeight:activeTab===tab.id?800:500, background:activeTab===tab.id?"#2c5a40":"transparent", color:activeTab===tab.id?"#fff":"#62786d", textAlign:"center", minWidth:56 }}>
               <div style={{ fontSize:16 }}>{tab.label}</div>
               <div>{tab.id==="bookmarks"&&bookmarks.length>0 ? `${tab.name}(${bookmarks.length})` : tab.name}</div>
             </button>
@@ -296,26 +296,26 @@ export default function EnglishLearning({ onBack }) {
         {activeTab==="words" && (
           <div className="fade-up">
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, marginBottom:10, flexWrap:"wrap" }}>
-              <p style={{ margin:0, fontSize:13, color:"#475569", fontWeight:700 }}>
+              <p style={{ margin:0, fontSize:13, color:"#46584f", fontWeight:700 }}>
                 {topic ? `${topic.emoji} ${topic.title} · ${lv.emoji} ${lv.label} ${words.length}단어` : "오늘의 단어"}
               </p>
               <div style={{ display:"flex", gap:6 }}>
-                <button type="button" onClick={nextTopic} className="eng-btn" style={{ padding:"6px 12px", background:"#eef2ff", color:"#4f46e5", fontSize:12, fontWeight:700 }}>🔄 다른 주제</button>
+                <button type="button" onClick={nextTopic} className="eng-btn" style={{ padding:"6px 12px", background:"#eef4eb", color:"#2c5a40", fontSize:12, fontWeight:700 }}>🔄 다른 주제</button>
               </div>
             </div>
             {!topic && loading === "words" && <Notice>학습 자료를 불러오는 중…</Notice>}
             {words.map((word, i) => (
-              <div key={word.word} className="card fade-up" style={{ cursor:"pointer", border:`1.5px solid ${expandedWord===i?lv.color:"#e2e8f0"}`, background:expandedWord===i?lv.bg:"#fff" }}
+              <div key={word.word} className="card fade-up" style={{ cursor:"pointer", border:`1.5px solid ${expandedWord===i?lv.color:"#e2eae0"}`, background:expandedWord===i?lv.bg:"#fff" }}
                 onClick={()=>setExpandedWord(expandedWord===i?-1:i)}>
                 <div style={{ display:"flex", alignItems:"center", gap:12 }}>
                   <div style={{ width:36, height:36, borderRadius:10, background:lv.bg, display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, fontWeight:900, color:lv.color, flexShrink:0 }}>{i+1}</div>
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap" }}>
-                      <span style={{ fontSize:18, fontWeight:900, color:"#1e293b" }}>{word.word}</span>
-                      {word.pos && <span style={{ fontSize:11, background:"#f1f5f9", color:"#475569", borderRadius:6, padding:"2px 6px", fontWeight:700 }}>{word.pos}</span>}
+                      <span style={{ fontSize:18, fontWeight:900, color:"#1e2c25" }}>{word.word}</span>
+                      {word.pos && <span style={{ fontSize:11, background:"#f2f5f0", color:"#46584f", borderRadius:6, padding:"2px 6px", fontWeight:700 }}>{word.pos}</span>}
                       <SpeakButton text={word.word} />
                     </div>
-                    <p style={{ margin:0, fontSize:13, color:"#475569", fontWeight:600 }}>{word.meaning}</p>
+                    <p style={{ margin:0, fontSize:13, color:"#46584f", fontWeight:600 }}>{word.meaning}</p>
                   </div>
                   <button type="button" aria-label={`${word.word} ${isBookmarked(word)?"단어장에서 삭제":"단어장에 저장"}`} aria-pressed={isBookmarked(word)} onClick={e=>{e.stopPropagation();saveBookmark(word);}} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", flexShrink:0 }}>
                     {isBookmarked(word)?"⭐":"☆"}
@@ -325,23 +325,23 @@ export default function EnglishLearning({ onBack }) {
                 {expandedWord===i && (
                   <div style={{ marginTop:10, paddingTop:10, borderTop:`1px solid ${lv.color}33` }} className="fade-up">
                     <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:4 }}>
-                      <p style={{ margin:0, fontSize:13, color:"#475569", fontStyle:"italic", flex:1 }}>{word.example}</p>
+                      <p style={{ margin:0, fontSize:13, color:"#46584f", fontStyle:"italic", flex:1 }}>{word.example}</p>
                       <SpeakButton text={word.example} />
                     </div>
-                    <p style={{ margin:0, fontSize:12, color:"#64748b" }}>{word.example_kr}</p>
+                    <p style={{ margin:0, fontSize:12, color:"#62786d" }}>{word.example_kr}</p>
                   </div>
                 )}
               </div>
             ))}
-            {topic && <p style={{ fontSize:12, color:"#64748b", textAlign:"center", margin:"4px 0 12px" }}>{topics.length}개 주제 × 4레벨 × 8단어 · 총 640단어를 미리 담아 두었어요.</p>}
+            {topic && <p style={{ fontSize:12, color:"#62786d", textAlign:"center", margin:"4px 0 12px" }}>{topics.length}개 주제 × 4레벨 × 8단어 · 총 640단어를 미리 담아 두었어요.</p>}
           </div>
         )}
 
         {activeTab==="talk" && (
           <div className="fade-up">
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, marginBottom:10, flexWrap:"wrap" }}>
-              <p style={{ margin:0, fontSize:13, color:"#475569" }}>소리 내어 따라해보세요! 🎤</p>
-              <button type="button" onClick={nextSituation} className="eng-btn" style={{ padding:"6px 12px", background:"#eef2ff", color:"#4f46e5", fontSize:12, fontWeight:700 }}>🔄 다른 상황</button>
+              <p style={{ margin:0, fontSize:13, color:"#46584f" }}>소리 내어 따라해보세요! 🎤</p>
+              <button type="button" onClick={nextSituation} className="eng-btn" style={{ padding:"6px 12px", background:"#eef4eb", color:"#2c5a40", fontSize:12, fontWeight:700 }}>🔄 다른 상황</button>
             </div>
             {!situation && loading === "talks" && <Notice>회화 자료를 불러오는 중…</Notice>}
             {situation && (
@@ -351,9 +351,9 @@ export default function EnglishLearning({ onBack }) {
                     <span style={{ fontSize:20 }}>{situation.emoji}</span>
                     <span style={{ fontSize:14, fontWeight:800, color:lv.color }}>{situation.title}</span>
                   </div>
-                  <p style={{ margin:"0 0 6px", fontSize:13, color:"#475569" }}>{situation.desc}</p>
+                  <p style={{ margin:"0 0 6px", fontSize:13, color:"#46584f" }}>{situation.desc}</p>
                   <div style={{ background:"rgba(255,255,255,0.7)", borderRadius:10, padding:"6px 10px" }}>
-                    <span style={{ fontSize:11, color:"#64748b" }}>💡 포인트: </span>
+                    <span style={{ fontSize:11, color:"#62786d" }}>💡 포인트: </span>
                     <span style={{ fontSize:11, color:lv.color, fontWeight:700 }}>{talkPack?.level_hint}</span>
                   </div>
                 </div>
@@ -363,15 +363,15 @@ export default function EnglishLearning({ onBack }) {
                     return (
                       <div key={i} className="talk-bubble" style={{ marginBottom:16, display:"flex", flexDirection:"column", alignItems:isA?"flex-start":"flex-end" }}>
                         <div style={{ display:"flex", alignItems:"flex-end", gap:8, flexDirection:isA?"row":"row-reverse", maxWidth:"100%" }}>
-                          <div style={{ width:32, height:32, borderRadius:"50%", background:isA?"#4f46e5":"#10b981", display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, color:"#fff", fontWeight:800, flexShrink:0 }}>{line.speaker}</div>
+                          <div style={{ width:32, height:32, borderRadius:"50%", background:isA?"#2c5a40":"#10b981", display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, color:"#fff", fontWeight:800, flexShrink:0 }}>{line.speaker}</div>
                           <div style={{ maxWidth:"78%" }}>
-                            <div style={{ background:isA?"#eef2ff":"#ecfdf5", borderRadius:isA?"4px 16px 16px 16px":"16px 4px 16px 16px", padding:"10px 14px", marginBottom:4 }}>
+                            <div style={{ background:isA?"#eef4eb":"#ecfdf5", borderRadius:isA?"4px 16px 16px 16px":"16px 4px 16px 16px", padding:"10px 14px", marginBottom:4 }}>
                               <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:4 }}>
-                                <p style={{ margin:0, fontSize:15, fontWeight:700, color:"#1e293b", flex:1 }}>{line.en}</p>
+                                <p style={{ margin:0, fontSize:15, fontWeight:700, color:"#1e2c25", flex:1 }}>{line.en}</p>
                                 <SpeakButton text={line.en} />
                               </div>
                               <p style={{ margin:0, fontSize:12, color:"#777" }}>{line.kr}</p>
-                              {line.key && <span style={{ display:"inline-block", marginTop:6, fontSize:11, background:isA?"#c7d2fe":"#a7f3d0", color:isA?"#4338ca":"#065f46", padding:"2px 8px", borderRadius:20, fontWeight:700 }}>📌 {line.key}</span>}
+                              {line.key && <span style={{ display:"inline-block", marginTop:6, fontSize:11, background:isA?"#c1dbbc":"#a7f3d0", color:isA?"#305945":"#065f46", padding:"2px 8px", borderRadius:20, fontWeight:700 }}>📌 {line.key}</span>}
                             </div>
                           </div>
                         </div>
@@ -379,7 +379,7 @@ export default function EnglishLearning({ onBack }) {
                     );
                   })}
                   {shownLines < lines.length && (
-                    <button type="button" onClick={revealLine} className="eng-btn" style={{ width:"100%", padding:"12px", background:"#f8fafc", color:"#4f46e5", fontSize:14, fontWeight:700, marginTop:8 }}>
+                    <button type="button" onClick={revealLine} className="eng-btn" style={{ width:"100%", padding:"12px", background:"#f8faf7", color:"#2c5a40", fontSize:14, fontWeight:700, marginTop:8 }}>
                       다음 대사 보기 ({shownLines}/{lines.length}) →
                     </button>
                   )}
@@ -390,7 +390,7 @@ export default function EnglishLearning({ onBack }) {
                     </div>
                   )}
                 </div>
-                <p style={{ fontSize:12, color:"#64748b", textAlign:"center", margin:"4px 0 12px" }}>20개 상황 × 4레벨 = 80편 · 모두 A의 말로 시작해요.</p>
+                <p style={{ fontSize:12, color:"#62786d", textAlign:"center", margin:"4px 0 12px" }}>20개 상황 × 4레벨 = 80편 · 모두 A의 말로 시작해요.</p>
               </div>
             )}
           </div>
@@ -399,8 +399,8 @@ export default function EnglishLearning({ onBack }) {
         {activeTab==="grammar" && (
           <div className="fade-up">
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, marginBottom:10, flexWrap:"wrap" }}>
-              <p style={{ margin:0, fontSize:13, color:"#475569" }}>규칙을 발견하는 재미! 🔍</p>
-              <button type="button" onClick={nextGrammar} className="eng-btn" style={{ padding:"6px 12px", background:"#eef2ff", color:"#4f46e5", fontSize:12, fontWeight:700 }}>🔄 다른 문법</button>
+              <p style={{ margin:0, fontSize:13, color:"#46584f" }}>규칙을 발견하는 재미! 🔍</p>
+              <button type="button" onClick={nextGrammar} className="eng-btn" style={{ padding:"6px 12px", background:"#eef4eb", color:"#2c5a40", fontSize:12, fontWeight:700 }}>🔄 다른 문법</button>
             </div>
             {!point && loading === "grammar" && <Notice>문법 자료를 불러오는 중…</Notice>}
             {grammarPack && (
@@ -410,7 +410,7 @@ export default function EnglishLearning({ onBack }) {
                     <span style={{ fontSize:24 }}>✏️</span>
                     <h3 style={{ margin:0, fontSize:18, fontWeight:900, color:lv.color }}>{grammarPack.point}</h3>
                   </div>
-                  <p style={{ margin:"0 0 14px", fontSize:14, color:"#475569" }}>{grammarPack.description}</p>
+                  <p style={{ margin:"0 0 14px", fontSize:14, color:"#46584f" }}>{grammarPack.description}</p>
                   <div className="eng-grammar-compare" style={{ display:"flex", gap:8, marginBottom:12 }}>
                     <div style={{ flex:1, background:"#fef2f2", border:"1.5px solid #fecaca", borderRadius:14, padding:"12px 14px" }}>
                       <p style={{ margin:"0 0 4px", fontSize:11, fontWeight:800, color:"#ef4444" }}>❌ 틀린 표현</p>
@@ -431,34 +431,34 @@ export default function EnglishLearning({ onBack }) {
                 </div>
 
                 <div className="card">
-                  <p style={{ margin:"0 0 14px", fontSize:14, fontWeight:800, color:"#1e293b" }}>📝 직접 써보기!</p>
+                  <p style={{ margin:"0 0 14px", fontSize:14, fontWeight:800, color:"#1e2c25" }}>📝 직접 써보기!</p>
                   {grammarPack.exercises.map((exercise, i) => {
                     const parts = exercise.sentence.split("____");
                     const userAnswer = fillAnswers[i] || "";
                     const right = grammarChecked && grammarAnswerMatches(userAnswer, exercise.answer, exercise.answers);
                     const wrong = grammarChecked && !right;
                     return (
-                      <div key={i} style={{ marginBottom:14, padding:"12px 14px", borderRadius:14, background:grammarChecked?(right?"#ecfdf5":wrong?"#fef2f2":"#f8fafc"):"#f8fafc", border:`1.5px solid ${grammarChecked?(right?"#10b981":wrong?"#ef4444":"#cbd5e1"):"#cbd5e1"}` }}>
+                      <div key={i} style={{ marginBottom:14, padding:"12px 14px", borderRadius:14, background:grammarChecked?(right?"#ecfdf5":wrong?"#fef2f2":"#f8faf7"):"#f8faf7", border:`1.5px solid ${grammarChecked?(right?"#10b981":wrong?"#ef4444":"#c9d7d0"):"#c9d7d0"}` }}>
                         <div style={{ display:"flex", alignItems:"center", flexWrap:"wrap", gap:6, marginBottom:8 }}>
-                          <span style={{ fontSize:14, color:"#1e293b", fontWeight:600 }}>{parts[0]}</span>
+                          <span style={{ fontSize:14, color:"#1e2c25", fontWeight:600 }}>{parts[0]}</span>
                           <input aria-label={`${i+1}번 빈칸 답`} value={userAnswer} onChange={e=>setFillAnswers(prev=>({...prev,[i]:e.target.value}))} disabled={fillChecked}
-                            placeholder={exercise.hint} style={{ width:110, padding:"6px 8px", border:`1.5px solid ${grammarChecked?(right?"#10b981":wrong?"#ef4444":"#cbd5e1"):"#c7d2fe"}`, borderRadius:8, fontSize:14, fontFamily:"inherit", background:"#fff", color:right?"#059669":wrong?"#ef4444":"#1e293b", outline:"none", fontWeight:grammarChecked?700:400 }} />
-                          {parts[1] && <span style={{ fontSize:14, color:"#1e293b", fontWeight:600 }}>{parts[1]}</span>}
+                            placeholder={exercise.hint} style={{ width:110, padding:"6px 8px", border:`1.5px solid ${grammarChecked?(right?"#10b981":wrong?"#ef4444":"#c9d7d0"):"#c1dbbc"}`, borderRadius:8, fontSize:14, fontFamily:"inherit", background:"#fff", color:right?"#059669":wrong?"#ef4444":"#1e2c25", outline:"none", fontWeight:grammarChecked?700:400 }} />
+                          {parts[1] && <span style={{ fontSize:14, color:"#1e2c25", fontWeight:600 }}>{parts[1]}</span>}
                         </div>
                         {grammarChecked && <p style={{ margin:0, fontSize:12, color:right?"#059669":"#ef4444", fontWeight:700 }}>{right?"✓ 정답!":`✗ 정답: ${grammarAnswers(exercise).join(" 또는 ")}`}</p>}
                       </div>
                     );
                   })}
                   {!fillChecked ? (
-                    <button type="button" onClick={()=>{setFillChecked(true);setFocusTick(t => t + 1);}} className="eng-btn" style={{ width:"100%", padding:"13px", background:"linear-gradient(135deg,#4f46e5,#6366f1)", color:"#fff", fontSize:14, fontWeight:800 }}>채점하기 ✓</button>
+                    <button type="button" onClick={()=>{setFillChecked(true);setFocusTick(t => t + 1);}} className="eng-btn" style={{ width:"100%", padding:"13px", background:"linear-gradient(135deg,#2c5a40,#2c5a40)", color:"#fff", fontSize:14, fontWeight:800 }}>채점하기 ✓</button>
                   ) : (
                     <>
-                      <p style={{ margin:"0 0 10px", textAlign:"center", fontSize:13, fontWeight:800, color:grammarRight===grammarPack.exercises.length?"#059669":"#4f46e5" }}>{grammarRight}/{grammarPack.exercises.length} 정답</p>
-                      <button type="button" onClick={()=>{setFillAnswers({});setFillChecked(false);}} className="eng-btn" style={{ width:"100%", padding:"13px", background:"#f1f2f6", color:"#475569", fontSize:14, fontWeight:700 }}>🔄 다시 풀기</button>
+                      <p style={{ margin:"0 0 10px", textAlign:"center", fontSize:13, fontWeight:800, color:grammarRight===grammarPack.exercises.length?"#059669":"#2c5a40" }}>{grammarRight}/{grammarPack.exercises.length} 정답</p>
+                      <button type="button" onClick={()=>{setFillAnswers({});setFillChecked(false);}} className="eng-btn" style={{ width:"100%", padding:"13px", background:"#f1f3ef", color:"#46584f", fontSize:14, fontWeight:700 }}>🔄 다시 풀기</button>
                     </>
                   )}
                 </div>
-                <p style={{ fontSize:12, color:"#64748b", textAlign:"center", margin:"4px 0 12px" }}>20개 문법 × 4레벨 = 80개 · 빈칸 문제 3개씩.</p>
+                <p style={{ fontSize:12, color:"#62786d", textAlign:"center", margin:"4px 0 12px" }}>20개 문법 × 4레벨 = 80개 · 빈칸 문제 3개씩.</p>
               </div>
             )}
           </div>
@@ -467,27 +467,27 @@ export default function EnglishLearning({ onBack }) {
         {activeTab==="quiz" && (
           <div className="fade-up">
             {quizTotal>0 && (
-              <div className="card" style={{ background:"linear-gradient(135deg,#eef2ff,#e0e7ff)", border:"1.5px solid #c7d2fe", padding:"14px 16px", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+              <div className="card" style={{ background:"linear-gradient(135deg,#eef4eb,#e1ebd9)", border:"1.5px solid #c1dbbc", padding:"14px 16px", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
                 <div>
-                  <p style={{ margin:0, fontSize:12, color:"#4f46e5", fontWeight:700 }}>퀴즈 점수</p>
-                  <p style={{ margin:0, fontSize:24, fontWeight:900, color:"#4338ca" }}>{quizScore} / {quizTotal}</p>
+                  <p style={{ margin:0, fontSize:12, color:"#2c5a40", fontWeight:700 }}>퀴즈 점수</p>
+                  <p style={{ margin:0, fontSize:24, fontWeight:900, color:"#305945" }}>{quizScore} / {quizTotal}</p>
                 </div>
                 <div style={{ fontSize:32 }}>{quizScore===quizTotal&&quizTotal>0?"🏆":quizScore>quizTotal/2?"😊":"💪"}</div>
               </div>
             )}
             {showStar && <div style={{ fontSize:34, textAlign:"center", animation:"starFloat 1.6s ease-out forwards" }}>⭐</div>}
             <div style={{ display:"flex", gap:6, marginBottom:10 }}>
-              <button type="button" onClick={()=>newQuiz("words")} className="eng-btn" style={{ flex:1, padding:"8px 10px", background:quizSource==="words"?"#4f46e5":"#eef2ff", color:quizSource==="words"?"#fff":"#4f46e5", fontSize:12, fontWeight:800 }}>단어 팩 퀴즈</button>
-              <button type="button" onClick={()=>newQuiz("bookmarks")} className="eng-btn" style={{ flex:1, padding:"8px 10px", background:quizSource==="bookmarks"?"#4f46e5":"#eef2ff", color:quizSource==="bookmarks"?"#fff":"#4f46e5", fontSize:12, fontWeight:800 }}>내 단어장({bookmarks.length})</button>
+              <button type="button" onClick={()=>newQuiz("words")} className="eng-btn" style={{ flex:1, padding:"8px 10px", background:quizSource==="words"?"#2c5a40":"#eef4eb", color:quizSource==="words"?"#fff":"#2c5a40", fontSize:12, fontWeight:800 }}>단어 팩 퀴즈</button>
+              <button type="button" onClick={()=>newQuiz("bookmarks")} className="eng-btn" style={{ flex:1, padding:"8px 10px", background:quizSource==="bookmarks"?"#2c5a40":"#eef4eb", color:quizSource==="bookmarks"?"#fff":"#2c5a40", fontSize:12, fontWeight:800 }}>내 단어장({bookmarks.length})</button>
             </div>
             {!quiz && !quizError && <Notice>퀴즈를 준비하고 있어요…</Notice>}
             {quiz && (
               <div className="card">
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:14, gap:8 }}>
-                  <span style={{ background:"#eef2ff", color:"#4f46e5", padding:"4px 10px", borderRadius:20, fontSize:12, fontWeight:700 }}>🎯 {quiz.direction==="meaning"?"뜻 → 단어":"단어 → 뜻"}</span>
-                  {quizAnswer && <button type="button" onClick={()=>newQuiz()} className="eng-btn" style={{ padding:"6px 12px", background:"#4f46e5", color:"#fff", fontSize:12, fontWeight:700 }}>다음 문제 →</button>}
+                  <span style={{ background:"#eef4eb", color:"#2c5a40", padding:"4px 10px", borderRadius:20, fontSize:12, fontWeight:700 }}>🎯 {quiz.direction==="meaning"?"뜻 → 단어":"단어 → 뜻"}</span>
+                  {quizAnswer && <button type="button" onClick={()=>newQuiz()} className="eng-btn" style={{ padding:"6px 12px", background:"#2c5a40", color:"#fff", fontSize:12, fontWeight:700 }}>다음 문제 →</button>}
                 </div>
-                <p style={{ margin:"0 0 16px", fontSize:16, fontWeight:800, color:"#1e293b" }}>{quiz.question}</p>
+                <p style={{ margin:"0 0 16px", fontSize:16, fontWeight:800, color:"#1e2c25" }}>{quiz.question}</p>
                 <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
                   {quiz.options.map((option, i) => {
                     const isCorrect = option === quiz.answer;
@@ -496,9 +496,9 @@ export default function EnglishLearning({ onBack }) {
                     return (
                       <button key={i} type="button" onClick={()=>answerQuiz(option)} className="eng-btn"
                         style={{ padding:"13px 16px", textAlign:"left", fontSize:14, fontWeight:isSelected||(isCorrect&&quizAnswer)?700:500,
-                          background:!quizAnswer?"#f8fafc":isCorrect?"#ecfdf5":isWrong?"#fef2f2":"#f8fafc",
-                          border:`2px solid ${!quizAnswer?"#cbd5e1":isCorrect?"#10b981":isWrong?"#ef4444":"#cbd5e1"}`,
-                          color:!quizAnswer?"#333":isCorrect?"#059669":isWrong?"#ef4444":"#64748b",
+                          background:!quizAnswer?"#f8faf7":isCorrect?"#ecfdf5":isWrong?"#fef2f2":"#f8faf7",
+                          border:`2px solid ${!quizAnswer?"#c9d7d0":isCorrect?"#10b981":isWrong?"#ef4444":"#c9d7d0"}`,
+                          color:!quizAnswer?"#333":isCorrect?"#059669":isWrong?"#ef4444":"#62786d",
                           cursor:quizAnswer?"default":"pointer", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
                         <span>{option}</span>
                         {quizAnswer&&isCorrect&&<span>✓</span>}
@@ -514,7 +514,7 @@ export default function EnglishLearning({ onBack }) {
                 )}
               </div>
             )}
-            <p style={{ fontSize:12, color:"#64748b", textAlign:"center", margin:"4px 0 12px" }}>단어 팩과 단어장으로 브라우저에서 바로 출제 · AI 0회 · 무제한.</p>
+            <p style={{ fontSize:12, color:"#62786d", textAlign:"center", margin:"4px 0 12px" }}>단어 팩과 단어장으로 브라우저에서 바로 출제 · AI 0회 · 무제한.</p>
           </div>
         )}
 
@@ -523,15 +523,15 @@ export default function EnglishLearning({ onBack }) {
             {bookmarks.length===0 ? (
               <div className="card" style={{ textAlign:"center", padding:"48px 24px" }}>
                 <p style={{ fontSize:48, margin:"0 0 12px" }}>⭐</p>
-                <h3 style={{ margin:"0 0 8px", fontSize:18, fontWeight:800, color:"#1e293b" }}>나만의 단어장</h3>
-                <p style={{ margin:0, fontSize:13, color:"#64748b" }}>단어 옆 ☆을 눌러서 저장해보세요!</p>
+                <h3 style={{ margin:"0 0 8px", fontSize:18, fontWeight:800, color:"#1e2c25" }}>나만의 단어장</h3>
+                <p style={{ margin:0, fontSize:13, color:"#62786d" }}>단어 옆 ☆을 눌러서 저장해보세요!</p>
               </div>
             ) : (
               <>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10, gap:8, flexWrap:"wrap" }}>
-                  <p style={{ margin:0, fontSize:13, color:"#475569", fontWeight:700 }}>⭐ 저장된 단어 {bookmarks.length}개</p>
+                  <p style={{ margin:0, fontSize:13, color:"#46584f", fontWeight:700 }}>⭐ 저장된 단어 {bookmarks.length}개</p>
                   <div style={{ display:"flex", gap:6 }}>
-                    <button type="button" onClick={()=>newQuiz("bookmarks") || openTab("quiz")} className="eng-btn" style={{ padding:"6px 12px", background:"#eef2ff", color:"#4f46e5", fontSize:12, fontWeight:700 }}>내 단어로 퀴즈</button>
+                    <button type="button" onClick={()=>newQuiz("bookmarks") || openTab("quiz")} className="eng-btn" style={{ padding:"6px 12px", background:"#eef4eb", color:"#2c5a40", fontSize:12, fontWeight:700 }}>내 단어로 퀴즈</button>
                     <button type="button" onClick={()=>{setBookmarks([]); try{localStorage.setItem("englishBookmarks.v1", JSON.stringify({version:1,items:[]}));queueStudyPush();}catch{}}} className="eng-btn" style={{ padding:"6px 12px", background:"#fef2f2", color:"#ef4444", fontSize:12, fontWeight:700 }}>전체 삭제</button>
                   </div>
                 </div>
@@ -540,12 +540,12 @@ export default function EnglishLearning({ onBack }) {
                     <div style={{ display:"flex", alignItems:"center", gap:12 }}>
                       <div style={{ flex:1, minWidth:0 }}>
                         <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap" }}>
-                          <span style={{ fontSize:17, fontWeight:900, color:"#1e293b" }}>{word.word}</span>
-                          {word.pos && <span style={{ fontSize:11, background:"#f1f5f9", color:"#475569", borderRadius:6, padding:"2px 6px", fontWeight:700 }}>{word.pos}</span>}
+                          <span style={{ fontSize:17, fontWeight:900, color:"#1e2c25" }}>{word.word}</span>
+                          {word.pos && <span style={{ fontSize:11, background:"#f2f5f0", color:"#46584f", borderRadius:6, padding:"2px 6px", fontWeight:700 }}>{word.pos}</span>}
                           <SpeakButton text={word.word} />
                         </div>
-                        <p style={{ margin:"3px 0 0", fontSize:13, color:"#475569" }}>{word.meaning}</p>
-                        {word.example && <p style={{ margin:"4px 0 0", fontSize:12, color:"#64748b", fontStyle:"italic" }}>{word.example}</p>}
+                        <p style={{ margin:"3px 0 0", fontSize:13, color:"#46584f" }}>{word.meaning}</p>
+                        {word.example && <p style={{ margin:"4px 0 0", fontSize:12, color:"#62786d", fontStyle:"italic" }}>{word.example}</p>}
                       </div>
                       <button type="button" aria-label={`${word.word} 단어장에서 삭제`} onClick={()=>saveBookmark(word)} style={{ background:"none", border:"none", fontSize:22, cursor:"pointer" }}>⭐</button>
                     </div>
@@ -556,8 +556,8 @@ export default function EnglishLearning({ onBack }) {
           </div>
         )}
 
-        <div className="card" style={{ background:"#f8fafc", border:"1px dashed #cbd5e1", padding:"14px 16px", marginTop:16 }}>
-          <p style={{ margin:0, fontSize:12, color:"#475569", lineHeight:1.7 }}>
+        <div className="card" style={{ background:"#f8faf7", border:"1px dashed #c9d7d0", padding:"14px 16px", marginTop:16 }}>
+          <p style={{ margin:0, fontSize:12, color:"#46584f", lineHeight:1.7 }}>
             ℹ️ <b>AI 사용 횟수 0회</b> · 단어 640개, 회화 80편, 문법 80개를 미리 담아 둔 자료라 화면이 바로 뜨고 사용 횟수도 줄지 않아요. 발음은 브라우저 기본 음성 기능을 씁니다.
           </p>
         </div>
