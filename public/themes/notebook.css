@@ -378,3 +378,5 @@ html[data-theme="notebook"] .redpen path{stroke:#e0523d}
 html[data-theme="notebook"] .app{background:transparent}
 html[data-theme="notebook"] [style*="min-height: 100vh"]{background:transparent!important}
 html[data-theme="notebook"] [style*="position: sticky"]{border-bottom:2px solid #e4d9bd!important}
+html[data-theme="notebook"] .sound-card{background:#504636;border-color:#504636;color:#fff}
+html[data-theme="notebook"] .sound-card summary,html[data-theme="notebook"] .sound-card .snd-state.on{color:#fff}
