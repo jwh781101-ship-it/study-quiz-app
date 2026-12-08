@@ -1,5 +1,5 @@
 import { after } from 'next/server';
-import { AppError, MODEL, text, obj, str, arr, askAI, askTextAI, askTextStreamAI, SYSTEM, readBody, errorResponse, serviceDb, usage, validQuiz, balanceChoiceAnswers, MAX_QUIZ_QUESTIONS } from '../../lib/ai-server';
+import { AppError, MODEL, text, obj, str, arr, askAI, askTextAI, askTextStreamAI, SYSTEM, readBody, errorResponse, serviceDb, usage, refundUsage, validQuiz, balanceChoiceAnswers, MAX_QUIZ_QUESTIONS } from '../../lib/ai-server';
 import { jobKindFor, newJobToken, hashJobToken, createJob, finishJob, failJob, progressJob, jobErrorText, isMissingJobsTable } from '../../lib/ai-jobs';
 export const maxDuration=120;
 export const runtime='nodejs';
@@ -348,7 +348,7 @@ async function locateProblems(payload,controller){
 const JOB_DEADLINE_MS=105000;
 const TOPIC_TASK='사용자가 학습 원문 대신 주제나 출제 요청 문구만 입력했습니다. source 필드가 그 문구입니다(예: "fbi 문제 여러개 내줘"는 FBI에 대한 문제 요청). 요청한 주제로 정확히 요청 개수만큼 연습 문제를 출제하세요. 학년·과목 설정과 주제(단원) 문구에 맞춰 그 단원 범위 안에서 출제하세요. 주제가 과목 설정과 조금 달라도 거절하지 말고 입력한 주제를 우선하되 학년 수준과 난이도를 맞추세요. 널리 알려져 검증할 수 있는 사실만 쓰고 최신 수치나 논쟁이 있는 내용은 피하세요. 모든 문제의 source_quote에는 source 문구 중 일부를 그대로 넣으세요. 각 문제의 유일 정답과 모든 오답을 검산한 뒤 출제하세요. 객관식은 5지선다이고 정답 위치를 골고루 배분하며 answer는 options의 한 항목과 완전히 같아야 합니다. 서술형과 단답형의 options는 null입니다. 정답만 유독 길거나 자세하지 않게 보기 길이와 문체를 비슷하게 맞추고, "위의 모두", "해당 없음"처럼 보기 조합에 의존하는 선택지는 만들지 마세요. 해설은 보기 번호를 쓰지 말고 1~2문장으로 정답 이유만 적으세요. error는 주제를 전혀 해석할 수 없을 때만 이유를 적고 그 외에는 빈 문자열로 하세요. ';
 const TOPIC_NOTE='[주제 요청 모드] 아래 source는 학습 원문이 아니라 사용자가 입력한 학습 주제나 출제 요청 문구입니다. 이 모드에서는 원문과 관련된 아래 규칙(원문 인용, 원문 부족으로 error 처리, 자료 안에서만 출제)보다 이 지시를 우선합니다. 요청 주제를 해당 학년과 과목 수준에서 널리 알려진 정확한 지식으로 출제하세요. 모든 문제의 source_quote에는 source 문구를 그대로 넣으세요. 확실하지 않은 사실, 최신 정보, 논쟁이 있는 내용은 피하세요. 주제가 너무 모호하거나 학습용으로 부적절할 때만 error에 이유를 적고 questions는 빈 배열로 하세요. [확장] 표시는 붙이지 마세요. ';
-async function startBackgroundJob(db,operation,payload,jobKind,start){
+async function startBackgroundJob(db,operation,payload,jobKind,start,ticket){
  const token=newJobToken();
  let job;
  try{job=await createJob(db,{kind:jobKind,tokenHash:hashJobToken(token)});}
@@ -365,6 +365,7 @@ async function startBackgroundJob(db,operation,payload,jobKind,start){
     await finishJob(db,job.id,result);
    }catch(e){
     if(!(e instanceof AppError))console.error('ai_jobs run failed',e?.code||e?.message);
+    await refundUsage(ticket);
     await failJob(db,job.id,jobErrorText(e));
    }finally{clearTimeout(timer);}
   });
@@ -378,7 +379,7 @@ async function startBackgroundJob(db,operation,payload,jobKind,start){
 
 export async function POST(request){
  const start=Date.now();const controller=new AbortController();let timer=setTimeout(()=>controller.abort(),115000);const onAbort=()=>controller.abort();request.signal?.addEventListener('abort',onAbort,{once:true});if(request.signal?.aborted)onAbort();
- let streamOwned=false,cleaned=false,isPhotos=false,bodyRead=false;
+ let streamOwned=false,cleaned=false,isPhotos=false,bodyRead=false,ticket=null,jobOwned=false;
  const cleanup=()=>{if(cleaned)return;cleaned=true;clearTimeout(timer);request.signal?.removeEventListener('abort',onAbort);};
  const wantsStream=(request.headers.get('accept')||'').split(',').some(v=>/^application\/x-ndjson(?:\s*;|\s*$)/i.test(v.trim()));
  try{
@@ -412,7 +413,7 @@ export async function POST(request){
  if(controller.signal.aborted)throw new AppError('요청이 취소되었거나 처리 시간이 초과되었습니다.',504);
  let early=null;
  if(operation==='locate'){early=runOperation(operation,payload,controller,start);early.catch(()=>{});}
- try{await usage(request,true,operation==='grade'||operation==='locate'?1:undefined);}catch(e){if(early)controller.abort();throw e;}
+ try{ticket=(await usage(request,true,operation==='grade'||operation==='locate'?1:undefined)).ticket;}catch(e){if(early)controller.abort();throw e;}
  if(controller.signal.aborted)throw new AppError('요청이 취소되었거나 처리 시간이 초과되었습니다.',504);
  if(isPhotos&&wantsStream){
   const encoder=new TextEncoder();let cancelled=false;
@@ -422,7 +423,7 @@ export async function POST(request){
     (async()=>{try{
      const result=await solvePhotos(payload,controller,data=>send({type:'candidate',data}));
      send({type:'complete',data:result});
-    }catch(e){send({type:'error',message:streamError(e)});}
+    }catch(e){await refundUsage(ticket);send({type:'error',message:streamError(e)});}
     finally{try{if(!cancelled)output.close();}catch{}cleanup();}})();
    },
    cancel(){cancelled=true;controller.abort();}
@@ -436,7 +437,7 @@ export async function POST(request){
   const encoder=new TextEncoder();let cancelled=false;
   const stream=new ReadableStream({start(output){
    const send=e=>{if(!cancelled&&!request.signal?.aborted)output.enqueue(encoder.encode(JSON.stringify(e)+'\n'));};
-   (async()=>{try{const result=await askTextStreamAI({...textArgs,onTextChunk:delta=>send({type:'text_delta',delta})});send({type:'complete',reviewed:false,truncated:result.truncated});}catch(e){send({type:'error',message:streamError(e)});}finally{try{if(!cancelled)output.close();}catch{}cleanup();}})();
+   (async()=>{try{const result=await askTextStreamAI({...textArgs,onTextChunk:delta=>send({type:'text_delta',delta})});send({type:'complete',reviewed:false,truncated:result.truncated});}catch(e){await refundUsage(ticket);send({type:'error',message:streamError(e)});}finally{try{if(!cancelled)output.close();}catch{}cleanup();}})();
   },cancel(){cancelled=true;controller.abort();cleanup();}});
   streamOwned=true;return new Response(stream,{headers:{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-store, no-transform','X-Content-Type-Options':'nosniff','X-Accel-Buffering':'no'}});
  }
@@ -447,13 +448,14 @@ export async function POST(request){
  if(wantsJob&&!wantsStream){
   const jobKind=jobKindFor(operation);
   const db=jobKind?serviceDb():null;
-  const job=db?await startBackgroundJob(db,operation,payload,jobKind,start):null;
-  if(job)return Response.json({jobId:job.id,jobToken:job.token,kind:jobKind,status:'pending'},{status:202,headers:{'Cache-Control':'no-store'}});
+  const job=db?await startBackgroundJob(db,operation,payload,jobKind,start,ticket):null;
+  if(job){jobOwned=true;return Response.json({jobId:job.id,jobToken:job.token,kind:jobKind,status:'pending'},{status:202,headers:{'Cache-Control':'no-store'}});}
  }
  const result=early?await early:await runOperation(operation,payload,controller,start);
  return Response.json(result,{headers:{'Cache-Control':'no-store'}});
 
  }catch(e){
+  if(ticket&&!jobOwned)await refundUsage(ticket);
   if(wantsStream&&(isPhotos||!bodyRead))return new Response(JSON.stringify({type:'error',message:streamError(e)})+'\n',{headers:{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
   return errorResponse(e);
  }finally{if(!streamOwned)cleanup();}
