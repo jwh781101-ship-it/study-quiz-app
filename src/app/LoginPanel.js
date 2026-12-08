@@ -72,7 +72,7 @@ export function LoginPanel({ onMessage }) {
       const { error: failed } = await supabase.auth.signInWithPassword({ email: emailLogin ? normalizeEmail(username) : usernameToEmail(name), password });
       if (failed) {
         setError(mode === 'signup' ? '가입은 됐지만 로그인하지 못했어요. 로그인 탭에서 다시 시도해 주세요.'
-          : emailLogin ? '이메일이나 비밀번호가 맞지 않아요. Google로 만든 계정이라면 아래 Google로 로그인을 눌러 주세요.'
+          : emailLogin ? '이메일이나 비밀번호가 맞지 않아요. Google로 만든 계정이라면 위의 Google로 로그인 버튼을 눌러 주세요.'
           : '아이디나 비밀번호가 맞지 않아요.');
         return;
       }
