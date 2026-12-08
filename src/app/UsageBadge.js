@@ -22,7 +22,7 @@ export default function UsageBadge({ style }) {
   const info = useUsage();
   if (!info) return null;
   const low = !info.unlimited && (info.exhausted || info.remaining <= 1);
-  return <span className="usage-badge" role="status" aria-live="polite" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 28, padding: '3px 10px', borderRadius: 999, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', background: low ? '#fef2f2' : '#eef4eb', color: low ? '#b91c1c' : '#36644d', border: '1px solid ' + (low ? '#fecaca' : '#cfe3cb'), ...style }}>{usageText(info)}</span>;
+  return <span className="usage-badge" role="status" aria-live="polite" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 28, padding: '3px 10px', borderRadius: 999, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', background: low ? '#fef2f2' : '#eef2ff', color: low ? '#b91c1c' : '#3b4fc4', border: '1px solid ' + (low ? '#fecaca' : '#d6dcff'), ...style }}>{usageText(info)}</span>;
 }
 
 // 설정 화면용 자세한 안내.

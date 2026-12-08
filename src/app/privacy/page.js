@@ -20,7 +20,7 @@ export default function PrivacyPage() {
         사업자등록번호: 414-05-69130<br />
         사업자 구분: 개인사업자 · 응용 소프트웨어 개발 및 공급업<br />
         주소: 경기도 하남시 미사강변대로 270<br />
-        문의: <a href="mailto:jwh781101@gmail.com" style={{ color: '#2e5642' }}>jwh781101@gmail.com</a><br />
+        문의: <a href="mailto:jwh781101@gmail.com" style={{ color: '#334e7d' }}>jwh781101@gmail.com</a><br />
         통신판매업 신고번호: 해당 없음 (현재 유료 결제 없음 · 유료 서비스 시작 전 신고)
       </div>
       <p style={styles.note}>
@@ -150,7 +150,7 @@ export default function PrivacyPage() {
       </p>
       <ul style={styles.ul}>
         <li style={styles.li}><b>앱 내 탈퇴:</b> 로그인 후 <b>나의 학습 설정 → 회원탈퇴(계정 및 기록 삭제)</b>를 누르면 확인 절차를 거쳐 계정과 학습 기록이 즉시 삭제됩니다.</li>
-        <li style={styles.li}><b>이메일 요청:</b> <a href="mailto:jwh781101@gmail.com" style={{ color: '#2e5642' }}>jwh781101@gmail.com</a>으로 요청하면 본인 확인 후 지체 없이 처리합니다.</li>
+        <li style={styles.li}><b>이메일 요청:</b> <a href="mailto:jwh781101@gmail.com" style={{ color: '#334e7d' }}>jwh781101@gmail.com</a>으로 요청하면 본인 확인 후 지체 없이 처리합니다.</li>
         <li style={styles.li}><b>기기 내 기록 삭제:</b> 오답보관함 전체삭제, 학습 통계 초기화, 브라우저 저장 데이터 삭제로 기기에 저장된 기록을 지울 수 있습니다.</li>
       </ul>
       <p style={styles.p}>
@@ -188,7 +188,7 @@ export default function PrivacyPage() {
         <li style={styles.li}>개인정보처리자: 워니메이커스 · 대표 정원희</li>
         <li style={styles.li}>사업자등록번호: 414-05-69130</li>
         <li style={styles.li}>주소: 경기도 하남시 미사강변대로 270</li>
-        <li style={styles.li}>이메일: <a href="mailto:jwh781101@gmail.com" style={{ color: '#2e5642' }}>jwh781101@gmail.com</a></li>
+        <li style={styles.li}>이메일: <a href="mailto:jwh781101@gmail.com" style={{ color: '#334e7d' }}>jwh781101@gmail.com</a></li>
       </ul>
       <p style={styles.p}>
         개인정보 침해에 대한 신고나 상담이 필요하면 개인정보침해신고센터(국번 없이 118, privacy.kisa.or.kr) 또는 대검찰청 사이버수사과(국번 없이 1301)에 문의할 수 있습니다.

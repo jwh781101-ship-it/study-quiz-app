@@ -90,7 +90,7 @@ export default function TermsPage() {
         <li style={styles.li}><b>청약철회:</b> 결제일 또는 콘텐츠 이용 가능일부터 7일 이내에 청약철회를 요청할 수 있습니다. 다만 이미 사용한 횟수나 이용한 기간에 해당하는 부분은 제외될 수 있으며, 이 경우에도 사용 전에 그 사실을 알립니다.</li>
         <li style={styles.li}><b>사용 횟수 기준:</b> 횟수형 상품은 전체 횟수에서 이미 사용한 횟수를 뺀 나머지에 대해 환불을 요청할 수 있습니다.</li>
         <li style={styles.li}><b>운영자 귀책:</b> 서비스 장애나 운영자 사정으로 유료 서비스를 제공하지 못하면 사용하지 못한 부분을 환불하거나 이용 기간을 연장합니다.</li>
-        <li style={styles.li}><b>요청 방법:</b> <a href="mailto:jwh781101@gmail.com" style={{ color: '#2e5642' }}>jwh781101@gmail.com</a>으로 결제 정보와 함께 요청하면 본인 확인 후 처리합니다.</li>
+        <li style={styles.li}><b>요청 방법:</b> <a href="mailto:jwh781101@gmail.com" style={{ color: '#334e7d' }}>jwh781101@gmail.com</a>으로 결제 정보와 함께 요청하면 본인 확인 후 처리합니다.</li>
       </ul>
 
       <h2 style={styles.h2}>10. 서비스의 변경, 중단, 이용 제한</h2>
@@ -102,7 +102,7 @@ export default function TermsPage() {
       <h2 style={styles.h2}>11. 회원탈퇴</h2>
       <p style={styles.p}>
         회원은 언제든지 앱의 <b>나의 학습 설정 → 회원탈퇴(계정 및 기록 삭제)</b>에서 탈퇴할 수 있습니다. 탈퇴하면 계정과 서버에 저장된 학습 기록, 프로필 정보가 즉시 삭제되며 되돌릴 수 없습니다. 기기에 저장된 오답노트·통계·메이트 기록·목표일도 함께 삭제됩니다.
-        개인정보 처리에 관한 자세한 내용은 <a href="/privacy" style={{ color: '#2e5642' }}>개인정보처리방침</a>을 참고해 주세요.
+        개인정보 처리에 관한 자세한 내용은 <a href="/privacy" style={{ color: '#334e7d' }}>개인정보처리방침</a>을 참고해 주세요.
       </p>
 
       <h2 style={styles.h2}>12. 면책</h2>
@@ -122,7 +122,7 @@ export default function TermsPage() {
       <ul style={styles.ul}>
         <li style={styles.li}>운영자: 워니메이커스 · 대표 정원희</li>
         <li style={styles.li}>사업자등록번호: 414-05-69130 · 주소: 경기도 하남시 미사강변대로 270</li>
-        <li style={styles.li}>이메일: <a href="mailto:jwh781101@gmail.com" style={{ color: '#2e5642' }}>jwh781101@gmail.com</a></li>
+        <li style={styles.li}>이메일: <a href="mailto:jwh781101@gmail.com" style={{ color: '#334e7d' }}>jwh781101@gmail.com</a></li>
       </ul>
     </LegalLayout>
   );
