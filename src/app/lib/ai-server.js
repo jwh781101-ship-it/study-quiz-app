@@ -48,7 +48,7 @@ export async function readBody(request,maxBytes=14*1024*1024){
 // 주관식 채점은 가벼워서 4분의 1회(1)로 센다. 그래서 하루 5회에도 세트 하나를 만들고 채점까지 마칠 수 있다.
 export const USAGE_UNIT=4;
 // master 는 운영자·가족 계정용 무제한 등급이다(profiles.plan 을 'master' 로 지정한 계정만).
-const LIMITS={guest:3,free:5,premium:300,master:Infinity};
+const LIMITS={guest:10,free:5,premium:300,master:Infinity};
 // 서버 전용 Supabase 클라이언트. 설정이 없으면 예외 대신 null 을 돌려주어 호출한 쪽이 폴백할 수 있게 한다.
 export function serviceDb(){
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -69,17 +69,33 @@ export async function usage(request,reserve=false,cost=USAGE_UNIT){
   if(error)throw new AppError('사용량을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.',503);
   if(row?.plan&&Object.hasOwn(LIMITS,row.plan))plan=row.plan;if(isMaster)plan='master';
   const total=LIMITS[plan],limit=total*USAGE_UNIT;const used=row?.last_used_date===today?Math.max(0,Number(row.daily_count)||0):0;
-  const unlimited=!Number.isFinite(total);const info=u=>({plan,used:u,limit:unlimited?null:limit,unit:USAGE_UNIT,total:unlimited?null:total,unlimited,remaining:unlimited?null:Math.max(0,Math.floor((limit-u)/USAGE_UNIT)),canUse:limit-u>=USAGE_UNIT});if(!reserve)return info(used);
-  if(used+cost>limit)throw new AppError('오늘의 AI 사용 한도('+total+'회)에 도달했습니다. '+(plan==='guest'?'로그인하면 하루 '+LIMITS.free+'회까지 쓸 수 있어요. ':'')+'내일 다시 이용해 주세요.',429);
-  if(!row){const {error:insertError}=await s.from(table).insert({[key]:identity,daily_count:cost,last_used_date:today,...(table==='profiles'?{plan:'free'}:{})});if(!insertError)return info(cost);if(insertError.code==='23505')continue;throw new AppError('사용량을 기록하지 못했습니다. 잠시 후 다시 시도해 주세요.',503);}
+  const unlimited=!Number.isFinite(total);const info=u=>({plan,used:u,limit:unlimited?null:limit,unit:USAGE_UNIT,total:unlimited?null:total,unlimited,remaining:unlimited?null:Math.max(0,Math.floor((limit-u)/USAGE_UNIT)),canUse:limit-u>=USAGE_UNIT});if(!reserve)return info(used);const tk=u=>({...info(u),ticket:{table,key,identity,today,cost,done:false}});
+  if(used+cost>limit)throw new AppError('오늘의 AI 사용 한도('+total+'회)에 도달했습니다. '+''+'내일 다시 이용해 주세요.',429);
+  if(!row){const {error:insertError}=await s.from(table).insert({[key]:identity,daily_count:cost,last_used_date:today,...(table==='profiles'?{plan:'free'}:{})});if(!insertError)return tk(cost);if(insertError.code==='23505')continue;throw new AppError('사용량을 기록하지 못했습니다. 잠시 후 다시 시도해 주세요.',503);}
   let update=s.from(table).update({daily_count:used+cost,last_used_date:today}).eq(key,identity);
   update=row.daily_count===null?update.is('daily_count',null):update.eq('daily_count',row.daily_count);
   update=row.last_used_date===null?update.is('last_used_date',null):update.eq('last_used_date',row.last_used_date);
   const {data:changed,error:writeError}=await update.select(key);
   if(writeError)throw new AppError('사용량을 기록하지 못했습니다. 잠시 후 다시 시도해 주세요.',503);
-  if(changed?.length)return info(used+cost);
+  if(changed?.length)return tk(used+cost);
  }
  throw new AppError('동시에 진행 중인 요청이 많습니다. 잠시 후 다시 시도해 주세요.',429);
+}
+
+// 작업이 끝까지 성공해야만 1회가 차감되도록, 실패·취소된 요청은 미리 잡아 둔 사용량을 되돌려 준다.
+// usage(request,true) 가 돌려준 ticket 을 넘기면 한 번만 되돌리고(done 표시), 날짜가 바뀐 뒤에는 건드리지 않는다.
+export async function refundUsage(ticket){
+ if(!ticket||ticket.done)return;ticket.done=true;
+ try{
+  const s=serviceDb();if(!s)return;
+  for(let attempt=0;attempt<5;attempt++){
+   const {data:row,error}=await s.from(ticket.table).select('daily_count,last_used_date').eq(ticket.key,ticket.identity).maybeSingle();
+   if(error||!row||row.last_used_date!==ticket.today)return;
+   const current=Math.max(0,Number(row.daily_count)||0);
+   const {data:changed,error:writeError}=await s.from(ticket.table).update({daily_count:Math.max(0,current-ticket.cost)}).eq(ticket.key,ticket.identity).eq('daily_count',row.daily_count).eq('last_used_date',ticket.today).select(ticket.key);
+   if(writeError)return;if(changed?.length)return;
+  }
+ }catch(e){console.error('usage refund failed',e?.message||e);}
 }
 
 export function validateSchema(value,schema){
