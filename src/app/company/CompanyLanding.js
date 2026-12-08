@@ -61,8 +61,8 @@ const PRODUCTS = [
   {
     name: '링크레시피',
     en: 'LinkRecipe',
-    url: 'https://linkrecipe-production.up.railway.app',
-    linkLabel: 'LinkRecipe 열기',
+    url: 'https://linkrecipe-production.up.railway.app/static/demo.html',
+    linkLabel: '링크레시피 체험하기',
     state: '운영 중',
     desc:
       '요리 영상 링크를 넣으면 재료와 조리 순서를 뽑아 주고, 단계마다 음성으로 안내합니다. 보유한 재료로 만들 수 있는 요리도 추천합니다.',
@@ -83,12 +83,12 @@ const PRODUCTS = [
     b: '#e8c07d',
   },
   {
-    name: '빠른 메모', en: 'Quick Memo', url: 'https://jwh781101-ship-it.github.io/quick-memo/', linkLabel: '빠른 메모 열기', state: '공개 서비스',
+    name: '빠른 메모', en: 'Quick Memo', url: 'https://jwh781101-ship-it.github.io/quick-memo/demo.html', linkLabel: '빠른 메모 체험하기', state: '공개 서비스',
     desc: '생각과 할 일을 간편하게 기록하는 메모 앱입니다. 계정을 통해 여러 기기에서 메모를 이어서 확인할 수 있습니다.',
     tags: ['메모', '계정 동기화', 'PWA'], a: '#e6b64c', b: '#f6dc80',
   },
   {
-    name: '한눈에 주식', en: 'Stockboard', url: 'https://jwh781101-ship-it.github.io/stockboard/', linkLabel: '한눈에 주식 열기', state: '공개 서비스',
+    name: '한눈에 주식', en: 'Stockboard', url: 'https://jwh781101-ship-it.github.io/stockboard/?demo=1', linkLabel: '한눈에 주식 체험하기', state: '공개 서비스',
     desc: '관심 종목과 투자 현황을 한눈에 살펴볼 수 있도록 만든 주식 관리 앱입니다.',
     tags: ['관심 종목', '투자 현황', '모바일 웹'], a: '#42b99a', b: '#66a8f6',
   },
