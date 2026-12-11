@@ -5,8 +5,9 @@ const root = new URL('../', import.meta.url);
 const mateURL = 'data:text/javascript;base64,' + Buffer.from(fs.readFileSync(new URL('src/app/lib/mate.js', root), 'utf8')).toString('base64');
 const toDataURL = code => 'data:text/javascript;base64,' + Buffer.from(code).toString('base64');
 const syncReviewURL = toDataURL(fs.readFileSync(new URL('src/app/lib/review.js', root), 'utf8'));
+const dailyURL = toDataURL(fs.readFileSync(new URL('src/app/lib/study-daily.js', root), 'utf8'));
 const syncFlashURL = toDataURL(fs.readFileSync(new URL('src/app/lib/flashcards.js', root), 'utf8').replace("'./review'", JSON.stringify(syncReviewURL)));
-const syncCode = fs.readFileSync(new URL('src/app/lib/study-sync.js', root), 'utf8').replace("'./mate'", JSON.stringify(mateURL)).replace("'./flashcards'", JSON.stringify(syncFlashURL)).replace("'./review'", JSON.stringify(syncReviewURL));
+const syncCode = fs.readFileSync(new URL('src/app/lib/study-sync.js', root), 'utf8').replace("'./mate'", JSON.stringify(mateURL)).replace("'./flashcards'", JSON.stringify(syncFlashURL)).replace("'./review'", JSON.stringify(syncReviewURL)).replace("'./study-daily'", JSON.stringify(dailyURL));
 const sync = await import('data:text/javascript;base64,' + Buffer.from(syncCode).toString('base64'));
 
 const note = (id, extra = {}) => ({ id, date: '2026. 11. 29.', subject: '과학', grade: '중2', question: '문제 ' + id, options: null, answer: '정답 ' + id, myAnswer: '', explanation: '해설', ...extra });

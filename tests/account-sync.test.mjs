@@ -7,8 +7,9 @@ const toDataURL = code => 'data:text/javascript;base64,' + Buffer.from(code).toS
 
 const mateURL = toDataURL(read('src/app/lib/mate.js'));
 const reviewURL = toDataURL(read('src/app/lib/review.js'));
-const flashURL = toDataURL(read('src/app/lib/flashcards.js').replace("'./review'", JSON.stringify(reviewURL)));
-const syncURL = toDataURL(read('src/app/lib/study-sync.js').replace("'./mate'", JSON.stringify(mateURL)).replace("'./flashcards'", JSON.stringify(flashURL)).replace("'./review'", JSON.stringify(reviewURL)));
+const dailyURL = toDataURL(read('src/app/lib/study-daily.js'));
+const flashURL = toDataURL(read('src/app/lib/flashcards.js').replace("'./review'", JSON.stringify(reviewURL)).replace("'./study-daily'", JSON.stringify(dailyURL)));
+const syncURL = toDataURL(read('src/app/lib/study-sync.js').replace("'./mate'", JSON.stringify(mateURL)).replace("'./flashcards'", JSON.stringify(flashURL)).replace("'./review'", JSON.stringify(reviewURL)).replace("'./study-daily'", JSON.stringify(dailyURL)));
 const sync = await import(syncURL);
 const clientCode = read('src/app/lib/study-sync-client.js')
   .replace("import { supabase } from '../supabase';", 'const supabase = { auth: { getSession: () => globalThis.__supabase.auth.getSession() } };')

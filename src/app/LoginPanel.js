@@ -13,6 +13,9 @@ export function LoginPanel({ onMessage }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [again, setAgain] = useState('');
+  const [recovery, setRecovery] = useState('');
+  const [under14, setUnder14] = useState(false);
+  const [guardian, setGuardian] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -60,11 +63,16 @@ export function LoginPanel({ onMessage }) {
       const passwordProblem = checkPassword(password, name);
       if (passwordProblem) { setError(passwordProblem); return; }
       if (password !== again) { setError('비밀번호가 서로 달라요. 다시 확인해 주세요.'); return; }
+      if (recovery.trim()) {
+        const emailProblem = checkEmail(recovery);
+        if (emailProblem) { setError('복구용 이메일 주소를 다시 확인해 주세요.'); return; }
+      }
+      if (under14 && !guardian) { setError('만 14세 미만은 보호자(법정대리인) 동의가 있어야 가입할 수 있어요.'); return; }
     } else if (!password) { setError('비밀번호를 입력해 주세요.'); return; }
     setBusy(true);
     try {
       if (mode === 'signup') {
-        const response = await fetch('/api/auth/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: name, password }) });
+        const response = await fetch('/api/auth/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: name, password, recoveryEmail: recovery.trim() || undefined, under14, guardianConsent: guardian }) });
         let body = {};
         try { body = await response.json(); } catch {}
         if (!response.ok) { setError(typeof body.error === 'string' ? body.error : '가입하지 못했어요. 잠시 후 다시 시도해 주세요.'); return; }
@@ -78,6 +86,7 @@ export function LoginPanel({ onMessage }) {
       }
       setPassword('');
       setAgain('');
+      setRecovery('');
       onMessage(mode === 'signup' ? '가입했어요. 이제 어느 기기에서든 이 아이디로 로그인하면 기록이 이어져요.' : '로그인했어요.');
     } catch {
       setError('연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
@@ -99,8 +108,11 @@ export function LoginPanel({ onMessage }) {
         {mode !== 'reset' && <>
           <div className="field"><label htmlFor="login-pw">비밀번호</label><input className="input" id="login-pw" type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} maxLength={72} placeholder={mode === 'signup' ? '영문+숫자 8자 이상' : '비밀번호'} /></div>
           {mode === 'signup' && <div className="field"><label htmlFor="login-pw2">비밀번호 확인</label><input className="input" id="login-pw2" type="password" value={again} onChange={e => setAgain(e.target.value)} autoComplete="new-password" maxLength={72} placeholder="비밀번호를 한 번 더" /></div>}
+          {mode === 'signup' && <div className="field"><label htmlFor="login-recovery">복구용 이메일 (선택)</label><input className="input" id="login-recovery" type="email" value={recovery} onChange={e => setRecovery(e.target.value)} autoComplete="email" inputMode="email" maxLength={254} placeholder="비밀번호를 잊었을 때 쓸 이메일" /><p className="muted" style={{ margin: '6px 0 0', fontSize: 12 }}>아이디로는 로그인하고, 비밀번호를 잊었을 때 재설정 안내를 받을 이메일이에요. 넣지 않아도 되지만, 넣어 두면 계정을 되찾기 쉬워요.</p></div>}
+          {mode === 'signup' && <label className="switch-row" style={{ margin: '8px 0' }}><input type="checkbox" checked={under14} onChange={e => { setUnder14(e.target.checked); if (!e.target.checked) setGuardian(false); }} /><span>만 14세 미만이에요</span></label>}
+          {mode === 'signup' && under14 && <label className="switch-row" style={{ margin: '0 0 8px' }}><input type="checkbox" checked={guardian} onChange={e => setGuardian(e.target.checked)} /><span>보호자(법정대리인) 동의를 받았어요</span></label>}
         </>}
-        {mode === 'signup' && <p className="muted" style={{ margin: '6px 0' }}>이메일 없이 만들 수 있어요. 대신 <b>비밀번호를 잊으면 찾을 수 없으니</b> 꼭 기억해 두세요. 가입하면 <a href="/terms">이용약관</a>과 <a href="/privacy">개인정보처리방침</a>을 확인한 것으로 봐요.</p>}
+        {mode === 'signup' && <p className="muted" style={{ margin: '6px 0' }}>이메일 없이 만들 수 있어요. 복구용 이메일을 넣지 않으면 <b>비밀번호를 잊었을 때 찾을 수 없으니</b> 꼭 기억해 두세요. 가입하면 <a href="/terms">이용약관</a>과 <a href="/privacy">개인정보처리방침</a>을 확인한 것으로 봐요. 만 14세 미만은 보호자 동의가 필요해요.</p>}
         {mode === 'reset' && <p className="muted" style={{ margin: '6px 0' }}>가입할 때 쓴 이메일 주소를 넣어 주세요. 재설정 링크를 메일로 보내 드려요. 아이디로 만든 계정은 이메일이 없어 메일을 보낼 수 없어요.</p>}
         {error && <p className="error" role="alert">{error}</p>}
         {notice && <p className="muted" role="status">{notice}</p>}

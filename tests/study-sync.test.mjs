@@ -5,8 +5,9 @@ const root = new URL('../', import.meta.url);
 const mateURL = 'data:text/javascript;base64,' + Buffer.from(fs.readFileSync(new URL('src/app/lib/mate.js', root), 'utf8')).toString('base64');
 const toDataURL = code => 'data:text/javascript;base64,' + Buffer.from(code).toString('base64');
 const syncReviewURL = toDataURL(fs.readFileSync(new URL('src/app/lib/review.js', root), 'utf8'));
+const dailyURL = toDataURL(fs.readFileSync(new URL('src/app/lib/study-daily.js', root), 'utf8'));
 const syncFlashURL = toDataURL(fs.readFileSync(new URL('src/app/lib/flashcards.js', root), 'utf8').replace("'./review'", JSON.stringify(syncReviewURL)));
-const syncCode = fs.readFileSync(new URL('src/app/lib/study-sync.js', root), 'utf8').replace("'./mate'", JSON.stringify(mateURL)).replace("'./flashcards'", JSON.stringify(syncFlashURL)).replace("'./review'", JSON.stringify(syncReviewURL));
+const syncCode = fs.readFileSync(new URL('src/app/lib/study-sync.js', root), 'utf8').replace("'./mate'", JSON.stringify(mateURL)).replace("'./flashcards'", JSON.stringify(syncFlashURL)).replace("'./review'", JSON.stringify(syncReviewURL)).replace("'./study-daily'", JSON.stringify(dailyURL));
 const sync = await import('data:text/javascript;base64,' + Buffer.from(syncCode).toString('base64'));
 
 const note = (id, extra = {}) => ({ id, date: '2026. 11. 29.', subject: '과학', grade: '중2', question: '문제 ' + id, options: ['① 하나', '② 둘'], answer: '① 하나', myAnswer: '② 둘', explanation: '해설', ...extra });
@@ -61,7 +62,7 @@ test('학습 통계 병합은 반복해도 값이 늘지 않는다', () => {
 
 test('잘못된 통계 값은 0으로 보정한다', () => {
   const stats = sync.normalizeStudyStats({ totalQuiz: -3, totalCorrect: 'x', totalQuestions: 2.9, subjectStats: { 과학: { total: 1, correct: 5 } }, recentDates: ['a', 'a', 3] });
-  assert.deepEqual(stats, { totalQuiz: 0, totalCorrect: 0, totalQuestions: 2, subjectStats: { 과학: { total: 1, correct: 1 } }, recentDates: ['a'] });
+  assert.deepEqual(stats, { totalQuiz: 0, totalCorrect: 0, totalQuestions: 2, subjectStats: { 과학: { total: 1, correct: 1 } }, recentDates: ['a'], daily: [], unitStats: [] });
 });
 
 test('메이트는 XP 최대값과 학습일·보상 세션 합집합으로 합친다', () => {

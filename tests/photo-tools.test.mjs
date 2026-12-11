@@ -135,9 +135,9 @@ test('빨간 박스는 끌어 옮기고 모서리로 크기를 바꾸며 인식�
   assert.doesNotMatch(tools2, /위쪽 절반|가운데|아래쪽 절반/);
 });
 
-test('문제 자동 인식은 한 장만 받아 0~1 비율 영역으로 정리하고 1/4회만 쓴다', () => {
+test('문제 자동 인식은 한 장만 받아 0~1 비율 영역으로 정리하고 1크레딧을 쓴다', () => {
   assert.match(route, /operation==='locate'\)\{if\(!Array\.isArray\(b\.images\)\|\|b\.images\.length!==1\)/);
-  assert.match(route, /operation==='grade'\|\|operation==='locate'\?1:undefined/);
+  assert.match(route, /usage\(request,true,operationPoints\(operation\)\)/);
   assert.match(route, /if\(operation==='locate'\)result=await locateProblems\(payload,controller\);/);
   assert.match(route, /const locateSchema=obj\(\{problems:arr\(obj\(\{label:str,x:\{type:'number'\},y:\{type:'number'\},w:\{type:'number'\},h:\{type:'number'\}\}\)\)\}\);/);
 });

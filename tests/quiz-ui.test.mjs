@@ -121,7 +121,7 @@ test('개인정보처리방침과 약관에 사업자 정보와 아이디 가입
  assert.match(privacy,/사업자등록번호: 414-05-69130/);
  assert.match(privacy,/상호: 워니메이커스/);
  assert.match(privacy,/경기도 하남시 미사강변대로 270/);
- assert.match(privacy,/통신판매업 신고번호: 해당 없음/);
+ assert.match(privacy,/통신판매업 신고번호: 신고 진행 중/);
  assert.match(terms,/아이디 만들기\(이메일 없이 가입\)/);
  assert.doesNotMatch(terms,/회원가입은 Google 로그인으로 이루어지며/);
 });

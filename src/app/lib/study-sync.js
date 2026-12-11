@@ -4,6 +4,7 @@
 import { createMate, normalizeMate } from './mate';
 import { normalizeDecks, MAX_DECKS, MAX_CARDS } from './flashcards';
 import { srsOf } from './review';
+import { normalizeDaily, normalizeUnitStats, mergeDaily, mergeUnitStats } from './study-daily';
 
 export const MAX_WRONG_NOTES = 100;
 export const MAX_RECENT_DATES = 30;
@@ -15,7 +16,7 @@ const text = (value, limit) => (typeof value === 'string' ? value.slice(0, limit
 const isPlainObject = value => !!value && typeof value === 'object' && !Array.isArray(value);
 
 export function emptyStudyStats() {
-  return { totalQuiz: 0, totalCorrect: 0, totalQuestions: 0, subjectStats: {}, recentDates: [] };
+  return { totalQuiz: 0, totalCorrect: 0, totalQuestions: 0, subjectStats: {}, recentDates: [], daily: [], unitStats: [] };
 }
 
 function noteId(value) {
@@ -115,6 +116,9 @@ export function normalizeStudyStats(raw) {
     totalQuestions,
     subjectStats,
     recentDates,
+    // 부모 리포트가 쓰는 하루별·단원별 기록. 예전 기록에는 없으므로 빈 배열로 채운다.
+    daily: normalizeDaily(source.daily),
+    unitStats: normalizeUnitStats(source.unitStats),
   };
 }
 
@@ -141,6 +145,8 @@ export function mergeStudyStats(local, remote) {
     totalQuestions,
     subjectStats,
     recentDates,
+    daily: mergeDaily(a.daily, b.daily),
+    unitStats: mergeUnitStats(a.unitStats, b.unitStats),
   };
 }
 

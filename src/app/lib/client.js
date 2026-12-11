@@ -212,7 +212,7 @@ export async function aiRequest(body, signal, options = {}) {
     if (response.ok && textStream && contentType === 'application/x-ndjson') return await readTextStream(response, options.onTextChunk, controller.signal);
     if (response.ok && photoStream && contentType === 'application/x-ndjson') return await readPhotoStream(response, options.onCandidate, controller.signal);
     let result; try { result = await response.json(); } catch { throw new Error('서버 응답을 읽을 수 없어요. 다시 시도해 주세요.'); }
-    if (!response.ok || result?.error) throw new Error(typeof result?.error === 'string' ? result.error : '요청을 처리하지 못했어요. 다시 시도해 주세요.');
+    if (!response.ok || result?.error) { const failed = new Error(typeof result?.error === 'string' ? result.error : '요청을 처리하지 못했어요. 다시 시도해 주세요.'); if (result?.upgrade && typeof result.upgrade === 'object') failed.upgrade = result.upgrade; throw failed; }
     return result;
   } catch (err) { if (timedOut) { const timeoutError = new Error('요청 시간이 초과됐어요. 입력은 유지되니 다시 시도해 주세요.'); if (typeof err?.partialResponse === 'string') timeoutError.partialResponse = err.partialResponse; throw timeoutError; } throw err; }
   finally { clearTimeout(timeout); signal?.removeEventListener('abort', abort); try { window.dispatchEvent(new Event('ai-usage-changed')); } catch {} }

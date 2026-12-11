@@ -143,7 +143,7 @@ test('a Gemini timeout ends the request without charging a second engine',async(
  assert.equal(r.status,504);
  assert.equal(geminiCalls().length,1);
  assert.equal(claudeCalls().length,0);
- assert.equal(row.daily_count,4);
+ assert.equal(row.daily_count,0);
 });
 
 test('short-answer and essay quizzes keep options null through Gemini',async()=>{
@@ -186,7 +186,7 @@ test('text problems are solved and audited on Gemini with the photo attached',as
  assert.equal(JSON.parse(parts[1].text).source,'삼각형의 밑변은 4cm, 높이는 3cm');
 });
 
-test('short-answer grading goes to Gemini',async()=>{
+test('short-answer grading goes to Gemini Lite first',async()=>{
  gemini.push(gem({result:'정답',score:100,feedback:'핵심을 정확히 짚었습니다.'}));
  const body={operation:'grade',question:{question:'광합성에서 생성되는 기체는?',answer:'산소',explanation:'광합성에서 산소를 생성한다.'},studentAnswer:'산소'};
  const r=await POST(req(body));
@@ -195,7 +195,7 @@ test('short-answer grading goes to Gemini',async()=>{
  assert.equal(out.result,'정답');
  assert.equal(geminiCalls().length,1);
  assert.equal(geminiCalls()[0].body.generationConfig.responseJsonSchema.properties.result.enum.includes('부분정답'),true);
- assert.deepEqual(out.engine,{provider:'gemini',model:'gemini-4-hydrogen'});
+ assert.deepEqual(out.engine,{provider:'gemini',model:'gemini-3.5-flash-lite'});
 });
 
 test('photo text extraction goes to Gemini and keeps its usable flag',async()=>{

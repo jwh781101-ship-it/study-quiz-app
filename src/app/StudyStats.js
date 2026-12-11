@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { queueStudyPush } from './lib/study-sync-client';
+import { koreaDay } from './lib/study-daily';
 
 const CSS = `
   .study-aux-screen, .study-aux-screen * { box-sizing: border-box; }
@@ -20,6 +21,7 @@ export default function StudyStats({ onBack }) {
   const [stats, setStats] = useState(null);
   const [wrongItems, setWrongItems] = useState([]);
   const [storageWarning, setStorageWarning] = useState('');
+  const [shareNote, setShareNote] = useState('');
 
   useEffect(() => {
     const empty = { totalQuiz:0, totalCorrect:0, totalQuestions:0, subjectStats:{}, recentDates:[] };
@@ -49,6 +51,48 @@ export default function StudyStats({ onBack }) {
   const subjectEntries = Object.entries(stats.subjectStats || {}).sort((a, b) => b[1].total - a[1].total);
   const maxTotal = subjectEntries.length > 0 ? Math.max(1, ...subjectEntries.map(([,v]) => v.total)) : 1;
 
+  // 오늘의 학습 카드(v0): 학부모에게 문자·카톡으로 그대로 보낼 수 있는 짧은 요약.
+  const daily = Array.isArray(stats.daily) ? stats.daily : [];
+  const today = koreaDay();
+  const todayEntry = daily.find(item => item && item.date === today) || null;
+  const weekDays = daily.filter(item => item && typeof item.date === 'string' && item.date >= koreaDay(Date.now() - 6 * 86400000));
+  const weekQuestions = weekDays.reduce((sum, item) => sum + (Number(item.questions) || 0), 0);
+  const weekCorrect = weekDays.reduce((sum, item) => sum + (Number(item.correct) || 0), 0);
+  const units = Array.isArray(stats.unitStats) ? stats.unitStats : [];
+  const weakUnits = units.filter(item => item && item.total >= 3 && item.correct < item.total)
+    .map(item => ({ ...item, accuracy: Math.round(item.correct / item.total * 100) }))
+    .sort((a, b) => a.accuracy - b.accuracy).slice(0, 3);
+  const shareText = () => {
+    const dateLabel = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric' }).format(new Date());
+    const lines = ['📚 오늘의 학습 (' + dateLabel + ')'];
+    if (todayEntry) lines.push('• 문제 ' + todayEntry.questions + '개 · 정답 ' + todayEntry.correct + '개' + (todayEntry.questions > 0 ? ' (' + Math.round(todayEntry.correct / todayEntry.questions * 100) + '%)' : ''));
+    else lines.push('• 오늘은 아직 학습 기록이 없어요.');
+    lines.push('• 이번 주 ' + weekDays.length + '일 공부 · 문제 ' + weekQuestions + '개 · 정답률 ' + (weekQuestions > 0 ? Math.round(weekCorrect / weekQuestions * 100) : 0) + '%');
+    if (weakUnits.length) lines.push('• 더 볼 단원: ' + weakUnits.map(item => (item.unit || item.subject) + ' ' + item.accuracy + '%').join(', '));
+    lines.push('AI시험도우미');
+    return lines.join('\n');
+  };
+  const shareToday = async () => {
+    const text = shareText();
+    setShareNote('');
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        await navigator.share({ title: '오늘의 학습 카드', text });
+        setShareNote('학습 카드를 공유했어요.');
+        return;
+      }
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        setShareNote('학습 카드를 복사했어요. 문자·카톡에 붙여넣어 보내세요.');
+        return;
+      }
+      setShareNote(text);
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+      setShareNote('공유하지 못했어요. 아래 내용을 길게 눌러 복사해 주세요.\n' + text);
+    }
+  };
+
   return (
     <div className="study-aux-screen" style={{ minHeight:'100vh', background:'#f4f6f9', fontFamily:"'Noto Sans KR','Apple SD Gothic Neo',sans-serif", paddingBottom:40 }}>
       <style>{CSS}</style>
@@ -76,6 +120,16 @@ export default function StudyStats({ onBack }) {
           </div>
         ) : (
           <div className="fade-up">
+
+            {/* 오늘의 학습 카드 공유(v0) */}
+            <div style={{ background:'#fff', borderRadius:20, border:'1px solid #dce3ec', padding:18, marginBottom:14 }}>
+              <p style={{ margin:'0 0 4px', fontSize:14, fontWeight:800, color:'#172438' }}>📮 오늘의 학습 카드</p>
+              <p style={{ margin:'0 0 12px', fontSize:12, color:'#66748a' }}>학부모님께 문자·카톡으로 보낼 수 있는 요약이에요. 공부한 날에만 보여요.</p>
+              {todayEntry ? <p style={{ margin:'0 0 12px', fontSize:13, color:'#334155', lineHeight:1.7, whiteSpace:'pre-line' }}>{shareText()}</p>
+                : <p style={{ margin:'0 0 12px', fontSize:13, color:'#66748a' }}>오늘 학습 기록이 아직 없어요. 문제를 풀고 채점하면 카드가 만들어져요.</p>}
+              <button className="primary" style={{ width:'100%' }} onClick={shareToday} disabled={!todayEntry}>오늘의 학습 카드 공유</button>
+              {shareNote && <p role="status" style={{ margin:'10px 0 0', fontSize:12, color:'#334155', whiteSpace:'pre-line', overflowWrap:'anywhere' }}>{shareNote}</p>}
+            </div>
 
             {/* 핵심 지표 */}
             <div className="aux-metrics" style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:10, marginBottom:14 }}>
@@ -129,6 +183,20 @@ export default function StudyStats({ onBack }) {
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {/* 약한 단원 */}
+            {weakUnits.length > 0 && (
+              <div style={{ background:'#fff', borderRadius:20, border:'1px solid #dce3ec', padding:20, marginBottom:14 }}>
+                <p style={{ margin:'0 0 4px', fontSize:14, fontWeight:800, color:'#172438' }}>🧭 더 볼 단원</p>
+                <p style={{ margin:'0 0 12px', fontSize:12, color:'#66748a' }}>정답률이 낮은 단원부터 다시 보면 좋아요.</p>
+                {weakUnits.map(item => (
+                  <div key={(item.subject || '') + '|' + (item.unit || '')} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'10px 14px', borderRadius:12, background:'#f8fafc', marginBottom:8, border:'1px solid #e3e8f4' }}>
+                    <span style={{ fontSize:13, fontWeight:700, color:'#172438' }}>{item.unit || item.subject}</span>
+                    <span style={{ fontSize:12, fontWeight:800, color: item.accuracy >= 60 ? '#d97706' : '#ef4444' }}>{item.accuracy}% · {item.total}문제</span>
+                  </div>
+                ))}
               </div>
             )}
 

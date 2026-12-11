@@ -30,7 +30,7 @@ export const text = v => typeof v === 'string' && v.trim().length > 0;
 export const obj = properties => ({type:'object',properties,required:Object.keys(properties),additionalProperties:false});
 export const str = {type:'string'};
 export const arr = items => ({type:'array',items});
-export const errorResponse = e => Response.json({error:e instanceof AppError?e.message:'요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.',...(e.verificationFailed?{verificationIssues:(e.reviewIssues||[]).map(i=>({id:i.id,reason:/https?:|token|secret|password|[a-zA-Z0-9_-]{24,}/i.test(i.reason)?'검수 결과 불일치':i.reason.slice(0,240)}))}:{})},{status:e instanceof AppError?e.status:500,headers:{'Cache-Control':'no-store'}});
+export const errorResponse = e => Response.json({error:e instanceof AppError?e.message:'요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.',...(e.upgrade?{upgrade:e.upgrade}:{}),...(e.verificationFailed?{verificationIssues:(e.reviewIssues||[]).map(i=>({id:i.id,reason:/https?:|token|secret|password|[a-zA-Z0-9_-]{24,}/i.test(i.reason)?'검수 결과 불일치':i.reason.slice(0,240)}))}:{})},{status:e instanceof AppError?e.status:500,headers:{'Cache-Control':'no-store'}});
 
 export async function readBody(request,maxBytes=14*1024*1024){
   const origin=request.headers.get('origin');
@@ -44,11 +44,94 @@ export async function readBody(request,maxBytes=14*1024*1024){
   if(!body||typeof body!=='object'||Array.isArray(body))throw new AppError('요청 형식이 올바르지 않습니다.');return body;
 }
 
-// 한도는 '회' 단위로 안내하고, 서버에는 4분의 1회 단위(포인트)로 기록한다. 문제 만들기·풀이·사진 채점·영어 학습은 1회(4),
-// 주관식 채점은 가벼워서 4분의 1회(1)로 센다. 그래서 하루 5회에도 세트 하나를 만들고 채점까지 마칠 수 있다.
+// 크레딧 = 원가 가중치. 서버에는 1크레딧을 4포인트로 기록하고, 화면에는 크레딧으로 보여 준다.
+// 문제 만들기·풀이·텍스트 전사는 1크레딧, 사진을 직접 읽는 출제·풀이·채점은 3크레딧,
+// 주관식 답 채점은 텍스트만 다뤄 원가가 작으므로 4분의 1크레딧(1포인트)으로 센다.
+// 사진 채점 1회에 50~200원이 드는 만큼, 무료 사용자는 '하루 사진 1회' 상한을 따로 둬 원가를 막는다.
 export const USAGE_UNIT=4;
+export const PHOTO_POINTS=12;
+export const OPERATION_POINTS={quiz:4,solve:4,extract:4,grade:1,locate:4,grade_photo_beta:12,solve_photos:12,quiz_photos:12,photo_chat_solve:12,photo_chat_quiz:12};
+export const operationPoints=operation=>Object.hasOwn(OPERATION_POINTS,operation)?OPERATION_POINTS[operation]:USAGE_UNIT;
+// 무료 등급: 하루 크레딧과 원가가 큰 사진 요청의 하루 상한을 함께 둔다.
+export const FREE_LIMITS={guest:{credits:5,photo:1},free:{credits:5,photo:1}};
+// 이용권(premium): 이용권에 담긴 잔액(entitlements.credits_remaining)을 쓰고, 하루 안전 상한을 함께 둔다.
+export const PASS_LIMITS={credits:20,photo:5};
+// 이용권 상품. 가격·크레딧은 대표님이 확정했다(2026-12-11). 실제 상품 ID는 스토어 등록 때 연결한다.
+//  - 텍스트 1크레딧, 사진 기반(사진 출제·사진 풀이·사진 채점) 3크레딧
+export const PASS_PRODUCTS={
+ aitestu_pass_7d:{days:7,credits:40,price:2900,label:'7일 이용권'},
+ aitestu_pass_30d:{days:30,credits:80,price:5900,label:'30일 이용권'},
+ aitestu_pass_90d:{days:90,credits:240,price:14900,label:'90일 이용권(월 80크레딧)'},
+};
 // master 는 운영자·가족 계정용 무제한 등급이다(profiles.plan 을 'master' 로 지정한 계정만).
-const LIMITS={guest:5,free:10,premium:300,master:Infinity};
+const LIMITS={guest:FREE_LIMITS.guest.credits,free:FREE_LIMITS.free.credits,premium:Infinity,master:Infinity};
+const dayString=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+const whole=v=>Math.max(0,Math.floor(Number(v)||0));
+const creditsOf=points=>Math.floor(Math.max(0,Number(points)||0)/USAGE_UNIT);
+const photoUsedOf=(row,today)=>row?.photo_last_used_date===today?whole(row.photo_daily_count):0;
+const isMissingColumn=error=>error?.code==='42703'||error?.code==='PGRST204';
+// 한도에 닿았을 때는 화면이 '이용권' 안내로 이어 갈 수 있게 이유를 함께 돌려준다.
+function limitError(plan,reason){
+ const guest=plan==='guest';
+ const photoLimit=(FREE_LIMITS[plan]||FREE_LIMITS.free).photo;
+ let message=reason==='photo'
+  ? '오늘 사진 채점·사진 출제는 '+photoLimit+'회까지 쓸 수 있어요. 사진 없이 텍스트로도 문제를 만들 수 있어요.'
+  : reason==='balance'
+  ? '이용권 크레딧을 모두 썼어요. 새 이용권을 등록하면 이어서 쓸 수 있어요.'
+  : '오늘의 AI 크레딧('+(FREE_LIMITS[plan]||FREE_LIMITS.free).credits+'크레딧)을 모두 썼어요.';
+ if(reason!=='balance'&&guest)message+=' 로그인하면 학습 기록이 계정에 저장되고, 이용권을 등록하면 더 쓸 수 있어요.';
+ else if(reason!=='balance')message+=' 이용권을 등록하면 더 쓸 수 있어요.';
+ if(reason!=='balance')message+=' 내일 오전 0시에 다시 채워져요.';
+ const error=new AppError(message,429);
+ error.upgrade={reason,plan,passAvailable:true};
+ return error;
+}
+// 로그인한 사용자의 살아 있는 이용권. 표가 없거나 만료됐으면 null 이고, 그때는 무료 한도를 쓴다.
+export async function activeEntitlement(s,userId){
+ if(!userId)return null;
+ try{
+  const {data,error}=await s.from('entitlements').select('id,product_id,credits_remaining,expires_at').eq('user_id',userId).eq('status','active').gt('expires_at',new Date().toISOString()).order('expires_at',{ascending:true}).limit(1).maybeSingle();
+  if(error||!data)return null;
+  return {...data,credits_remaining:whole(data.credits_remaining)};
+ }catch{return null;}
+}
+async function takePassCredit(s,pass,cost){
+ const left=pass.credits_remaining-cost;
+ if(left<0)return false;
+ const {data,error}=await s.from('entitlements').update({credits_remaining:left}).eq('id',pass.id).eq('credits_remaining',pass.credits_remaining).select('id');
+ return !error&&!!data?.length;
+}
+async function restorePassCredit(s,entitlementId,cost){
+ if(!entitlementId)return;
+ try{
+  for(let attempt=0;attempt<3;attempt++){
+   const {data:row,error}=await s.from('entitlements').select('credits_remaining').eq('id',entitlementId).maybeSingle();
+   if(error||!row)return;
+   const {data:changed}=await s.from('entitlements').update({credits_remaining:whole(row.credits_remaining)+cost}).eq('id',entitlementId).eq('credits_remaining',row.credits_remaining).select('id');
+   if(changed?.length)return;
+  }
+ }catch(e){console.error('pass credit restore failed',e?.message||e);}
+}
+// 하루 사용량 칸(그리고 사진 요청이면 사진 칸)을 한 번의 비교-교체로 올린다. 다른 기기와 부딪히면 false.
+async function bumpDaily(s,table,key,identity,row,today,cost,photo){
+ const used=row?.last_used_date===today?whole(row.daily_count):0;
+ const values={daily_count:used+cost,last_used_date:today};
+ if(photo)Object.assign(values,{photo_daily_count:photoUsedOf(row,today)+1,photo_last_used_date:today});
+ if(!row){
+  const {error}=await s.from(table).insert({[key]:identity,...values,...(table==='profiles'?{plan:'free'}:{})});
+  if(!error)return true;
+  if(error.code==='23505')return false;
+  if(photo&&isMissingColumn(error))return bumpDaily(s,table,key,identity,row,today,cost,false);
+  throw new AppError('사용량을 기록하지 못했습니다. 잠시 후 다시 시도해 주세요.',503);
+ }
+ let update=s.from(table).update(values).eq(key,identity);
+ update=row.daily_count===null?update.is('daily_count',null):update.eq('daily_count',row.daily_count);
+ update=row.last_used_date===null?update.is('last_used_date',null):update.eq('last_used_date',row.last_used_date);
+ const {data:changed,error}=await update.select(key);
+ if(!error)return !!changed?.length;
+ if(photo&&isMissingColumn(error))return bumpDaily(s,table,key,identity,row,today,cost,false);
+ throw new AppError('사용량을 기록하지 못했습니다. 잠시 후 다시 시도해 주세요.',503);
+}
 // 서버 전용 Supabase 클라이언트. 설정이 없으면 예외 대신 null 을 돌려주어 호출한 쪽이 폴백할 수 있게 한다.
 export function serviceDb(){
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -57,43 +140,73 @@ export function serviceDb(){
 }
 const db=()=>{const client=serviceDb();if(!client)throw new AppError('사용량 보호 설정이 필요합니다. 관리자에게 문의해 주세요.',503);return client;};
 // Persistent compare-and-swap reservation. No client increment and no read-then-upsert race.
+// cost 는 포인트(1크레딧=4포인트)이고, 사진 요청은 PHOTO_POINTS 이상이라 사진 상한을 함께 확인한다.
 export async function usage(request,reserve=false,cost=USAGE_UNIT){
- const s=db(); const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);let table='guest_usage',key='ip',identity,plan='guest',masterEmail='';
+ const s=db(); const today=dayString();let table='guest_usage',key='ip',identity,userId='',plan='guest',masterEmail='';
  const auth=request.headers.get('authorization');
- if(auth){if(!/^Bearer \S+$/.test(auth))throw new AppError('로그인이 만료되었습니다. 다시 로그인해 주세요.',401);const {data,error}=await s.auth.getUser(auth.slice(7));if(error||!data?.user)throw new AppError('로그인이 만료되었습니다. 다시 로그인해 주세요.',401);table='profiles';key='id';identity=data.user.id;plan='free';if(data.user.email&&data.user.email_confirmed_at)masterEmail=String(data.user.email).trim().toLowerCase();}
+ if(auth){if(!/^Bearer \S+$/.test(auth))throw new AppError('로그인이 만료되었습니다. 다시 로그인해 주세요.',401);const {data,error}=await s.auth.getUser(auth.slice(7));if(error||!data?.user)throw new AppError('로그인이 만료되었습니다. 다시 로그인해 주세요.',401);table='profiles';key='id';identity=data.user.id;userId=data.user.id;plan='free';if(data.user.email&&data.user.email_confirmed_at)masterEmail=String(data.user.email).trim().toLowerCase();}
  else{identity=request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim()||request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()||request.headers.get('x-real-ip')||'unknown';}
  // 확인된 이메일이 master_emails 에 있으면 가입 여부와 상관없이 마스터(무제한)로 본다. 표가 없거나 오류가 나면 일반 등급으로 계속한다.
  let isMaster=false;if(masterEmail){const {data:m,error:masterError}=await s.from('master_emails').select('email').eq('email',masterEmail).maybeSingle();isMaster=!masterError&&m?.email===masterEmail;}
+ const photo=cost>=PHOTO_POINTS;
  for(let attempt=0;attempt<5;attempt++){
-  const {data:row,error}=await s.from(table).select('daily_count,last_used_date'+(table==='profiles'?',plan':'')).eq(key,identity).maybeSingle();
+  const {data:row,error}=await s.from(table).select('*').eq(key,identity).maybeSingle();
   if(error)throw new AppError('사용량을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.',503);
   if(row?.plan&&Object.hasOwn(LIMITS,row.plan))plan=row.plan;if(isMaster)plan='master';
-  const total=LIMITS[plan],limit=total*USAGE_UNIT;const used=row?.last_used_date===today?Math.max(0,Number(row.daily_count)||0):0;
-  const unlimited=!Number.isFinite(total);const info=u=>({plan,used:u,limit:unlimited?null:limit,unit:USAGE_UNIT,total:unlimited?null:total,unlimited,remaining:unlimited?null:Math.max(0,Math.floor((limit-u)/USAGE_UNIT)),canUse:limit-u>=USAGE_UNIT});if(!reserve)return info(used);const tk=u=>({...info(u),ticket:{table,key,identity,today,cost,done:false}});
-  if(used+cost>limit)throw new AppError('오늘의 AI 사용 한도('+total+'회)에 도달했습니다. '+(plan==='guest'?'로그인하면 하루 '+LIMITS.free+'회까지 쓸 수 있어요. ':'')+'내일 다시 이용해 주세요.',429);
-  if(!row){const {error:insertError}=await s.from(table).insert({[key]:identity,daily_count:cost,last_used_date:today,...(table==='profiles'?{plan:'free'}:{})});if(!insertError)return tk(cost);if(insertError.code==='23505')continue;throw new AppError('사용량을 기록하지 못했습니다. 잠시 후 다시 시도해 주세요.',503);}
-  let update=s.from(table).update({daily_count:used+cost,last_used_date:today}).eq(key,identity);
-  update=row.daily_count===null?update.is('daily_count',null):update.eq('daily_count',row.daily_count);
-  update=row.last_used_date===null?update.is('last_used_date',null):update.eq('last_used_date',row.last_used_date);
-  const {data:changed,error:writeError}=await update.select(key);
-  if(writeError)throw new AppError('사용량을 기록하지 못했습니다. 잠시 후 다시 시도해 주세요.',503);
-  if(changed?.length)return tk(used+cost);
+  // premium 은 이용권이 살아 있을 때만 인정한다. 만료됐거나 표가 없으면 무료 한도로 돌아간다.
+  let pass=null;if(plan==='premium'){pass=await activeEntitlement(s,userId);if(!pass)plan='free';}
+  const unlimited=plan==='master',inPass=plan==='premium';
+  const policy=inPass?PASS_LIMITS:(FREE_LIMITS[plan]||FREE_LIMITS.free);
+  const used=row?.last_used_date===today?whole(row.daily_count):0;
+  const photoUsed=photoUsedOf(row,today);
+  const dayLimit=unlimited?Infinity:policy.credits*USAGE_UNIT;
+  const balance=inPass?pass.credits_remaining:Infinity;
+  const remainingPoints=Math.min(dayLimit-used,balance);
+  const info=u=>{
+   const left=Math.min(dayLimit-u,balance);
+   return {plan,unit:USAGE_UNIT,total:unlimited?null:inPass?creditsOf(balance):policy.credits,used:u,limit:unlimited?null:dayLimit,
+    unlimited,remaining:unlimited?null:creditsOf(left),canUse:unlimited||left>=USAGE_UNIT,period:inPass?'pass':'day',
+    expiresAt:inPass?pass.expires_at:null,daily:{used:u,limit:unlimited?null:dayLimit,remaining:unlimited?null:Math.max(0,dayLimit-u)},
+    photo:{used:photoUsed,limit:unlimited?null:policy.photo,remaining:unlimited?null:Math.max(0,policy.photo-photoUsed)}};
+  };
+  if(!reserve)return info(used);
+  const ticket={table,key,identity,today,cost,photo,entitlementId:inPass?pass.id:'',done:false};
+  const tk=u=>({...info(u),ticket});
+  if(!unlimited){
+   if(photo&&photoUsed+1>policy.photo)throw limitError(plan,'photo');
+   if(used+cost>dayLimit)throw limitError(plan,'credits');
+   if(inPass&&balance<cost)throw limitError(plan,'balance');
+  }
+  // 이용권은 잔액을 먼저 빼고 하루 사용량을 올린다. 하루 기록이 실패하면 잔액을 바로 되돌린다.
+  if(inPass&&!await takePassCredit(s,pass,cost))continue;
+  if(!await bumpDaily(s,table,key,identity,row,today,cost,photo)){if(inPass)await restorePassCredit(s,pass.id,cost);continue;}
+  return tk(used+cost);
  }
  throw new AppError('동시에 진행 중인 요청이 많습니다. 잠시 후 다시 시도해 주세요.',429);
 }
 
-// 작업이 끝까지 성공해야만 1회가 차감되도록, 실패·취소된 요청은 미리 잡아 둔 사용량을 되돌려 준다.
+// 작업이 끝까지 성공해야만 크레딧이 차감되도록, 실패·취소된 요청은 미리 잡아 둔 사용량을 되돌려 준다.
 // usage(request,true) 가 돌려준 ticket 을 넘기면 한 번만 되돌리고(done 표시), 날짜가 바뀐 뒤에는 건드리지 않는다.
 export async function refundUsage(ticket){
  if(!ticket||ticket.done)return;ticket.done=true;
  try{
   const s=serviceDb();if(!s)return;
+  if(ticket.entitlementId)await restorePassCredit(s,ticket.entitlementId,ticket.cost);
   for(let attempt=0;attempt<5;attempt++){
-   const {data:row,error}=await s.from(ticket.table).select('daily_count,last_used_date').eq(ticket.key,ticket.identity).maybeSingle();
+   const {data:row,error}=await s.from(ticket.table).select('*').eq(ticket.key,ticket.identity).maybeSingle();
    if(error||!row||row.last_used_date!==ticket.today)return;
-   const current=Math.max(0,Number(row.daily_count)||0);
-   const {data:changed,error:writeError}=await s.from(ticket.table).update({daily_count:Math.max(0,current-ticket.cost)}).eq(ticket.key,ticket.identity).eq('daily_count',row.daily_count).eq('last_used_date',ticket.today).select(ticket.key);
-   if(writeError)return;if(changed?.length)return;
+   const current=whole(row.daily_count);
+   const values={daily_count:Math.max(0,current-ticket.cost)};
+   const photoUsed=photoUsedOf(row,ticket.today);
+   if(ticket.photo&&photoUsed>0)Object.assign(values,{photo_daily_count:photoUsed-1,photo_last_used_date:ticket.today});
+   const {data:changed,error:writeError}=await s.from(ticket.table).update(values).eq(ticket.key,ticket.identity).eq('daily_count',row.daily_count).eq('last_used_date',ticket.today).select(ticket.key);
+   if(!writeError){if(changed?.length)return;continue;}
+   if(ticket.photo&&isMissingColumn(writeError)){
+    const {data:retried}=await s.from(ticket.table).update({daily_count:Math.max(0,current-ticket.cost)}).eq(ticket.key,ticket.identity).eq('daily_count',row.daily_count).eq('last_used_date',ticket.today).select(ticket.key);
+    if(retried?.length)return;
+    continue;
+   }
+   return;
   }
  }catch(e){console.error('usage refund failed',e?.message||e);}
 }
@@ -124,7 +237,23 @@ export async function ask({schema,system,content,maxTokens=4000,model=MODEL,sign
 // Gemini itself is a priority chain: the fast default model first, then the fallback model.
 export const GEMINI_CODE_MODEL='gemini-4-hydrogen';
 export const GEMINI_FALLBACK_MODEL='gemini-3.5-flash';
+// 가벼운 작업(주관식 답 채점처럼 짧은 판단)은 Flash-Lite 로 먼저 답하고, 실패하거나 형식이 틀리면
+// Hydrogen 부터 이어지는 기본 체인으로 즉시 넘어간다. 답변 품질이 중요한 사진·출제·검수는 Hydrogen 을 그대로 쓴다.
+export const GEMINI_LITE_MODEL='gemini-3.5-flash-lite';
 export const DEFAULT_GEMINI_MODELS=[GEMINI_CODE_MODEL,GEMINI_FALLBACK_MODEL];
+export const LIGHT_GEMINI_MODELS=[GEMINI_LITE_MODEL,...DEFAULT_GEMINI_MODELS];
+// Gemini 4 Hydrogen 은 기본 thinking level 이 high 라 추론 토큰이 크게 붙는다. 사진 판독·채점·출제는
+// 품질을 유지하는 선에서 low 로 낮춰 대기 시간과 원가를 줄인다(공식 문서: Gemini 4 Hydrogen 지원 LOW~XHIGH).
+// 환경변수 GEMINI_THINKING_LEVEL 로 바꿀 수 있고, 모델이 이 값을 거부하면 같은 모델을 한 번만 다시 부른다.
+export const DEFAULT_THINKING_LEVEL='low';
+let thinkingUnsupported=false;
+function thinkingConfigFor(model,level){
+ if(thinkingUnsupported)return null;
+ if(!/^gemini-(2\.5|3|4)/i.test(String(model||'')))return null;
+ const value=String(level||process.env.GEMINI_THINKING_LEVEL||DEFAULT_THINKING_LEVEL).toLowerCase();
+ if(!['minimal','low','medium','high'].includes(value))return null;
+ return {thinkingLevel:value};
+}
 // GEMINI_MODEL(단일)과 GEMINI_MODELS(쉼표 구분)는 체인의 앞자리를 바꾼다.
 // 지정값 뒤에 기본 체인을 붙이고 중복을 제거하므로, 환경변수가 하나만 있어도 3단 체인이 유지된다.
 export function geminiModels(env=process.env){
@@ -165,7 +294,10 @@ async function geminiFetch(url,{apiKey,body,signal}){
   let detail='';
   try{const raw=await response.text();detail=String(JSON.parse(raw)?.error?.message||raw).replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,200);}catch{}
   console.error('Gemini upstream status',response.status,detail);
-  throw new AppError(response.status===429?'Gemini 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.':'Gemini 서비스 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.',response.status===429?429:502);
+  const error=new AppError(response.status===429?'Gemini 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.':'Gemini 서비스 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.',response.status===429?429:502);
+  // thinking 설정을 모르는 모델·API 버전이면 그 요청만 thinking 없이 다시 보낸다.
+  if(response.status===400&&/thinking/i.test(detail))error.thinkingIssue=true;
+  throw error;
  }
  return response;
 }
@@ -191,12 +323,21 @@ export function pruneToSchema(value,schema){
  return value;
 }
 // Gemini REST structured output.
-export async function askGemini({apiKey,system,content,maxTokens=8000,model=GEMINI_CODE_MODEL,schema,signal,temperature=0.1,validate=true,onUsage}){
+export async function askGemini({apiKey,system,content,maxTokens=8000,model=GEMINI_CODE_MODEL,schema,signal,temperature=0.1,validate=true,onUsage,thinkingLevel}){
  if(!apiKey)throw geminiNotConfigured();
  const parts=geminiParts(content);
  if(!parts.length)throw new AppError('Gemini 요청 내용을 확인하지 못했습니다.',400);
  const generationConfig={temperature,maxOutputTokens:maxTokens,responseMimeType:'application/json',...(schema?{responseJsonSchema:schema}:{})};
- const response=await geminiFetch(geminiEndpoint(model),{apiKey,signal,body:{systemInstruction:{parts:[{text:system||SYSTEM}]},contents:[{role:'user',parts}],generationConfig}});
+ const thinking=thinkingConfigFor(model,thinkingLevel);
+ if(thinking)generationConfig.thinkingConfig=thinking;
+ let response;
+ try{response=await geminiFetch(geminiEndpoint(model),{apiKey,signal,body:{systemInstruction:{parts:[{text:system||SYSTEM}]},contents:[{role:'user',parts}],generationConfig}});}
+ catch(e){
+  if(!e?.thinkingIssue||!generationConfig.thinkingConfig)throw e;
+  thinkingUnsupported=true;
+  delete generationConfig.thinkingConfig;
+  response=await geminiFetch(geminiEndpoint(model),{apiKey,signal,body:{systemInstruction:{parts:[{text:system||SYSTEM}]},contents:[{role:'user',parts}],generationConfig}});
+ }
  let data;try{data=await response.json();}catch{throw new AppError('Gemini 응답을 읽지 못했습니다. 다시 시도해 주세요.',502);}
  if(signal?.aborted)throw geminiTimeout();
  const candidate=geminiCandidate(data);
@@ -212,11 +353,21 @@ export async function askGemini({apiKey,system,content,maxTokens=8000,model=GEMI
  return {data:parsed,truncated:candidate.finishReason==='MAX_TOKENS'};
 }
 // Natural text from Gemini for the direct photo chat path (no structured output).
-export async function askGeminiText({apiKey,system,content,maxTokens=12000,model=GEMINI_CODE_MODEL,signal,temperature=0.2,onUsage}){
+export async function askGeminiText({apiKey,system,content,maxTokens=12000,model=GEMINI_CODE_MODEL,signal,temperature=0.2,onUsage,thinkingLevel}){
  if(!apiKey)throw geminiNotConfigured();
  const parts=geminiParts(content);
  if(!parts.length)throw new AppError('Gemini 요청 내용을 확인하지 못했습니다.',400);
- const response=await geminiFetch(geminiEndpoint(model),{apiKey,signal,body:{systemInstruction:{parts:[{text:system||SYSTEM}]},contents:[{role:'user',parts}],generationConfig:{temperature,maxOutputTokens:maxTokens}}});
+ const generationConfig={temperature,maxOutputTokens:maxTokens};
+ const thinking=thinkingConfigFor(model,thinkingLevel);
+ if(thinking)generationConfig.thinkingConfig=thinking;
+ let response;
+ try{response=await geminiFetch(geminiEndpoint(model),{apiKey,signal,body:{systemInstruction:{parts:[{text:system||SYSTEM}]},contents:[{role:'user',parts}],generationConfig}});}
+ catch(e){
+  if(!e?.thinkingIssue||!generationConfig.thinkingConfig)throw e;
+  thinkingUnsupported=true;
+  delete generationConfig.thinkingConfig;
+  response=await geminiFetch(geminiEndpoint(model),{apiKey,signal,body:{systemInstruction:{parts:[{text:system||SYSTEM}]},contents:[{role:'user',parts}],generationConfig}});
+ }
  let data;try{data=await response.json();}catch{throw new AppError('Gemini 응답을 읽지 못했습니다. 다시 시도해 주세요.',502);}
  if(signal?.aborted)throw geminiTimeout();
  const candidate=geminiCandidate(data);
@@ -226,15 +377,18 @@ export async function askGeminiText({apiKey,system,content,maxTokens=12000,model
  return {response:out,reviewed:false,truncated:candidate.finishReason==='MAX_TOKENS'};
 }
 // Gemini SSE stream. Same trust rule as the Anthropic stream: only text parts are relayed.
-export async function askGeminiTextStream({apiKey,system,content,maxTokens=12000,model=GEMINI_CODE_MODEL,signal,onTextChunk,temperature=0.2,onUsage}){
+export async function askGeminiTextStream({apiKey,system,content,maxTokens=12000,model=GEMINI_CODE_MODEL,signal,onTextChunk,temperature=0.2,onUsage,thinkingLevel}){
  if(!apiKey)throw geminiNotConfigured();
  const parts=geminiParts(content);
  if(!parts.length)throw new AppError('Gemini 요청 내용을 확인하지 못했습니다.',400);
+ const generationConfig={temperature,maxOutputTokens:maxTokens};
+ const thinking=thinkingConfigFor(model,thinkingLevel);
+ if(thinking)generationConfig.thinkingConfig=thinking;
  let reader,ended=false;
  const abortReader=()=>{if(reader)reader.cancel().catch(()=>{});};
  signal?.addEventListener('abort',abortReader,{once:true});
  try{
-  const response=await geminiFetch(geminiEndpoint(model,true),{apiKey,signal,body:{systemInstruction:{parts:[{text:system||SYSTEM}]},contents:[{role:'user',parts}],generationConfig:{temperature,maxOutputTokens:maxTokens}}});
+  const response=await geminiFetch(geminiEndpoint(model,true),{apiKey,signal,body:{systemInstruction:{parts:[{text:system||SYSTEM}]},contents:[{role:'user',parts}],generationConfig}});
   if(!response.body?.getReader)throw geminiIncomplete();
   reader=response.body.getReader();const decoder=new TextDecoder('utf-8');let buffer='',total=0,count=0,hasText=false,finish=null,usage={input:0,output:0};
   const handle=line=>{
@@ -280,7 +434,7 @@ export async function askAI(args){
   for(const model of (Array.isArray(args.geminiModels)&&args.geminiModels.length?args.geminiModels:g.models)){
    let usage=emptyUsage();
    try{
-    const result=await askGemini({apiKey:g.apiKey,model,system:args.system||SYSTEM,content:args.content,maxTokens:args.maxTokens,schema:args.geminiSchema||args.schema,signal:args.signal,validate:!args.acceptPartialSchema,onUsage:u=>{usage=u;}});
+    const result=await askGemini({apiKey:g.apiKey,model,system:args.system||SYSTEM,content:args.content,maxTokens:args.maxTokens,schema:args.geminiSchema||args.schema,signal:args.signal,validate:!args.acceptPartialSchema,thinkingLevel:args.thinkingLevel,onUsage:u=>{usage=u;}});
     await logAIUsage({provider:'gemini',model,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
     return {data:result.data,truncated:result.truncated,engine:{provider:'gemini',model}};
    }catch(e){
@@ -319,7 +473,7 @@ export async function askTextAI(args){
   for(const model of g.models){
    let usage=emptyUsage();
    try{
-    const result=await askGeminiText({apiKey:g.apiKey,model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal,onUsage:u=>{usage=u;}});
+    const result=await askGeminiText({apiKey:g.apiKey,model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal,thinkingLevel:args.thinkingLevel,onUsage:u=>{usage=u;}});
     await logAIUsage({provider:'gemini',model,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
     return {...result,engine:{provider:'gemini',model}};
    }catch(e){
@@ -358,7 +512,7 @@ export async function askTextStreamAI(args){
   for(const model of g.models){
    let usage=emptyUsage();
    try{
-    const result=await askGeminiTextStream({apiKey:g.apiKey,model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal,onUsage:u=>{usage=u;},onTextChunk:relay});
+    const result=await askGeminiTextStream({apiKey:g.apiKey,model,system:args.system,content:args.content,maxTokens:args.maxTokens,signal:args.signal,thinkingLevel:args.thinkingLevel,onUsage:u=>{usage=u;},onTextChunk:relay});
     await logAIUsage({provider:'gemini',model,kind:usageKind(args.content),input_tokens:usage.input,output_tokens:usage.output,fallback:fellBack});
     return {...result,engine:{provider:'gemini',model}};
    }catch(e){

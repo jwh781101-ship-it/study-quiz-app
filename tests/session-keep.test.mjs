@@ -91,7 +91,7 @@ test('서버 라우트: HttpOnly·SameSite=Strict 쿠키, 60일, 본인 확인 �
 test('화면 연결: 시작할 때 복구, 로그인·토큰 갱신 때 보관, 로그아웃·탈퇴 때 삭제', () => {
   const page = read('src/app/page.js');
   assert.match(page, /import \{ keepSession, clearKeptSession, restoreSession \} from '\.\/lib\/session-keep';/);
-  assert.match(page, /restoreSession\(supabase\)\.then\(s=>\{if\(live\)setUser\(s\?\.user\|\|null\)\}\)/);
+  assert.match(page, /restoreSession\(supabase\)\.then\(s=>\{if\(live\)\{setUser\(s\?\.user\|\|null\);setAuthKnown\(true\)\}\}\)/);
   assert.match(page, /event==='INITIAL_SESSION'\|\|event==='SIGNED_IN'\|\|event==='TOKEN_REFRESHED'\)\)keepSession\(session\)/);
   assert.match(page, /await clearKeptSession\(\);await supabase\.auth\.signOut\(\);clearLocalStudyData\(\);window\.location\.reload\(\)/);
   assert.match(page, /await clearKeptSession\(\);try\{await supabase\.auth\.signOut\(\)\}catch\{\}setUser\(null\)/);

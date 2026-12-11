@@ -1,5 +1,6 @@
 'use client';
-// 오늘 AI 사용량(남은 횟수)을 서버에서 받아 화면 여러 곳이 함께 쓴다.
+// 오늘 AI 사용량(남은 크레딧)을 서버에서 받아 화면 여러 곳이 함께 쓴다.
+// 서버는 1크레딧을 4포인트로 기록하고, 화면은 크레딧과 사진 사용 횟수로 보여 준다.
 import { supabase } from '../supabase';
 
 let state = null;
@@ -21,21 +22,45 @@ export function subscribeUsage(listener) {
   return () => listeners.delete(listener);
 }
 
-// 서버 응답을 화면용 값으로 바꾼다. 서버는 4분의 1회 단위로 세고, 화면은 '회'로 보여 준다.
+const credits = value => (Number.isFinite(value) ? Math.max(0, Math.floor(value)) : null);
+
+// 서버 응답을 화면용 값으로 바꾼다.
+//  - guest/free: 오늘 남은 크레딧(1크레딧 = 텍스트 1회, 사진 3크레딧)
+//  - premium: 이용권 잔액과 하루 안전 상한 중 적게 남은 값
 export function describeUsage(raw) {
-  if (raw && typeof raw === 'object' && raw.unlimited === true) return { plan: 'master', unlimited: true, total: null, remaining: null, exhausted: false };
+  if (raw && typeof raw === 'object' && raw.unlimited === true) {
+    return { plan: 'master', unlimited: true, total: null, remaining: null, exhausted: false, photo: null, upgrade: null };
+  }
   if (!raw || typeof raw !== 'object' || !Number.isFinite(raw.total) || !Number.isFinite(raw.remaining)) return null;
   const plan = raw.plan === 'guest' || raw.plan === 'premium' ? raw.plan : 'free';
-  const remaining = Math.max(0, Math.min(raw.total, Math.floor(raw.remaining)));
-  return { plan, total: raw.total, remaining, exhausted: remaining <= 0 };
+  const total = credits(raw.total);
+  const remaining = Math.min(total, credits(raw.remaining) ?? 0);
+  const photo = raw.photo && Number.isFinite(raw.photo.limit)
+    ? { used: credits(raw.photo.used) ?? 0, limit: credits(raw.photo.limit), remaining: credits(raw.photo.remaining) ?? 0 }
+    : null;
+  return {
+    plan,
+    total,
+    remaining,
+    exhausted: remaining <= 0,
+    photoExhausted: photo !== null && photo.remaining <= 0,
+    period: plan === 'premium' ? 'pass' : 'day',
+    expiresAt: plan === 'premium' && typeof raw.expiresAt === 'string' ? raw.expiresAt : null,
+    photo,
+    upgrade: raw.upgrade && typeof raw.upgrade === 'object' ? raw.upgrade : null,
+  };
 }
 
 export function usageText(info) {
   if (!info) return '';
   if (info.unlimited) return '마스터 AI 무제한';
-  const label = info.plan === 'guest' ? '체험 AI' : '오늘 AI';
-  if (info.exhausted) return label + ' 오늘 한도 도달';
-  return label + ' ' + info.remaining + '/' + info.total + '회 남음';
+  const label = info.plan === 'guest' ? '체험 AI' : info.plan === 'premium' ? '이용권' : '오늘 AI';
+  if (info.plan === 'premium') {
+    if (info.remaining <= 0) return '이용권 크레딧 소진';
+    return '이용권 ' + info.remaining + '크레딧';
+  }
+  if (info.remaining <= 0) return label + ' 오늘 한도 도달';
+  return label + ' ' + info.remaining + '/' + info.total + '크레딧';
 }
 
 // force: 로그인·로그아웃으로 계정이 바뀐 직후에는 진행 중인 이전 계정의 요청을 재사용하지 않고 새로 읽는다(오래된 응답은 버린다).

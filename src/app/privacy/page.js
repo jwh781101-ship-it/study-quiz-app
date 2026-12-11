@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalLayout title="개인정보처리방침" updated="2026년 12월 6일">
+    <LegalLayout title="개인정보처리방침" updated="2026년 12월 11일">
       <p style={styles.p}>
         AI시험도우미(이하 “서비스”)는 이용자의 개인정보를 소중히 여기며, 「개인정보 보호법」 등 관련 법령을 지키기 위해 다음과 같이 개인정보처리방침을 공개합니다.
         이 방침은 서비스 웹사이트(https://aitestu.com)와 모바일 앱에 함께 적용됩니다.
@@ -21,10 +21,10 @@ export default function PrivacyPage() {
         사업자 구분: 개인사업자 · 응용 소프트웨어 개발 및 공급업<br />
         주소: 경기도 하남시 미사강변대로 270<br />
         문의: <a href="mailto:jwh781101@gmail.com" style={{ color: '#334e7d' }}>jwh781101@gmail.com</a><br />
-        통신판매업 신고번호: 해당 없음 (현재 유료 결제 없음 · 유료 서비스 시작 전 신고)
+        통신판매업 신고번호: 신고 진행 중 (발급 후 이 페이지에 표시)
       </div>
       <p style={styles.note}>
-        현재 서비스는 무료로 제공되며 유료 결제를 받지 않습니다. 유료 서비스를 시작하면 통신판매업 신고를 마친 뒤 그 신고번호와 결제·환불 조건을 이 페이지와 이용약관에 표시합니다.
+        서비스는 무료 기능과 함께 기간 이용권을 판매합니다. 통신판매업 신고가 완료되면 신고번호를 이 페이지와 이용약관에 표시하고, 결제·환불 조건은 이용약관 9조에서 안내합니다.
       </p>
 
       <h2 style={styles.h2}>1. 수집하는 개인정보 항목과 수집 방법</h2>
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
           </tr>
           <tr>
             <td style={styles.td}>회원 계정</td>
-            <td style={styles.td}>Google 로그인 이메일 주소 또는 직접 만든 아이디(이메일 없이 가입), 계정 식별자(사용자 ID), 아이디 계정의 비밀번호(암호화되어 인증 서비스가 관리하며 운영자는 원문을 알 수 없음)</td>
+            <td style={styles.td}>Google 로그인 이메일 주소 또는 직접 만든 아이디(이메일 없이 가입), 계정 식별자(사용자 ID), 아이디 계정의 비밀번호(암호화되어 인증 서비스가 관리하며 운영자는 원문을 알 수 없음), 복구용 이메일(아이디 계정에서 선택 입력)</td>
             <td style={styles.td}>이용자가 Google 로그인 또는 아이디 가입을 선택할 때</td>
           </tr>
           <tr>
@@ -54,6 +54,16 @@ export default function PrivacyPage() {
             <td style={styles.td}>비회원 사용량</td>
             <td style={styles.td}>IP 주소, 날짜별 AI 요청 횟수</td>
             <td style={styles.td}>비회원이 AI 기능을 이용할 때 자동으로 기록</td>
+          </tr>
+          <tr>
+            <td style={styles.td}>보호자 동의 기록</td>
+            <td style={styles.td}>만 14세 미만 여부, 보호자 동의 시점, 동의한 약관·개인정보처리방침 버전</td>
+            <td style={styles.td}>가입 또는 결제 화면에서 동의 확인란을 거칠 때</td>
+          </tr>
+          <tr>
+            <td style={styles.td}>구매·이용권 기록</td>
+            <td style={styles.td}>구매한 상품, 결제 플랫폼, 구매 영수증(구매 토큰·주문 번호), 결제 금액, 이용권 기간과 남은 크레딧</td>
+            <td style={styles.td}>이용권을 구매하거나 환불·회수 처리될 때</td>
           </tr>
           <tr>
             <td style={styles.td}>서비스 이용 과정에서 자동 생성되는 정보</td>
@@ -73,6 +83,7 @@ export default function PrivacyPage() {
         <li style={styles.li}>학습 사진과 텍스트를 읽어 문제 생성, 풀이, 채점, 해설 제공</li>
         <li style={styles.li}>오답노트·학습 통계·암기 카드·영어 단어장·학습 메이트·목표일 기능 제공</li>
         <li style={styles.li}>비회원 포함 AI 사용량 한도 확인과 서비스 오남용 방지</li>
+        <li style={styles.li}>이용권 판매·이용 기간과 크레딧 관리, 환불·회수 처리, 보호자 동의 확인</li>
         <li style={styles.li}>오류 확인, 서비스 품질 개선, 보안 유지</li>
         <li style={styles.li}>법령상 의무 이행과 분쟁 대응</li>
       </ul>
@@ -86,6 +97,9 @@ export default function PrivacyPage() {
         <li style={styles.li}><b>업로드한 사진과 텍스트:</b> AI 처리 요청에만 사용하며 서비스 데이터베이스에 저장하지 않습니다. 처리가 끝나면 요청과 함께 사라지지만, AI 사업자와 호스팅 사업자의 로그·보관 정책은 아래 5항과 각 사업자 정책을 따릅니다.</li>
         <li style={styles.li}><b>AI 처리 결과(백그라운드 작업):</b> 화면을 떠나도 결과를 복원할 수 있도록 문제·풀이·채점 결과를 작업 번호와 함께 서버에 임시 보관합니다. 완료·실패한 작업은 2일, 끝나지 않은 작업은 1일이 지나면 삭제하며, 업로드한 사진과 입력 텍스트 원본은 저장하지 않습니다.</li>
         <li style={styles.li}><b>비회원 사용량 기록:</b> 일별 한도 확인에만 사용하며, 한도 확인에 필요하지 않게 된 뒤 삭제합니다.</li>
+        <li style={styles.li}><b>구매·이용권 기록:</b> 계약·청약철회·대금결제·공급 기록은 「전자상거래 등에서의 소비자보호에 관한 법률」에 따라 5년간 보관한 뒤 파기합니다. 그 밖의 이용권 잔액·기간 정보는 회원탈퇴 또는 이용 기간 종료 후 삭제합니다.</li>
+        <li style={styles.li}><b>보호자 동의 기록:</b> 아동의 개인정보 처리와 관련한 분쟁 대응을 위해 회원탈퇴 시까지 보관하며, 탈퇴하면 함께 삭제합니다.</li>
+        <li style={styles.li}><b>부모 리포트 링크:</b> 리포트는 학생이 만든 추측 불가능한 링크로만 열람되며, 링크에는 sha256 해시만 저장합니다. 학생이 링크를 폐기하거나 새 링크를 만들면 이전 링크로는 열 수 없고, 링크는 발급일로부터 180일 뒤 만료됩니다.</li>
         <li style={styles.li}><b>기기 내 기록:</b> 브라우저 로컬 저장소에 있는 오답노트·통계·메이트·목표일은 이용자가 앱에서 삭제하거나 브라우저 데이터를 지우면 함께 삭제됩니다.</li>
       </ul>
       <p style={styles.p}>
@@ -133,8 +147,8 @@ export default function PrivacyPage() {
           </tr>
           <tr>
             <td style={styles.td}>Google LLC (미국)</td>
-            <td style={styles.td}>학습 사진, 입력 텍스트, 문제·답안</td>
-            <td style={styles.td}>AI 문제 생성·검수·풀이·사진 채점 (Gemini), Google 로그인 인증</td>
+            <td style={styles.td}>학습 사진, 입력 텍스트, 문제·답안 / 구매 상품·영수증·결제 정보</td>
+            <td style={styles.td}>AI 문제 생성·검수·풀이·사진 채점 (Gemini), Google 로그인 인증, Google Play 인앱 결제 처리</td>
             <td style={styles.td}>사업자 정책에 따른 보관 기간</td>
           </tr>
         </tbody>
@@ -155,7 +169,7 @@ export default function PrivacyPage() {
         <li style={styles.li}><b>기기 내 기록 삭제:</b> 오답보관함 전체삭제, 학습 통계 초기화, 브라우저 저장 데이터 삭제로 기기에 저장된 기록을 지울 수 있습니다.</li>
       </ul>
       <p style={styles.p}>
-        만 14세 미만 아동이 서비스를 이용하려면 법정대리인의 동의가 필요합니다. 동의 없이 가입한 사실이 확인되면 해당 계정과 개인정보를 지체 없이 파기하며, 법정대리인은 아동의 개인정보 열람·정정·삭제를 요청할 수 있습니다.
+        만 14세 미만 아동이 서비스를 이용하려면 법정대리인의 동의가 필요합니다. 가입 화면에서 만 14세 미만임을 밝히면 보호자 동의 확인란을 거쳐야 하고, 동의 시점과 약관 버전을 기록합니다. 동의 없이 가입한 사실이 확인되면 해당 계정과 개인정보를 지체 없이 파기하며, 법정대리인은 아동의 개인정보 열람·정정·삭제와 동의 철회를 요청할 수 있습니다.
       </p>
 
       <h2 style={styles.h2}>7. 개인정보의 안전성 확보 조치</h2>

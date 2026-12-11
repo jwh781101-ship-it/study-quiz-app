@@ -4,8 +4,11 @@ import fs from 'node:fs';
 const root = new URL('../', import.meta.url);
 const read = path => fs.readFileSync(new URL(path, root), 'utf8');
 const toDataURL = code => 'data:text/javascript;base64,' + Buffer.from(code).toString('base64');
-const recordLib = await import(toDataURL(read('src/app/lib/photo-record.js')));
+const dailyLib = await import(toDataURL(read('src/app/lib/study-daily.js')));
+const dailyURL = toDataURL(read('src/app/lib/study-daily.js'));
+const recordLib = await import(toDataURL(read('src/app/lib/photo-record.js').replace("'./study-daily.js'", JSON.stringify(dailyURL))));
 const { photoWrongNotes, photoCounts, applyPhotoStats } = recordLib;
+const { koreaDay } = dailyLib;
 
 const graded = {
   results: [
@@ -51,6 +54,8 @@ test('사진 채점 통계는 문제 세트와 같은 모양으로 한 번 더�
     totalQuestions: 13,
     subjectStats: { 과학: { total: 13, correct: 4 } },
     recentDates: ['2026. 12. 6.', '2026. 12. 5.'],
+    daily: [{ date: koreaDay(), quiz: 1, questions: 3, correct: 1 }],
+    unitStats: [],
   });
   assert.equal(applyPhotoStats(before, { subject: '과학', counts: { total: 0, correct: 0 } }), null);
   assert.equal(applyPhotoStats(null, { subject: '수학', counts: { total: 2, correct: 2 }, date: '2026. 12. 6.' }).subjectStats.수학.total, 2);

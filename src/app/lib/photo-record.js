@@ -4,6 +4,8 @@
 
 const NOTE_STATUSES = ['incorrect', 'unanswered'];
 
+import { addDailyEntry, koreaDay } from './study-daily.js';
+
 const text = value => (typeof value === 'string' ? value.trim() : typeof value === 'number' ? String(value) : '');
 
 function questionLabel(item, index) {
@@ -50,7 +52,9 @@ export function photoCounts(result) {
 const num = value => (typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0);
 
 // 문제 세트 채점과 같은 통계 규칙으로 한 번 더한다(총 시험 1회, 문항 수·정답 수, 과목별 기록, 학습 날짜).
-export function applyPhotoStats(stats, { subject = '기타', counts, date = '' } = {}) {
+// 부모 리포트가 주차별 학습량을 셀 수 있도록 한국 날짜(day) 기준 하루 칸도 함께 더한다.
+// 사진 채점은 단원을 알 수 없어 단원별 기록에는 넣지 않는다.
+export function applyPhotoStats(stats, { subject = '기타', counts, date = '', day = koreaDay() } = {}) {
   if (!counts || !(counts.total > 0)) return null;
   const source = stats && typeof stats === 'object' && !Array.isArray(stats) ? stats : {};
   const subjectStats = source.subjectStats && typeof source.subjectStats === 'object' && !Array.isArray(source.subjectStats) ? source.subjectStats : {};
@@ -65,5 +69,7 @@ export function applyPhotoStats(stats, { subject = '기타', counts, date = '' }
       [subject]: { total: num(previous.total) + counts.total, correct: num(previous.correct) + counts.correct },
     },
     recentDates: [date, ...dates.filter(item => item !== date)].filter(Boolean).slice(0, 30),
+    daily: addDailyEntry(source.daily, { date: day, quiz: 1, questions: counts.total, correct: counts.correct }),
+    unitStats: Array.isArray(source.unitStats) ? source.unitStats : [],
   };
 }
