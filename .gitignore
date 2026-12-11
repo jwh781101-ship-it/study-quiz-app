@@ -5,3 +5,8 @@ out/
 .env*.local
 .DS_Store
 npm-debug.log*
+
+# 서명 키(공개 저장소에 올리지 않는다)
+*.jks
+*.keystore
+keystore.properties
