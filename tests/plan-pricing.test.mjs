@@ -71,8 +71,9 @@ test('이용권 상품은 확정된 가격과 크레딧을 쓴다', () => {
   assert.deepEqual(server.PASS_LIMITS, { credits: 20, photo: 5 });
 });
 
-test('살아 있는 이용권이 있으면 premium 으로 판정하고 잔액을 크레딧으로 보여 준다', async () => {
-  profile.plan = 'premium';
+test('살아 있는 이용권이 있으면 등급 값과 상관없이 premium 으로 판정하고 잔액을 크레딧으로 보여 준다', async () => {
+  // 결제 적립이 이용권 행만 만들고 profiles.plan 은 free 로 남아 있어도 바로 쓰여야 한다.
+  profile.plan = 'free';
   entitlements = [{ id: 'e-1', user_id: 'u-1', status: 'active', credits_remaining: 80 * 4, expires_at: future() }];
   const info = await server.usage(request());
   assert.equal(info.plan, 'premium');

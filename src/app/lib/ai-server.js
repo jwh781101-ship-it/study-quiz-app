@@ -93,7 +93,11 @@ export async function activeEntitlement(s,userId){
  try{
   const {data,error}=await s.from('entitlements').select('id,product_id,credits_remaining,expires_at').eq('user_id',userId).eq('status','active').gt('expires_at',new Date().toISOString()).order('expires_at',{ascending:true}).limit(1).maybeSingle();
   if(error||!data)return null;
-  return {...data,credits_remaining:whole(data.credits_remaining)};
+  // 표가 없거나 다른 표의 행이 돌아온 경우를 대비해 만료일·잔액이 실제 값인지 다시 확인한다.
+  const expires=Date.parse(data.expires_at);
+  const credits=Number(data.credits_remaining);
+  if(!Number.isFinite(expires)||expires<=Date.now()||!Number.isFinite(credits)||credits<0)return null;
+  return {...data,credits_remaining:whole(credits)};
  }catch{return null;}
 }
 async function takePassCredit(s,pass,cost){
@@ -154,8 +158,10 @@ export async function usage(request,reserve=false,cost=USAGE_UNIT){
   const {data:row,error}=await s.from(table).select('*').eq(key,identity).maybeSingle();
   if(error)throw new AppError('사용량을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.',503);
   if(row?.plan&&Object.hasOwn(LIMITS,row.plan))plan=row.plan;if(isMaster)plan='master';
-  // premium 은 이용권이 살아 있을 때만 인정한다. 만료됐거나 표가 없으면 무료 한도로 돌아간다.
-  let pass=null;if(plan==='premium'){pass=await activeEntitlement(s,userId);if(!pass)plan='free';}
+  // 이용권이 살아 있으면 등급 값과 상관없이 premium 으로 인정한다(결제가 적립되면 바로 쓰이도록).
+  // 만료됐거나 표가 없으면 무료 한도로 돌아간다.
+  let pass=null;
+  if(userId&&plan!=='master'){pass=await activeEntitlement(s,userId);if(pass)plan='premium';else if(plan==='premium')plan='free';}
   const unlimited=plan==='master',inPass=plan==='premium';
   const policy=inPass?PASS_LIMITS:(FREE_LIMITS[plan]||FREE_LIMITS.free);
   const used=row?.last_used_date===today?whole(row.daily_count):0;
