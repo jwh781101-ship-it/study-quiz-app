@@ -80,8 +80,8 @@ test('이용약관 페이지는 AI 한계·금지 행위·환불·준거법을 �
   assert.match(terms, /href="\/privacy"/);
 });
 
-test('홈과 설정의 개인정보처리방침 링크 옆에 이용약관·회사 소개 링크가 있다', () => {
-  assert.match(page, /<p className="muted"><a href="\/privacy">개인정보처리방침<\/a> · <a href="\/terms">이용약관<\/a> · <a href="\/company">회사 소개<\/a><\/p>/);
+test('홈과 설정의 개인정보처리방침 링크 옆에 이용약관·회사 소개·계정 삭제 링크가 있다', () => {
+  assert.match(page, /<p className="muted"><a href="\/privacy">개인정보처리방침<\/a> · <a href="\/terms">이용약관<\/a> · <a href="\/account\/delete">계정 삭제<\/a> · <a href="\/company">회사 소개<\/a><\/p>/);
 });
 
 test('마이그레이션은 테이블·RLS·본인 정책·연쇄 삭제를 정의한다', () => {

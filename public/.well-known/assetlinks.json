@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.wonymakers.aitestu",
+      "sha256_cert_fingerprints": [
+        "53:D0:50:C4:D2:F1:A5:58:5E:91:51:0D:3B:B5:0B:FC:1A:93:90:93:3D:39:E7:A8:93:30:BB:EF:5F:A8:A4:B4"
+      ]
+    }
+  }
+]

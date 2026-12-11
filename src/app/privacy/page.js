@@ -150,6 +150,7 @@ export default function PrivacyPage() {
       </p>
       <ul style={styles.ul}>
         <li style={styles.li}><b>앱 내 탈퇴:</b> 로그인 후 <b>나의 학습 설정 → 회원탈퇴(계정 및 기록 삭제)</b>를 누르면 확인 절차를 거쳐 계정과 학습 기록이 즉시 삭제됩니다.</li>
+        <li style={styles.li}><b>웹에서 탈퇴:</b> <a href="/account/delete" style={{ color: '#334e7d' }}>https://www.aitestu.com/account/delete</a>에서 안내에 따라 삭제하거나, 로그인할 수 없을 때는 위 문의 메일로 삭제를 요청할 수 있습니다.</li>
         <li style={styles.li}><b>이메일 요청:</b> <a href="mailto:jwh781101@gmail.com" style={{ color: '#334e7d' }}>jwh781101@gmail.com</a>으로 요청하면 본인 확인 후 지체 없이 처리합니다.</li>
         <li style={styles.li}><b>기기 내 기록 삭제:</b> 오답보관함 전체삭제, 학습 통계 초기화, 브라우저 저장 데이터 삭제로 기기에 저장된 기록을 지울 수 있습니다.</li>
       </ul>

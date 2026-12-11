@@ -1,6 +1,7 @@
 import './base.css';
 import './student.css';
 import { THEME_BOOT } from './lib/theme';
+import ServiceWorkerRegister from './ServiceWorkerRegister';
 
 export const metadata = {
   title: 'AI시험도우미',
@@ -16,7 +17,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="ko" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /></head>
-      <body style={{ margin: 0, padding: 0 }}>{children}</body>
+      <body style={{ margin: 0, padding: 0 }}>{children}<ServiceWorkerRegister /></body>
     </html>
   );
 }

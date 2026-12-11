@@ -29,6 +29,7 @@ export default function LegalLayout({ title, updated, children }) {
           <a href="/company" style={{ color: '#334e7d', textDecoration: 'none' }}>회사 소개</a>
           <a href="/privacy" style={{ color: '#334e7d', textDecoration: 'none' }}>개인정보처리방침</a>
           <a href="/terms" style={{ color: '#334e7d', textDecoration: 'none' }}>이용약관</a>
+          <a href="/account/delete" style={{ color: '#334e7d', textDecoration: 'none' }}>계정 삭제</a>
         </div>
       </div>
       <h1 style={styles.title}>{title}</h1>
