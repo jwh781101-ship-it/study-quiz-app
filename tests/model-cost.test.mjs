@@ -72,7 +72,7 @@ test('사진 채점은 Hydrogen 에 low 추론 수준과 줄인 출력 상한을
   const call = calls[0];
   assert.equal(modelOf(call), 'gemini-4-hydrogen');
   assert.deepEqual(call.body.generationConfig.thinkingConfig, { thinkingLevel: 'low' });
-  assert.equal(call.body.generationConfig.maxOutputTokens, 12000);
+  assert.equal(call.body.generationConfig.maxOutputTokens, 14000);
 });
 
 test('문제 출제는 low, 독립 검수는 medium 으로 보낸다', async () => {
