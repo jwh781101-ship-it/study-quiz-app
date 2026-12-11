@@ -116,6 +116,19 @@ test('이용권 잔액이 모자라면 충전 안내와 함께 막는다', async
   await assert.rejects(() => server.usage(request(), true, server.operationPoints('quiz')), error => error.status === 429 && error.upgrade.reason === 'balance');
 });
 
+test('이용권 하루 상한에 닿으면 내일 다시 쓰라고 안내한다', async () => {
+  profile.plan = 'premium';
+  entitlements = [{ id: 'e-1', user_id: 'u-1', status: 'active', credits_remaining: 320, expires_at: future() }];
+  profile.daily_count = 77;
+  profile.last_used_date = today();
+  await assert.rejects(() => server.usage(request(), true, server.operationPoints('quiz')), error => {
+    assert.equal(error.status, 429);
+    assert.match(error.message, /이용권 사용 상한\(20크레딧\)/);
+    assert.doesNotMatch(error.message, /이용권을 등록하면/);
+    return true;
+  });
+});
+
 test('만료된 이용권은 무료 한도로 돌아간다', async () => {
   profile.plan = 'premium';
   entitlements = [{ id: 'e-1', user_id: 'u-1', status: 'active', credits_remaining: 320, expires_at: past() }];

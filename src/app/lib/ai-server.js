@@ -78,9 +78,10 @@ function limitError(plan,reason){
   ? '오늘 사진 채점·사진 출제는 '+photoLimit+'회까지 쓸 수 있어요. 사진 없이 텍스트로도 문제를 만들 수 있어요.'
   : reason==='balance'
   ? '이용권 크레딧을 모두 썼어요. 새 이용권을 등록하면 이어서 쓸 수 있어요.'
+  : plan==='premium'
+  ? '오늘 이용권 사용 상한('+PASS_LIMITS.credits+'크레딧)에 도달했어요.'
   : '오늘의 AI 크레딧('+(FREE_LIMITS[plan]||FREE_LIMITS.free).credits+'크레딧)을 모두 썼어요.';
- if(reason!=='balance'&&guest)message+=' 로그인하면 학습 기록이 계정에 저장되고, 이용권을 등록하면 더 쓸 수 있어요.';
- else if(reason!=='balance')message+=' 이용권을 등록하면 더 쓸 수 있어요.';
+ if(reason!=='balance'&&plan!=='premium')message+=guest?' 로그인하면 학습 기록이 계정에 저장되고, 이용권을 등록하면 더 쓸 수 있어요.':' 이용권을 등록하면 더 쓸 수 있어요.';
  if(reason!=='balance')message+=' 내일 오전 0시에 다시 채워져요.';
  const error=new AppError(message,429);
  error.upgrade={reason,plan,passAvailable:true};
