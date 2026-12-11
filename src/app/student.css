@@ -189,6 +189,8 @@ input,textarea,select{font-weight:500}
 .app .muted{color:var(--ink2);font-weight:500}
 .app .muted a,.notice a{color:#3449b2;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
 .brand small{font-size:13px;font-weight:600;color:var(--ink3)}
+/* 좁은 화면에서 'AI 시험도우미'가 줄바꿌되며 마지막 글자가 잘리지 않게 한 줄로 둔다. */
+.brand{white-space:nowrap;min-width:0}
 .top .badge{font-size:14px;font-weight:700}
 .home-greeting p{font-size:14px;font-weight:600;color:var(--ink3)}
 .home-greeting b{font-size:24px;font-weight:800}
