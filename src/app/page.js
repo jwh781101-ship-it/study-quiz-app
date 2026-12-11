@@ -20,7 +20,7 @@ import UsageBadge, { UsageDetail } from './UsageBadge';
 import ReportShare from './ReportShare';
 import ThemePicker from './ThemePicker';
 import { accountLabel } from './lib/account-id';
-import { keepSession, clearKeptSession, restoreSession } from './lib/session-keep';
+import { watchSession, clearKeptSession } from './lib/session-keep';
 import { useProgressScroll } from './lib/use-progress-focus';
 import { countDueInStorage } from './lib/review';
 import { unitInfo } from './lib/units';
@@ -53,7 +53,8 @@ export default function StudyQuizApp(){
  useProgressScroll(!!busy);
  useProgressScroll(!!results);
  useEffect(()=>{try{navigator.storage?.persist?.()}catch{}},[]);
-  useEffect(()=>{let live=true;restoreSession(supabase).then(s=>{if(live){setUser(s?.user||null);setAuthKnown(true)}}).catch(()=>{if(live)setAuthKnown(true)});const {data}=supabase.auth.onAuthStateChange((event,session)=>{setUser(session?.user||null);setAuthKnown(true);if(session&&(event==='INITIAL_SESSION'||event==='SIGNED_IN'||event==='TOKEN_REFRESHED'))keepSession(session)});return()=>{live=false;data.subscription.unsubscribe()}},[]);
+  // 로그인 상태 지켜보기: 복구가 끝날 때까지 로그인 버튼을 띄우지 않고, 토큰 갱신·화면 복귀 때마다 서버 쿠키를 최신 열쇠로 맞춘다.
+  useEffect(()=>{const watch=watchSession(supabase,({user})=>{setUser(user);setAuthKnown(true)});return()=>{watch.stop()}},[]);
  useEffect(()=>{try{const p=new URLSearchParams(window.location.search+'&'+window.location.hash.slice(1));if(p.get('error_code')==='identity_already_exists'){setStorageWarning('이 구글 계정은 이미 다른 계정으로 쓰이고 있어서 연결할 수 없어요. 아직 쓰지 않은 다른 구글 계정으로 시도해 주세요.');setScreen('settings');window.history.replaceState(null,'',window.location.pathname)}}catch{}},[]);
  const applySynced=r=>{setSyncInfo(r||{state:'idle',message:''});if(r?.changed&&r.data){const d=r.data,m=normalizeMate(d.mate_state);mateRef.current=m;setMate(m);setDday(d.dday?.date||'');setDdayLabel(d.dday?.label||'');const p=d.extras?.prefs||{};if(chars.some(x=>x[0]===p.character))setCharacter(p.character);if(p.hideMate)setHideMate(p.hideMate==='1');setDueInfo(countDueInStorage(localStorage))}};
  useEffect(()=>{if(!user){setSyncInfo({state:'guest',message:''});return;}let live=true;const run=()=>syncStudyData().then(r=>{if(live)applySynced(r)}).catch(()=>{if(live)setSyncInfo({state:'error',message:'학습 기록을 동기화하지 못했어요.'})});run();const onVisible=()=>{if(document.visibilityState==='visible')run()};const timer=setInterval(()=>{if(document.visibilityState==='visible'&&screenRef.current==='home')run()},60000);document.addEventListener('visibilitychange',onVisible);window.addEventListener('online',run);return()=>{live=false;clearInterval(timer);document.removeEventListener('visibilitychange',onVisible);window.removeEventListener('online',run)}},[user?.id]);
